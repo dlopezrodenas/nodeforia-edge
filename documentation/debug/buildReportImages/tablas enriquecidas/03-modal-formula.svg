@@ -1,0 +1,102 @@
+<svg width="700" height="700" viewBox="0 0 700 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Fondo modal -->
+  <rect x="50" y="30" width="600" height="640" rx="8" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  
+  <!-- Header -->
+  <rect x="50" y="30" width="600" height="50" rx="8" fill="#0D4F3C"/>
+  <rect x="50" y="72" width="600" height="8" fill="#0D4F3C"/>
+  <text x="80" y="62" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">Configurar Columna - Fórmula</text>
+  <rect x="610" y="42" width="26" height="26" rx="4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="623" y="60" font-family="Inter, sans-serif" font-size="14" fill="#FFFFFF" text-anchor="middle">×</text>
+  
+  <!-- Campo Alias -->
+  <text x="80" y="110" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#212529">Alias (nombre visible) *</text>
+  <rect x="80" y="120" width="540" height="40" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="92" y="145" font-family="Inter, sans-serif" font-size="14" fill="#212529">Temperatura en Fahrenheit</text>
+  
+  <!-- Selector de Tipo -->
+  <text x="80" y="190" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#212529">TIPO DE DATO</text>
+  
+  <!-- Opción: Constante -->
+  <rect x="80" y="205" width="120" height="70" rx="6" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  <circle cx="140" cy="230" r="14" fill="#6C757D"/>
+  <text x="140" y="235" font-family="Inter, sans-serif" font-size="14" fill="#FFFFFF" text-anchor="middle">#</text>
+  <text x="140" y="265" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#212529" text-anchor="middle">Constante</text>
+  
+  <!-- Opción: Fórmula (Seleccionada) -->
+  <rect x="210" y="205" width="120" height="70" rx="6" fill="#FFF9E6" stroke="#D4AF37" stroke-width="2"/>
+  <circle cx="270" cy="230" r="14" fill="#FFC107"/>
+  <text x="270" y="235" font-family="Inter, sans-serif" font-size="12" fill="#FFFFFF" text-anchor="middle">fx</text>
+  <text x="270" y="265" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#212529" text-anchor="middle">Fórmula</text>
+  
+  <!-- Opción: Telemetría -->
+  <rect x="340" y="205" width="120" height="70" rx="6" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  <circle cx="400" cy="230" r="14" fill="#28A745"/>
+  <text x="400" y="235" font-family="Inter, sans-serif" font-size="12" fill="#FFFFFF" text-anchor="middle">📡</text>
+  <text x="400" y="265" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#212529" text-anchor="middle">Telemetría</text>
+  
+  <!-- Opción: Time -->
+  <rect x="470" y="205" width="120" height="70" rx="6" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  <circle cx="530" cy="230" r="14" fill="#17A2B8"/>
+  <text x="530" y="235" font-family="Inter, sans-serif" font-size="12" fill="#FFFFFF" text-anchor="middle">🕐</text>
+  <text x="530" y="265" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#212529" text-anchor="middle">Time</text>
+  
+  <!-- Separador -->
+  <line x1="80" y1="300" x2="620" y2="300" stroke="#DEE2E6" stroke-width="1"/>
+  
+  <!-- Configuración de Fórmula -->
+  <text x="80" y="330" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#212529">CONFIGURACIÓN DE FÓRMULA</text>
+  
+  <!-- Botón de ayuda -->
+  <rect x="540" y="320" width="80" height="28" rx="4" fill="#E9ECEF"/>
+  <text x="580" y="338" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#495057" text-anchor="middle">? Ayuda</text>
+  
+  <!-- Editor de fórmula -->
+  <text x="80" y="370" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Expresión matemática *</text>
+  <rect x="80" y="380" width="540" height="120" rx="4" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  
+  <!-- Líneas del editor -->
+  <line x1="80" y1="410" x2="620" y2="410" stroke="#E9ECEF" stroke-width="1"/>
+  <line x1="80" y1="440" x2="620" y2="440" stroke="#E9ECEF" stroke-width="1"/>
+  <line x1="80" y1="470" x2="620" y2="470" stroke="#E9ECEF" stroke-width="1"/>
+  
+  <!-- Números de línea -->
+  <text x="88" y="402" font-family="monospace" font-size="12" fill="#ADB5BD">1</text>
+  <text x="88" y="432" font-family="monospace" font-size="12" fill="#ADB5BD">2</text>
+  <text x="88" y="462" font-family="monospace" font-size="12" fill="#ADB5BD">3</text>
+  
+  <!-- Contenido de la fórmula -->
+  <text x="100" y="402" font-family="monospace" font-size="13" fill="#212529">column("temp_celsius") * 1.8 + 32</text>
+  <text x="100" y="432" font-family="monospace" font-size="13" fill="#6C757D">// Convierte Celsius a Fahrenheit</text>
+  
+  <!-- Ayuda contextual -->
+  <text x="80" y="530" font-family="Inter, sans-serif" font-size="11" fill="#6C757D">💡 Usa column("id") para referenciar otras columnas. Ejemplo: column("a") + column("b")</text>
+  
+  <!-- Referencias rápidas -->
+  <text x="80" y="560" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Referencias rápidas:</text>
+  <rect x="80" y="570" width="130" height="26" rx="13" fill="#E9ECEF"/>
+  <text x="145" y="587" font-family="Inter, sans-serif" font-size="11" fill="#495057" text-anchor="middle">column("temp_raw")</text>
+  <rect x="220" y="570" width="80" height="26" rx="13" fill="#E9ECEF"/>
+  <text x="260" y="587" font-family="Inter, sans-serif" font-size="11" fill="#495057" text-anchor="middle">avg(...)</text>
+  <rect x="310" y="570" width="80" height="26" rx="13" fill="#E9ECEF"/>
+  <text x="350" y="587" font-family="Inter, sans-serif" font-size="11" fill="#495057" text-anchor="middle">round(x, n)</text>
+  
+  <!-- Formato de datos -->
+  <text x="80" y="620" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Formato de datos</text>
+  <rect x="80" y="630" width="170" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="92" y="651" font-family="Inter, sans-serif" font-size="13" fill="#212529">NUMBER</text>
+  <text x="235" y="651" font-family="Inter, sans-serif" font-size="13" fill="#6C757D">▼</text>
+  
+  <rect x="260" y="630" width="170" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="272" y="651" font-family="Inter, sans-serif" font-size="13" fill="#212529">°F</text>
+  
+  <rect x="440" y="630" width="170" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="452" y="651" font-family="Inter, sans-serif" font-size="13" fill="#212529">Decimales: 1</text>
+  
+  <!-- Botones -->
+  <rect x="420" y="680" width="90" height="36" rx="4" fill="#E9ECEF"/>
+  <text x="465" y="702" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#495057" text-anchor="middle">Cancelar</text>
+  
+  <rect x="520" y="680" width="100" height="36" rx="4" fill="#0D4F3C"/>
+  <text x="570" y="702" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#FFFFFF" text-anchor="middle">Guardar</text>
+</svg>

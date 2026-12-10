@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
 // SPDX-License-Identifier: Apache-2.0
 import { EntityField, entityFields } from '@shared/models/entity.models';
 import { EntitySearchDirection } from '@shared/models/relation.models';

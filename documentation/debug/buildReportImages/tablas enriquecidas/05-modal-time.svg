@@ -1,0 +1,83 @@
+<svg width="700" height="550" viewBox="0 0 700 550" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Fondo modal -->
+  <rect x="50" y="30" width="600" height="490" rx="8" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  
+  <!-- Header -->
+  <rect x="50" y="30" width="600" height="50" rx="8" fill="#0D4F3C"/>
+  <rect x="50" y="72" width="600" height="8" fill="#0D4F3C"/>
+  <text x="80" y="62" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">Configurar Columna - Time</text>
+  <rect x="610" y="42" width="26" height="26" rx="4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="623" y="60" font-family="Inter, sans-serif" font-size="14" fill="#FFFFFF" text-anchor="middle">×</text>
+  
+  <!-- Campo Alias -->
+  <text x="80" y="110" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#212529">Alias (nombre visible) *</text>
+  <rect x="80" y="120" width="540" height="40" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="92" y="145" font-family="Inter, sans-serif" font-size="14" fill="#212529">Fecha y Hora de Registro</text>
+  
+  <!-- Selector de Tipo -->
+  <text x="80" y="190" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#212529">TIPO DE DATO</text>
+  
+  <!-- Opción: Constante -->
+  <rect x="80" y="205" width="120" height="70" rx="6" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  <circle cx="140" cy="230" r="14" fill="#6C757D"/>
+  <text x="140" y="235" font-family="Inter, sans-serif" font-size="14" fill="#FFFFFF" text-anchor="middle">#</text>
+  <text x="140" y="265" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#212529" text-anchor="middle">Constante</text>
+  
+  <!-- Opción: Fórmula -->
+  <rect x="210" y="205" width="120" height="70" rx="6" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  <circle cx="270" cy="230" r="14" fill="#FFC107"/>
+  <text x="270" y="235" font-family="Inter, sans-serif" font-size="12" fill="#FFFFFF" text-anchor="middle">fx</text>
+  <text x="270" y="265" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#212529" text-anchor="middle">Fórmula</text>
+  
+  <!-- Opción: Telemetría -->
+  <rect x="340" y="205" width="120" height="70" rx="6" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  <circle cx="400" cy="230" r="14" fill="#28A745"/>
+  <text x="400" y="235" font-family="Inter, sans-serif" font-size="12" fill="#FFFFFF" text-anchor="middle">📡</text>
+  <text x="400" y="265" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#212529" text-anchor="middle">Telemetría</text>
+  
+  <!-- Opción: Time (Seleccionada) -->
+  <rect x="470" y="205" width="120" height="70" rx="6" fill="#FFF9E6" stroke="#D4AF37" stroke-width="2"/>
+  <circle cx="530" cy="230" r="14" fill="#17A2B8"/>
+  <text x="530" y="235" font-family="Inter, sans-serif" font-size="12" fill="#FFFFFF" text-anchor="middle">🕐</text>
+  <text x="530" y="265" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#212529" text-anchor="middle">Time</text>
+  
+  <!-- Separador -->
+  <line x1="80" y1="300" x2="620" y2="300" stroke="#DEE2E6" stroke-width="1"/>
+  
+  <!-- Configuración de Time -->
+  <text x="80" y="330" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#212529">CONFIGURACIÓN DE TIME</text>
+  
+  <!-- Descripción -->
+  <rect x="80" y="350" width="540" height="50" rx="4" fill="#E7F3FF" stroke="#17A2B8" stroke-width="1"/>
+  <text x="92" y="372" font-family="Inter, sans-serif" font-size="12" fill="#0C5460">ℹ️ Esta columna mostrará la fecha/hora de los datos de telemetría asociados.</text>
+  <text x="92" y="390" font-family="Inter, sans-serif" font-size="12" fill="#0C5460">   Las fórmulas y constantes usarán esta misma fecha.</text>
+  
+  <!-- Formato de visualización -->
+  <text x="80" y="425" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Formato de visualización</text>
+  <rect x="80" y="435" width="540" height="40" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="92" y="460" font-family="Inter, sans-serif" font-size="14" fill="#212529">DD/MM/YYYY HH:mm:ss</text>
+  <text x="600" y="460" font-family="Inter, sans-serif" font-size="14" fill="#6C757D">▼</text>
+  
+  <!-- Opciones adicionales -->
+  <text x="80" y="495" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Opciones adicionales</text>
+  
+  <rect x="80" y="505" width="16" height="16" rx="3" fill="#0D4F3C"/>
+  <text x="88" y="517" font-family="Inter, sans-serif" font-size="12" fill="#FFFFFF" text-anchor="middle">✓</text>
+  <text x="105" y="517" font-family="Inter, sans-serif" font-size="13" fill="#495057">Usar zona horaria local del usuario</text>
+  
+  <rect x="80" y="530" width="16" height="16" rx="3" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="105" y="542" font-family="Inter, sans-serif" font-size="13" fill="#495057">Mostrar solo fecha</text>
+  
+  <rect x="250" y="530" width="16" height="16" rx="3" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="275" y="542" font-family="Inter, sans-serif" font-size="13" fill="#495057">Mostrar solo hora</text>
+  
+  <rect x="400" y="530" width="16" height="16" rx="3" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="425" y="542" font-family="Inter, sans-serif" font-size="13" fill="#495057">Incluir milisegundos</text>
+  
+  <!-- Botones -->
+  <rect x="420" y="480" width="90" height="36" rx="4" fill="#E9ECEF"/>
+  <text x="465" y="502" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#495057" text-anchor="middle">Cancelar</text>
+  
+  <rect x="520" y="480" width="100" height="36" rx="4" fill="#0D4F3C"/>
+  <text x="570" y="502" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#FFFFFF" text-anchor="middle">Guardar</text>
+</svg>

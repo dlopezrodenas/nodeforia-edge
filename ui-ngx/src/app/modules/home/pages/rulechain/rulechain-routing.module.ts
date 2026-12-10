@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
 // SPDX-License-Identifier: Apache-2.0
 import { Inject, Injectable, NgModule, Optional } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, RouterModule, RouterStateSnapshot, Routes, UrlTree } from '@angular/router';

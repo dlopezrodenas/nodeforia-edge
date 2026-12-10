@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
 // SPDX-License-Identifier: Apache-2.0
 import { UserPasswordPolicy } from '@shared/models/settings.models';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';

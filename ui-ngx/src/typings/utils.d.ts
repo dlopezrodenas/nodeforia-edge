@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
 // SPDX-License-Identifier: Apache-2.0
 type NestedKeyOf<ObjectType extends object> =
   {[Key in keyof ObjectType & (string | number)]: ObjectType[Key] extends object

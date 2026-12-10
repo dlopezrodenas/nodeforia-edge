@@ -1,0 +1,97 @@
+<svg width="900" height="700" viewBox="0 0 900 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Fondo del diálogo -->
+  <rect x="50" y="50" width="800" height="600" rx="8" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  
+  <!-- Header -->
+  <rect x="50" y="50" width="800" height="60" rx="8" fill="#0D4F3C"/>
+  <rect x="50" y="102" width="800" height="8" fill="#0D4F3C"/>
+  <text x="80" y="88" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF">Agregar Tabla de Datos</text>
+  <text x="80" y="105" font-family="Inter, sans-serif" font-size="12" fill="#B8C2CC">Configura las columnas y el origen de los datos</text>
+  
+  <!-- Botón cerrar -->
+  <rect x="800" y="65" width="30" height="30" rx="4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="815" y="85" font-family="Inter, sans-serif" font-size="16" fill="#FFFFFF" text-anchor="middle">×</text>
+  
+  <!-- Sección 1: Información General -->
+  <rect x="70" y="130" width="760" height="100" rx="6" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="90" y="155" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#212529">📋 INFORMACIÓN GENERAL</text>
+  
+  <!-- Campos de nombre y tipo -->
+  <text x="90" y="180" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Nombre de la tabla *</text>
+  <rect x="90" y="190" width="360" height="36" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="100" y="212" font-family="Inter, sans-serif" font-size="13" fill="#ADB5BD">Ej: Reporte mensual de sensores</text>
+  
+  <text x="470" y="180" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Tipo de tabla *</text>
+  <rect x="470" y="190" width="340" height="36" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="480" y="212" font-family="Inter, sans-serif" font-size="13" fill="#212529">Entidades y valores actuales</text>
+  <text x="790" y="212" font-family="Inter, sans-serif" font-size="13" fill="#6C757D">▼</text>
+  
+  <!-- Sección 2: Columnas -->
+  <rect x="70" y="250" width="760" height="220" rx="6" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  
+  <text x="90" y="275" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#212529">📊 COLUMNAS</text>
+  
+  <!-- Botón añadir -->
+  <rect x="650" y="262" width="150" height="28" rx="4" fill="#0D4F3C"/>
+  <text x="725" y="280" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF" text-anchor="middle">+ Añadir columna</text>
+  
+  <!-- Tarjeta Columna 1 - Telemetría -->
+  <rect x="90" y="295" width="720" height="50" rx="6" fill="#FFFFFF" stroke="#4A9B7F" stroke-width="1.5"/>
+  <text x="100" y="320" font-family="Inter, sans-serif" font-size="16" fill="#6C757D">⋮⋮</text>
+  <circle cx="130" cy="320" r="10" fill="#28A745"/>
+  <text x="130" y="324" font-family="Inter, sans-serif" font-size="10" fill="#FFFFFF" text-anchor="middle">📡</text>
+  <text x="150" y="318" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#212529">Presión Atmosférica</text>
+  <text x="150" y="335" font-family="Inter, sans-serif" font-size="11" fill="#6C757D">Telemetría • Sensor Principal • presion • NUMBER • hPa</text>
+  <rect x="760" y="308" width="24" height="24" rx="4" fill="none" stroke="#6C757D" stroke-width="1"/>
+  <text x="772" y="324" font-family="Inter, sans-serif" font-size="12" fill="#6C757D" text-anchor="middle">⚙️</text>
+  <rect x="790" y="308" width="24" height="24" rx="4" fill="none" stroke="#DC3545" stroke-width="1"/>
+  <text x="802" y="324" font-family="Inter, sans-serif" font-size="12" fill="#DC3545" text-anchor="middle">🗑️</text>
+  
+  <!-- Tarjeta Columna 2 - Fórmula -->
+  <rect x="90" y="355" width="720" height="50" rx="6" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="100" y="380" font-family="Inter, sans-serif" font-size="16" fill="#6C757D">⋮⋮</text>
+  <circle cx="130" cy="380" r="10" fill="#FFC107"/>
+  <text x="130" y="384" font-family="Inter, sans-serif" font-size="10" fill="#FFFFFF" text-anchor="middle">fx</text>
+  <text x="150" y="378" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#212529">Temperatura Calculada</text>
+  <text x="150" y="395" font-family="Inter, sans-serif" font-size="11" fill="#6C757D">Fórmula • column("temp_raw") * 1.8 + 32 • NUMBER • °F</text>
+  <rect x="760" y="368" width="24" height="24" rx="4" fill="none" stroke="#6C757D" stroke-width="1"/>
+  <text x="772" y="384" font-family="Inter, sans-serif" font-size="12" fill="#6C757D" text-anchor="middle">⚙️</text>
+  <rect x="790" y="368" width="24" height="24" rx="4" fill="none" stroke="#DC3545" stroke-width="1"/>
+  <text x="802" y="384" font-family="Inter, sans-serif" font-size="12" fill="#DC3545" text-anchor="middle">🗑️</text>
+  
+  <!-- Tarjeta Columna 3 - Time -->
+  <rect x="90" y="415" width="720" height="50" rx="6" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="100" y="440" font-family="Inter, sans-serif" font-size="16" fill="#6C757D">⋮⋮</text>
+  <circle cx="130" cy="440" r="10" fill="#17A2B8"/>
+  <text x="130" y="444" font-family="Inter, sans-serif" font-size="10" fill="#FFFFFF" text-anchor="middle">🕐</text>
+  <text x="150" y="438" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#212529">Fecha de Registro</text>
+  <text x="150" y="455" font-family="Inter, sans-serif" font-size="11" fill="#6C757D">Time • Formato: DD/MM/YYYY HH:mm • DATETIME</text>
+  <rect x="760" y="428" width="24" height="24" rx="4" fill="none" stroke="#6C757D" stroke-width="1"/>
+  <text x="772" y="444" font-family="Inter, sans-serif" font-size="12" fill="#6C757D" text-anchor="middle">⚙️</text>
+  <rect x="790" y="428" width="24" height="24" rx="4" fill="none" stroke="#DC3545" stroke-width="1"/>
+  <text x="802" y="444" font-family="Inter, sans-serif" font-size="12" fill="#DC3545" text-anchor="middle">🗑️</text>
+  
+  <!-- Sección 3: Ventana de Tiempo -->
+  <rect x="70" y="490" width="760" height="80" rx="6" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="90" y="515" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#212529">⏱️ VENTANA DE TIEMPO</text>
+  
+  <!-- Toggle Tiempo Real / Historial -->
+  <rect x="90" y="530" width="120" height="28" rx="14" fill="#0D4F3C"/>
+  <text x="150" y="548" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF" text-anchor="middle">Tiempo Real</text>
+  <rect x="210" y="530" width="100" height="28" rx="14" fill="#E9ECEF"/>
+  <text x="260" y="548" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D" text-anchor="middle">Historial</text>
+  
+  <text x="340" y="548" font-family="Inter, sans-serif" font-size="12" fill="#6C757D">🕐 Últimos: 1 hora ▼</text>
+  <text x="500" y="548" font-family="Inter, sans-serif" font-size="12" fill="#6C757D">Agregación: Ninguna ▼</text>
+  <text x="650" y="548" font-family="Inter, sans-serif" font-size="12" fill="#6C757D">Máx: 50000</text>
+  
+  <!-- Botones de acción -->
+  <rect x="600" y="600" width="100" height="36" rx="4" fill="#E9ECEF"/>
+  <text x="650" y="622" font-family="Inter, sans-serif" font-size="14" font-weight="500" fill="#495057" text-anchor="middle">Cancelar</text>
+  
+  <rect x="710" y="600" width="120" height="36" rx="4" fill="#0D4F3C"/>
+  <text x="770" y="622" font-family="Inter, sans-serif" font-size="14" font-weight="500" fill="#FFFFFF" text-anchor="middle">Aplicar ✓</text>
+  
+  <!-- Footer -->
+  <text x="450" y="680" font-family="Inter, sans-serif" font-size="11" fill="#ADB5BD" text-anchor="middle">NodeForIA - Sistema de Reportes v2.0</text>
+</svg>

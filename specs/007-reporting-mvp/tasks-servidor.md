@@ -1,0 +1,22 @@
+# Tasks 007 — Reporting MVP
+
+- [x] **T1. Crear modelo ReportTemplate con configuration JSON.** RF-1
+ - Hecho cuando: `mvn -pl common/data -am install -DskipTests` compila con la nueva entidad.
+- [x] **T2. Implementar DAO y validador de plantillas.** RF-1
+ - Hecho cuando: `mvn -pl dao -am install -DskipTests` compila y el validador rechaza configuration inválida.
+- [x] **T3. Implementar CRUD REST de plantillas.** RF-1
+ - Hecho cuando: `mvn test -pl application -Dtest='ReportTemplateControllerTest'` en verde.
+- [x] **T4. Crear rutas del editor a pantalla completa (/reporting/templates/new y /:templateId/edit).** RF-7
+ - Hecho cuando: navegar a ambas rutas abre el editor sin chrome de la aplicación.
+- [x] **T5. Implementar paleta y canvas con drag&drop de bloques.** RF-2, RF-3
+ - Hecho cuando: los 7 bloques se arrastran al canvas y actualizan la configuración.
+- [x] **T6. Implementar inspector de propiedades del bloque seleccionado.** RF-4
+ - Hecho cuando: editar propiedades en el inspector se refleja en el canvas y en el JSON.
+- [x] **T7. Implementar pestaña Aliases.** RF-5
+ - Hecho cuando: los aliases se crean/editan y quedan disponibles para los bloques.
+- [x] **T8. Implementar pestaña JSON con validación y sincronización bidireccional.** RF-6, RF-8
+ - Hecho cuando: JSON inválido muestra aviso sin romper Builder; JSON válido actualiza Builder.
+- [x] **T9. Tests de componentes del builder.** RF-2 a RF-8
+ - Hecho cuando: `yarn test` en `ui-ngx` pasa para los componentes de reporting.
+- [x] **T10. Registrar entradas 109-114 en el histórico.** RF-1
+ - Hecho cuando: el histórico del proyecto recoge el MVP de reporting.

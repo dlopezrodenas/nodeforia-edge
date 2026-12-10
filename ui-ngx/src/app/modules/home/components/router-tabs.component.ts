@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
 // SPDX-License-Identifier: Apache-2.0
 import { Component, ComponentRef, OnInit, Type, ViewChild } from '@angular/core';
 import { PageComponent } from '@shared/components/page.component';

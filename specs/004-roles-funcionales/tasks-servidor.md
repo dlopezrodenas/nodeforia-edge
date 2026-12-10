@@ -1,0 +1,17 @@
+# Tasks 004 — Roles funcionales
+- [x] **T1. Definir `UserRole` con los 7 roles funcionales en common/data.** RF-1
+ - Hecho cuando: el enumerado compila y es referenciable desde backend y frontend.
+- [x] **T2. Implementar `UserRolePermissionService` con la matriz rol → capabilities.** RF-3
+ - Hecho cuando: `mvn -pl application -am -Dtest='UserRolePermissionServiceTest' test` en verde.
+- [x] **T3. Emitir el claim `userRole` en el JWT y validarlo en cada petición.** RF-2
+ - Hecho cuando: el token incluye `userRole` y las peticiones sin claim válido son rechazadas o degradadas.
+- [x] **T4. Aplicar capabilities en controllers/endpoints sensibles (403 en accesos no permitidos).** RF-3, RF-5
+ - Hecho cuando: las peticiones fuera de capability devuelven 403 con trazabilidad de acción de entidad.
+- [x] **T5. Filtrar menús por capabilities y bloquear rutas con guards en el frontend.** RF-4, RF-5, RF-7
+ - Hecho cuando: `menu.models.spec.ts` en verde, operator/viewer limitados a paneles legibles y la URL directa a rutas no autorizadas queda bloqueada.
+- [x] **T6. Revocar tokens activos al cambiar el rol o scope de un usuario.** RF-6
+ - Hecho cuando: tras cambiar el scope, los tokens anteriores dejan de funcionar y el usuario debe reautenticarse.
+- [x] **T7. Selector de rol en el formulario de usuario y migración coherente de usuarios existentes.** RF-1
+ - Hecho cuando: se puede asignar cualquiera de los 7 roles y los usuarios previos conservan un rol equivalente a su autoridad.
+- [x] **T8. Verificación E2E por rol en la rama `feature/frontend-roles-funcionales` (tarea 2026-08-30).** RF-4, RF-5, RF-6
+ - Hecho cuando: login con cada rol muestra sus menús, bloquea rutas ajenas y la suite rápida backend/frontend está en verde.

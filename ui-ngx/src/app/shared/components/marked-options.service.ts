@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
 // SPDX-License-Identifier: Apache-2.0
 import { MarkedOptions, MarkedRenderer } from 'ngx-markdown';
 import { Inject, Injectable, DOCUMENT } from '@angular/core';

@@ -1,0 +1,64 @@
+# 08 — Renderizado PDF y decisiones tecnológicas
+
+Estado: SDD aprobado; spike aislado REPORT-008 validado el 2026-09-16 para implementar el worker Playwright/Chromium. Decisión, benchmarks medidos y límites en `tests/harness/reporting/pdf/DECISION_ES.md` del servidor (revisión `0d2340f54`). REPORT-009 integra el worker aislado y el renderer estático inicial: `msa/report-renderer/README.md` del servidor (revisión `0d2340f54`). Se requiere configurar el launcher; bloques avanzados, assets y preview DOCUMENT siguen en sus tareas posteriores. Investigación documental original: 2026-09-10; las comparaciones de alternativas siguientes son inferencias arquitectónicas, no benchmarks comparativos.
+
+## Decisión PDF
+
+PRIMARY OPTION: worker aislado con Playwright + Chromium, invocado por el backend con un documento compilado y datos ya autorizados. SECONDARY OPTION: Puppeteer + Chromium, intercambiable mediante el contrato del worker. WeasyPrint queda como alternativa para documentos estáticos si el spike descarta Chromium por requisitos operativos; no es sustitución transparente para widgets Angular.
+
+El motivo principal es reutilizar HTML/CSS, fuentes, ECharts y el runtime de widgets existente. El backend conserva compilación, permisos, consultas, fórmulas, trabajos y almacenamiento. Chromium solo maqueta/imprime contenido controlado. No se propone imprimir la pantalla Reporting actual: el código existente `application/src/main/java/tech/nodeforia/server/service/reporting/HtmlReportRenderer.java` renderiza secciones simples y no resuelve la arquitectura documental requerida.
+
+## Tabla comparativa
+
+Las licencias indicadas corresponden al proyecto principal; antes de fijar versiones se inventariarán transitivas, motores, fuentes y avisos. La actividad se valora por documentación/repositorio oficial disponible, sin atribuir garantías de soporte ni comparar popularidad con métricas no recogidas.
+
+| Alternativa y fuente oficial | Integración/fidelidad | Maquetación y gráficos | Operación, seguridad y mantenimiento | Licencia / decisión |
+|---|---|---|---|---|
+| [Playwright](https://github.com/microsoft/playwright), [PDF](https://playwright.dev/docs/api/class-page#page-pdf) | Servicio Node aislado; HTML/CSS moderno, mismo ecosistema visual Angular | SVG/Canvas, imágenes, fuentes; tablas por CSS print; header/footer con restricciones propias | Runtime navegador y Docker; pool limitado, sandbox y parcheo del binario; repositorio y documentación mantenidos | Apache-2.0 para Playwright; Chromium y terceros separados. PRIMARY |
+| [Puppeteer](https://github.com/puppeteer/puppeteer), [PDF](https://pptr.dev/api/puppeteer.page.pdf) | Servicio Node, mismo motor de impresión Chromium | Fidelidad equivalente condicionada a versión/configuración del navegador; SVG/Canvas | Mismos costes de navegador; API específica y documentación mantenida; no instalar ambos sin necesidad | Apache-2.0. SECONDARY |
+| [PDFKit](https://pdfkit.org/), [repositorio](https://github.com/foliojs/pdfkit) | Node; API de dibujo/documento, no HTML/CSS de navegador | Texto, fuentes e imágenes; tablas; paths SVG no equivalen a ejecutar todo SVG/DOM; gráficos preexportados | Sin browser, pero layout propio; recursos deben limitarse; proyecto con documentación pública | MIT. No principal por coste de reproducir widgets/estilos |
+| [pdfmake](https://pdfmake.github.io/docs/0.1/), [repositorio](https://github.com/bpampuch/pdfmake) | Node/browser; DSL documental adicional | Tablas multipágina, header/footer, fuentes, imágenes/vector; gráficos como assets | Sin Angular runtime; elegir rama estable compatible y verificar cambios entre ramas | MIT. Alternativa documental descartada como principal por doble modelo de layout |
+| [jsPDF](https://github.com/parallax/jspdf) | JS; exportación cliente no resuelve generación backend autónoma | HTML depende de html2canvas; fuentes personalizadas; tablas/plugins; fidelidad dependiente de conversión | Evitar trasladar consultas/permisos al cliente; mantenimiento por proyecto/comunidad | MIT. Rechazada como motor principal |
+| [React PDF](https://react-pdf.org/docs/v4/advanced), [repositorio](https://github.com/diegomura/react-pdf) | Añade React a un frontend Angular o worker Node | Wrapping, elementos fijos, imágenes, fuentes, SVG con su modelo; no DOM Angular/CSS completo | Nuevo ecosistema y layout; revisar memoria en documentos grandes | MIT. Rechazada para este stack |
+| [Apache PDFBox](https://pdfbox.apache.org/) | Java directo, adecuado para operaciones PDF | Bajo nivel; tablas, HTML, gráficos y paginación de documento requieren composición propia | Integración Maven; mantenimiento ASF; seguir límites de memoria y archivos temporales | Apache-2.0. Posible utilidad posterior, no renderer documental principal |
+| [Flying Saucer](https://github.com/flyingsaucerproject/flyingsaucer) | Java, XHTML/CSS 2.1 | Impresión estática; sin ejecución de Angular/Canvas; SVG según adaptadores | Integra JVM; recursos externos deben interceptarse; revisar motor PDF/transitivas de versión elegida | LGPL-2.1 o posterior según distribución. No principal por fidelidad web limitada |
+| [wkhtmltopdf](https://wkhtmltopdf.org/status.html) | Binario Qt/WebKit histórico | HTML antiguo; incompatibilidades previsibles con frontend moderno | El propio proyecto documenta obsolescencia de motor y riesgos con HTML no confiable | LGPL-3.0 según proyecto/distribución, verificar empaquetado. Rechazada por mantenimiento y seguridad |
+| [WeasyPrint](https://doc.courtbouillon.org/weasyprint/stable/) | Worker Python, motor HTML/CSS para impresión | Paginación, fuentes/imágenes/SVG; no ejecuta widgets JS/Canvas, necesita snapshots | Añade Python/dependencias nativas; mantenimiento CourtBouillon; controlar fetch de recursos | BSD-3-Clause. Reserva para documentos estáticos |
+
+Ninguna opción tiene consumo RAM/CPU garantizado por esta evaluación. Chromium añade procesos y dependencias; las alternativas sin navegador eliminan ese coste pero mantienen el de layout, imágenes y tablas. No se deduce de ello que sean más rápidas para todos los informes.
+
+## Contrato del worker y aislamiento
+
+Entrada propuesta: `renderProtocolVersion`, `jobId`, hash de definición compilada, HTML generado por NodeForIA, manifiesto de assets autorizados, opciones de página, deadline y límites. `schemaVersion: 2` pertenece a ReportDefinition; la versión del protocolo es independiente. Salida: referencia temporal a PDF, tamaño, hash, número de páginas y advertencias estructuradas; el backend verifica y publica el output. Sin credenciales del usuario, IDs consultables libremente ni URLs arbitrarias.
+
+Un contexto de navegador limpio por ejecución; proceso/pool separado del servidor Java. Usuario no root, sandbox Chromium habilitado, filesystem de solo lectura salvo directorio temporal acotado, sin acceso al host ni metadata cloud. Política de red denegada por defecto y assets servidos mediante canal interno con autorización por job. La [guía oficial Docker](https://playwright.dev/docs/docker) distingue usuario y sandbox: no adoptar configuraciones de tests con sandbox deshabilitado para documentos de usuarios.
+
+Rechazar scripts aportados por plantillas, manejadores DOM, iframes arbitrarios, CSS con URLs no autorizadas y referencias `file:`. Escapar texto/variables, sanitizar AST y SVG. Solo scripts del runtime de render revisados; los widgets custom deben pasar clasificación de confianza antes de habilitarse. Limitar bytes comprimidos y dimensiones decodificadas de imágenes. Cancelación/deadline cierra contexto y limpia temporales; un proceso atascado se termina y reemplaza. El worker no decide permisos.
+
+## Página y fidelidad
+
+Tamaños A4/A3/A5/Letter/Legal, portrait/landscape, márgenes y reservas de cabecera/pie en milímetros; tamaños tipográficos en puntos. Custom reservado para futura versión. Validar dimensiones positivas y área útil no vacía. `PAGE_BREAK` se compila a reglas de impresión; encabezados de tabla repetidos, evitar cortes de fila cuando quepa, y política explícita de división para una fila más alta que una página. No prometer que `break-inside: avoid` resuelve filas gigantes.
+
+Header/footer admiten rich text restringido, logo autorizado, reportName/reportCreatedTime y marcadores de página/totalPages. Las plantillas de header/footer de Chromium no heredan automáticamente estilos del cuerpo ni ejecutan scripts: generar sus estilos/recursos explícitamente y probar fuentes. Reservar altura y rechazar desbordamientos. Fijar locale, timezone, tema, versión de browser y paquete de fuentes; esperar `document.fonts.ready`, imágenes decodificadas y señal de readiness de cada bloque. `networkidle` por sí solo no demuestra que un dashboard terminó.
+
+Preview final descarga el PDF de este mismo worker y permite navegación por páginas. Preview local de estilos no garantiza paginación; se etiqueta como vista de diseño. Comparar previews y finales con igual definición, periodo resuelto, dataset congelado y versiones; los metadatos PDF pueden variar, por lo que no exigir igualdad binaria salvo artefacto reutilizado.
+
+## Rich text: decisión y alternativas
+
+Evidencia: `ui-ngx/package.json` ya incluye `tinymce ~6.8.6` y `@tinymce/tinymce-angular ^8.0.1`. REUSE/EXTEND mediante adaptador y paleta NodeForIA; no sustituir automáticamente todo el editor del repositorio. El contrato persistente será AST restringido propio, con párrafo, Title/H1/H2/H3, listas, marks de estilo y nodos `VariableReference`; conversión bidireccional controlada. No persistir HTML arbitrario como autoridad.
+
+| Opción | Integración/seguridad | Mantenimiento/licencia y decisión |
+|---|---|---|
+| TinyMCE instalado | Reutiliza integración Angular; toolbar y variables visuales necesitan adaptación, saneamiento y round-trip AST | Versión local fijada antigua: verificar soporte y licencia del artefacto exacto antes del spike; no extrapolar licencia de nuevas mayores. PRIMARY condicionada a revisión de versión y fidelidad AST |
+| [TipTap](https://tiptap.dev/docs/editor/getting-started/overview) | API independiente de framework, ProseMirror y nodos custom; necesita wrapper Angular y toolbar propia | Core MIT; extensiones comerciales separadas; SECONDARY si falla el adaptador existente |
+| [ProseMirror](https://github.com/ProseMirror/prosemirror-state) | Schema/estado/transacciones adecuados, más trabajo de UI | MIT; repositorio GitHub informa traslado a su nueva forja, no confundir archivo con abandono. No elegir directo salvo necesidad no cubierta por TipTap |
+| [Lexical](https://github.com/facebook/lexical) | Core extensible, integrar Angular requiere adaptación; nodos serializados y saneamiento | MIT, proyecto con repositorio/documentación; no principal por esfuerzo de integración |
+| [Slate](https://github.com/ianstormtaylor/slate) | Modelo extensible, ecosistema React añade coste a Angular | MIT; repositorio lo identifica como beta. No principal |
+
+No hay benchmark comparativo de editores. Medir bundle, latencia con documentos largos y comportamiento de pegado/undo/variables. La licencia exacta y soporte de TinyMCE local quedan como gate técnico de la tarea de editor; si no son satisfactorios, usar la secundaria sin alterar ReportDefinition.
+
+## Gráficos, snapshots y spike obligatorio
+
+REUSE ECharts 5.5.1 (`ui-ngx/package.json`) y descriptores/configuración existentes. PRIMARY: runtime controlado Chromium con gráficos sin animación y datos resueltos. SECONDARY: [ECharts SSR SVG](https://echarts.apache.org/handbook/en/how-to/cross-platform/server/) para widgets compatibles; no cubre todos los widgets ni dashboards Angular. PNG sirve como fallback de fidelidad para Canvas, con resolución/peso limitados; pierde texto seleccionable y puede pixelarse. La librería ECharts es Apache-2.0, con comunidad ASF; el coste de renderizar cada estrategia debe medirse. Un snapshot de dashboard aplica viewport fijo, tema y periodo del job, elimina lazy rendering mediante protocolo explícito y falla con diagnóstico si bloques no alcanzan readiness. Detalles en [12](12-widget-dashboard-integration.md).
+
+Antes de producción, ejecutar fixture reproducible de 1/10/100 páginas, tabla larga, fila gigante, SVG/Canvas, fuentes con acentos, A4 vertical/horizontal, logo, header/footer y dashboard lento. Medir tiempo p50/p95, CPU-segundos, RSS pico del árbol de procesos, tamaño de imagen Docker, output, errores y limpieza, a concurrencias 1/2/4. Publicar hardware, versiones, límites cgroup y datasets. Elegir concurrencia a partir del RSS pico medido más reserva, además del presupuesto de CPU. Criterio funcional: sin recortes inesperados, sin mezclas entre jobs, sin peticiones externas no permitidas, cancelación efectiva y mismo renderer en preview/generación. Criterio de capacidad: límites/SLO configurables del capítulo [15](15-performance-and-scalability.md); no declarar el spike aprobado en este SDD.

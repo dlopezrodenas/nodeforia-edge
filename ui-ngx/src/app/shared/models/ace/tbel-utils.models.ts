@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
 // SPDX-License-Identifier: Apache-2.0
 import { AceHighlightRule } from '@shared/models/ace/ace.models';
 import { TbEditorCompleter, TbEditorCompletions } from '@shared/models/ace/completion.models';

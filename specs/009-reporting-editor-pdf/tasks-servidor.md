@@ -1,0 +1,30 @@
+# Tasks 009 — Editor PDF de informes
+
+- [x] **T1. Crear estructura de carpetas y módulo base del editor.** RF-1
+  - Hecho cuando: existe `ui-ngx/src/app/modules/home/pages/reporting/reporting-pdf-editor/` con módulo, rutas y componente principal.
+- [x] **T2. Implementar lienzo con secciones (cabecera/documento/pie) y columnas 1-3.** RF-7
+  - Hecho cuando: el usuario puede añadir/eliminar secciones y elegir número de columnas con anchos editables.
+- [x] **T3. Implementar drag&drop CDK desde paleta de bloques al lienzo.** RF-1
+  - Hecho cuando: al arrastrar un bloque (texto, imagen, tabla, gráfica, divisor) se inserta en la posición correcta y se selecciona.
+- [x] **T4. Implementar inspector de propiedades con formularios reactivos.** RF-3
+  - Hecho cuando: al modificar una propiedad (texto, alineación, color, etc.) el bloque se actualiza en el lienzo sin recargar.
+- [x] **T5. Integrar TinyMCE para bloques de texto con toolbar completo.** RF-2
+  - Hecho cuando: el editor permite negrita, cursiva, tamaño, color, fondo, sub/superíndice, citas, código, sangría, enlaces HTTP(S)/mailto e imágenes inline.
+- [x] **T6. Implementar galería de imágenes (`ImageGalleryDialog`) con validación PNG/JPEG.** RF-6
+  - Hecho cuando: el diálogo lista imágenes del tenant, valida tipo y tamaño, y devuelve data URL al seleccionar.
+- [x] **T7. Implementar servicio de undo/redo con pila de comandos.** RF-8
+  - Hecho cuando: todas las operaciones (añadir, mover, editar, borrar) se pueden deshacer y rehacer con Ctrl+Z / Ctrl+Y.
+- [x] **T8. Implementar botón "Editar contenido" en propiedades de texto que abre TinyMCE modal.** RF-5
+  - Hecho cuando: desde el inspector se abre un diálogo con el editor enriquecido y al aceptar se actualiza el bloque.
+- [x] **T9. Implementar persistencia de estilos y contenido al cerrar/reabrir el editor.** RF-4
+  - Hecho cuando: al guardar la plantilla y volver a abrirla, todos los bloques conservan su configuración exacta.
+- [x] **T10. Implementar ventana temporal por bloque en el inspector.** RF-9
+  - Hecho cuando: el usuario puede definir `startTs`/`endTs` o ventana relativa (últimas N horas) para cada bloque de datos.
+- [x] **T11. Implementar `ReportImageResolver` en backend para validar y resolver imágenes.** RF-6
+  - Hecho cuando: el servicio verifica que la imagen pertenece al tenant, es PNG/JPEG, y devuelve data URL o error 404.
+- [x] **T12. Implementar `PdfReportRenderer` con worker Chromium aislado.** RF-9
+  - Hecho cuando: el servicio recibe el JSON de la plantilla, renderiza HTML en Chromium headless y genera PDF descargable.
+- [x] **T13. Tests frontend: drag&drop, propiedades, undo, imágenes.** RF-1, RF-2, RF-3, RF-8
+  - Hecho cuando: `yarn test` pasa en `reporting-pdf-editor` con cobertura de los flujos principales.
+- [x] **T14. Tests backend: renderizado PDF y resolución de imágenes.** RF-6, RF-9
+  - Hecho cuando: `mvn test -pl application` pasa en `PdfReportRendererTest` y `ReportImageResolverTest`.

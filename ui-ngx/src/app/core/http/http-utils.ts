@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
 // SPDX-License-Identifier: Apache-2.0
 import { InterceptorHttpParams } from '../interceptors/interceptor-http-params';
 import { HttpHeaders, HttpParams } from '@angular/common/http';

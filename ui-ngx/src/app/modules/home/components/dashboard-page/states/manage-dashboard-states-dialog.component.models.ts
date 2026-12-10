@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
 // SPDX-License-Identifier: Apache-2.0
 import { DashboardState } from '@shared/models/dashboard.models';
 import { CollectionViewer, DataSource } from '@angular/cdk/collections';

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+  <title id="title">Herramienta externa de personalización y resultado global en NodeForIA</title>
+  <desc id="desc">A la izquierda, herramienta independiente para definir colores, tipografía, logotipo, iconos, espacios, bordes e imágenes o animaciones. A la derecha, dos vistas de la apariencia resultante en NodeForIA tras compilar. NodeForIA no ofrece controles para cambiar estos ajustes.</desc>
+  <defs>
+    <linearGradient id="page" x2="1" y2="1"><stop stop-color="#E9F1E9"/><stop offset="1" stop-color="#F7F5EE"/></linearGradient>
+    <linearGradient id="hero" x2="1" y2="1"><stop stop-color="#0D4F3C"/><stop offset="1" stop-color="#29775C"/></linearGradient>
+    <linearGradient id="scene" x2="1" y2="1"><stop stop-color="#32654E"/><stop offset=".5" stop-color="#9EBCA7"/><stop offset="1" stop-color="#F4DFA1"/></linearGradient>
+    <filter id="shadow"><feDropShadow dy="12" stdDeviation="15" flood-color="#0F3A2A" flood-opacity=".13"/></filter>
+    <style>
+      text{font-family:Inter,system-ui,sans-serif}.ink{fill:#212529}.muted{fill:#65726B}.white{fill:#FFFFFF}
+      .section{font-size:11px;fill:#6C757D;font-weight:700;letter-spacing:1.2px}.key{font-size:14px;fill:#212529;font-weight:600}
+      .value{font-size:12px;fill:#66756A}.chip{font-size:11px;font-weight:700;fill:#0D4F3C}
+    </style>
+  </defs>
+  <rect width="1440" height="900" fill="url(#page)"/>
+  <text x="50" y="60" font-size="12" font-weight="700" letter-spacing="2" fill="#1A5F4A">NodeForIA · EXPLORACIÓN VISUAL 03</text>
+  <text x="50" y="102" font-size="30" font-weight="700" class="ink">Configurar fuera. Publicar una apariencia para todos.</text>
+  <text x="50" y="131" font-size="14" class="muted">Herramienta separada → configuración de estilos del frontend → nueva compilación → resultado visible en NodeForIA.</text>
+
+  <g filter="url(#shadow)"><rect x="50" y="162" width="440" height="691" rx="18" fill="#FFFFFF"/></g>
+  <text x="76" y="207" font-size="21" font-weight="700" class="ink">Herramienta externa</text>
+  <text x="76" y="231" font-size="12" class="muted">Fuera de NodeForIA · ajustes antes de compilar.</text>
+  <path d="M76 253H464" stroke="#E4EAE5"/>
+  <text x="76" y="282" class="section">COLORES</text>
+  <circle cx="90" cy="311" r="13" fill="#0D4F3C"/><circle cx="130" cy="311" r="13" fill="#1A5F4A"/>
+  <circle cx="170" cy="311" r="13" fill="#D4AF37"/><circle cx="210" cy="311" r="13" fill="#F8F9FA" stroke="#DEE2E6"/>
+  <text x="244" y="317" class="value">Primario · secundario · acento · base</text>
+  <path d="M76 344H464" stroke="#E4EAE5"/>
+  <text x="76" y="374" class="section">MARCA E IMÁGENES</text>
+  <rect x="76" y="392" width="80" height="66" rx="10" fill="#0D4F3C"/>
+  <circle cx="116" cy="425" r="20" fill="#D4AF37"/><text x="108" y="433" font-size="22" font-weight="800" fill="#0D4F3C">N</text>
+  <text x="171" y="413" class="key">Logotipo</text>
+  <text x="171" y="435" class="value">Versión principal y versión reducida</text>
+  <rect x="76" y="473" width="388" height="63" rx="10" fill="url(#scene)"/>
+  <path d="M76 529C158 491 215 503 261 522S369 496 464 510" stroke="#FFFFFF" opacity=".65" fill="none" stroke-width="2"/>
+  <text x="89" y="498" font-size="12" font-weight="700" class="white">Imagen o animación decorativa</text>
+  <text x="89" y="519" font-size="11" class="white">Con modo estático y legibilidad garantizada</text>
+  <path d="M76 556H464" stroke="#E4EAE5"/>
+  <text x="76" y="588" class="section">TIPOGRAFÍA Y GEOMETRÍA</text>
+  <text x="76" y="619" class="key">Aa  Familia y tamaño de letra</text>
+  <text x="76" y="646" class="value">Escalas legibles para títulos, tablas y controles</text>
+  <text x="76" y="680" class="key">◇  Iconos y espacios</text>
+  <text x="76" y="707" class="value">Densidad y separación con alineación consistente</text>
+  <text x="76" y="741" class="key">▢  Bordes y disposición del menú</text>
+  <text x="76" y="768" class="value">Barra amplia o compacta; radios coherentes</text>
+  <rect x="76" y="794" width="388" height="40" rx="8" fill="#EAF4ED"/>
+  <text x="92" y="819" class="chip">Sin editor visual dentro de NodeForIA</text>
+
+  <text x="498" y="485" font-size="17" font-weight="700" fill="#1A5F4A">→</text>
+  <g filter="url(#shadow)"><rect x="516" y="162" width="874" height="332" rx="18" fill="#FFFFFF"/></g>
+  <text x="540" y="197" class="section">RESULTADO EN NODEFORIA · VARIANTE VERDE</text>
+  <rect x="540" y="216" width="826" height="251" rx="12" fill="#F8F9FA"/>
+  <rect x="540" y="216" width="164" height="251" rx="12" fill="#0D4F3C"/>
+  <text x="556" y="244" font-size="14" font-weight="700" class="white">◉  NodeForIA</text>
+  <rect x="550" y="270" width="143" height="27" rx="6" fill="#2A755C"/>
+  <text x="561" y="288" font-size="11" class="white">▦  Dashboard</text>
+  <text x="561" y="324" font-size="11" fill="#E0F0E6">▧  Entidades</text>
+  <text x="561" y="353" font-size="11" fill="#E0F0E6">◷  Planificador</text>
+  <text x="561" y="382" font-size="11" fill="#E0F0E6">▤  Reporting</text>
+  <rect x="718" y="229" width="634" height="93" rx="10" fill="url(#hero)"/>
+  <text x="735" y="253" font-size="10" font-weight="700" fill="#E9D38D">VISTA GENERAL</text>
+  <text x="735" y="285" font-size="21" font-weight="700" class="white">Bienvenido a tu espacio</text>
+  <text x="735" y="304" font-size="11" fill="#DCECE1">Una jerarquía clara para tu operación diaria.</text>
+  <rect x="718" y="337" width="194" height="100" rx="10" fill="#FFFFFF" stroke="#DEE2E6"/>
+  <rect x="922" y="337" width="194" height="100" rx="10" fill="#FFFFFF" stroke="#DEE2E6"/>
+  <rect x="1126" y="337" width="226" height="100" rx="10" fill="#FFFFFF" stroke="#DEE2E6"/>
+  <text x="732" y="367" font-size="11" class="muted">Dispositivos</text><text x="732" y="407" font-size="24" font-weight="700" fill="#0D4F3C">1.248</text>
+  <text x="936" y="367" font-size="11" class="muted">Alarmas activas</text><text x="936" y="407" font-size="24" font-weight="700" fill="#996D22">12</text>
+  <text x="1140" y="367" font-size="11" class="muted">Informes recientes</text><text x="1140" y="407" font-size="24" font-weight="700" fill="#0D4F3C">8</text>
+
+  <g filter="url(#shadow)"><rect x="516" y="517" width="874" height="336" rx="18" fill="#FFFFFF"/></g>
+  <text x="540" y="552" class="section">RESULTADO EN NODEFORIA · VARIANTE ILUSTRADA</text>
+  <rect x="540" y="571" width="826" height="256" rx="12" fill="#F8F9FA"/>
+  <rect x="540" y="571" width="164" height="256" rx="12" fill="#0D4F3C"/>
+  <text x="556" y="600" font-size="14" font-weight="700" class="white">◉  NodeForIA</text>
+  <text x="562" y="641" font-size="11" fill="#E0F0E6">▦  Dashboard</text>
+  <text x="562" y="669" font-size="11" fill="#E0F0E6">▧  Entidades</text>
+  <text x="562" y="697" font-size="11" fill="#E0F0E6">◷  Planificador</text>
+  <text x="562" y="725" font-size="11" fill="#E0F0E6">▤  Reporting</text>
+  <rect x="718" y="584" width="634" height="104" rx="10" fill="url(#scene)"/>
+  <path d="M719 677C835 624 898 639 1034 646S1254 616 1351 643" stroke="#FFFFFF" opacity=".55" fill="none" stroke-width="3"/>
+  <rect x="729" y="597" width="309" height="76" rx="8" fill="#0D4F3C" opacity=".88"/>
+  <text x="740" y="620" font-size="10" font-weight="700" fill="#E9D38D">VISTA GENERAL</text>
+  <text x="740" y="651" font-size="20" font-weight="700" class="white">Tu espacio de trabajo</text>
+  <rect x="718" y="702" width="304" height="97" rx="10" fill="#FFFFFF" stroke="#DEE2E6"/>
+  <rect x="1033" y="702" width="319" height="97" rx="10" fill="#FFFFFF" stroke="#DEE2E6"/>
+  <text x="735" y="732" font-size="11" class="muted">Estado de la plataforma</text>
+  <text x="735" y="768" font-size="17" font-weight="700" fill="#0D4F3C">Funcionamiento normal</text>
+  <text x="1050" y="732" font-size="11" class="muted">Actividad reciente</text>
+  <text x="1050" y="768" font-size="17" font-weight="700" fill="#0D4F3C">Ver novedades →</text>
+  <text x="50" y="882" font-size="11" class="muted">La herramienta externa produce la apariencia de una compilación global. Ningún usuario la modifica dentro de NodeForIA; la animación tendrá alternativa estática.</text>
+</svg>

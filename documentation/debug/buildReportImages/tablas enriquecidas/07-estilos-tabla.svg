@@ -1,0 +1,117 @@
+<svg width="800" height="700" viewBox="0 0 800 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Fondo modal -->
+  <rect x="50" y="30" width="700" height="640" rx="8" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  
+  <!-- Header -->
+  <rect x="50" y="30" width="700" height="50" rx="8" fill="#0D4F3C"/>
+  <rect x="50" y="72" width="700" height="8" fill="#0D4F3C"/>
+  <text x="80" y="62" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">🎨 Estilos de Tabla</text>
+  <rect x="710" y="42" width="26" height="26" rx="4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="723" y="60" font-family="Inter, sans-serif" font-size="14" fill="#FFFFFF" text-anchor="middle">×</text>
+  
+  <!-- Dos columnas: Cabecera y Filas -->
+  <!-- ESTILO CABECERA -->
+  <rect x="80" y="100" width="320" height="320" rx="6" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="100" y="125" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#212529">Estilo de Cabecera</text>
+  
+  <!-- Tamaño fuente cabecera -->
+  <text x="100" y="155" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Tamaño (px)</text>
+  <rect x="100" y="165" width="120" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="112" y="186" font-family="Inter, sans-serif" font-size="13" fill="#212529">14</text>
+  
+  <!-- Fuente cabecera -->
+  <text x="100" y="215" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Fuente</text>
+  <rect x="100" y="225" width="280" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="112" y="246" font-family="Inter, sans-serif" font-size="13" fill="#212529">Inter</text>
+  <text x="360" y="246" font-family="Inter, sans-serif" font-size="13" fill="#6C757D">▼</text>
+  
+  <!-- Color texto cabecera -->
+  <text x="100" y="275" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Color del texto</text>
+  <rect x="100" y="285" width="40" height="32" rx="4" fill="#212529"/>
+  <rect x="145" y="285" width="100" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="157" y="306" font-family="Inter, sans-serif" font-size="12" fill="#495057">#212529</text>
+  
+  <!-- Color fondo cabecera -->
+  <text x="100" y="335" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Color de fondo</text>
+  <rect x="100" y="345" width="40" height="32" rx="4" fill="#F8F9FA" stroke="#DEE2E6"/>
+  <rect x="145" y="345" width="100" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="157" y="366" font-family="Inter, sans-serif" font-size="12" fill="#495057">#F8F9FA</text>
+  
+  <!-- Opciones cabecera -->
+  <rect x="100" y="395" width="16" height="16" rx="3" fill="#0D4F3C"/>
+  <text x="108" y="407" font-family="Inter, sans-serif" font-size="11" fill="#FFFFFF" text-anchor="middle">✓</text>
+  <text x="124" y="407" font-family="Inter, sans-serif" font-size="12" fill="#495057">Negrita</text>
+  
+  <!-- ESTILO FILAS -->
+  <rect x="420" y="100" width="320" height="320" rx="6" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="440" y="125" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#212529">Estilo de Filas</text>
+  
+  <!-- Tamaño fuente filas -->
+  <text x="440" y="155" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Tamaño (px)</text>
+  <rect x="440" y="165" width="120" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="452" y="186" font-family="Inter, sans-serif" font-size="13" fill="#212529">13</text>
+  
+  <!-- Fuente filas -->
+  <text x="440" y="215" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Fuente</text>
+  <rect x="440" y="225" width="280" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="452" y="246" font-family="Inter, sans-serif" font-size="13" fill="#212529">Inter</text>
+  <text x="700" y="246" font-family="Inter, sans-serif" font-size="13" fill="#6C757D">▼</text>
+  
+  <!-- Color texto filas -->
+  <text x="440" y="275" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Color del texto</text>
+  <rect x="440" y="285" width="40" height="32" rx="4" fill="#495057"/>
+  <rect x="485" y="285" width="100" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="497" y="306" font-family="Inter, sans-serif" font-size="12" fill="#495057">#495057</text>
+  
+  <!-- Color fondo filas -->
+  <text x="440" y="335" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Color de fondo</text>
+  <rect x="440" y="345" width="40" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6"/>
+  <rect x="485" y="345" width="100" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="497" y="366" font-family="Inter, sans-serif" font-size="12" fill="#495057">#FFFFFF</text>
+  
+  <!-- Filas alternas -->
+  <rect x="440" y="395" width="16" height="16" rx="3" fill="#0D4F3C"/>
+  <text x="448" y="407" font-family="Inter, sans-serif" font-size="11" fill="#FFFFFF" text-anchor="middle">✓</text>
+  <text x="464" y="407" font-family="Inter, sans-serif" font-size="12" fill="#495057">Filas alternas</text>
+  
+  <text x="440" y="435" font-family="Inter, sans-serif" font-size="11" fill="#6C757D">Color alterno:</text>
+  <rect x="520" y="425" width="30" height="24" rx="3" fill="#F8F9FA" stroke="#DEE2E6"/>
+  <text x="558" y="442" font-family="Inter, sans-serif" font-size="11" fill="#6C757D">#F8F9FA</text>
+  
+  <!-- Vista previa -->
+  <rect x="80" y="440" width="660" height="180" rx="6" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="100" y="465" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#212529">Vista previa</text>
+  
+  <!-- Tabla de ejemplo -->
+  <rect x="100" y="480" width="620" height="120" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  
+  <!-- Cabecera tabla -->
+  <rect x="100" y="480" width="620" height="35" rx="4" fill="#F8F9FA"/>
+  <line x1="100" y1="515" x2="720" y2="515" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="120" y="502" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#212529">Presión</text>
+  <text x="280" y="502" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#212529">Temperatura</text>
+  <text x="440" y="502" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#212529">Fecha</text>
+  <text x="600" y="502" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#212529">Estado</text>
+  
+  <!-- Fila 1 -->
+  <text x="120" y="542" font-family="Inter, sans-serif" font-size="12" fill="#495057">1013.25 hPa</text>
+  <text x="280" y="542" font-family="Inter, sans-serif" font-size="12" fill="#495057">25.4 °C</text>
+  <text x="440" y="542" font-family="Inter, sans-serif" font-size="12" fill="#495057">09/10/2026 14:30</text>
+  <circle cx="610" cy="538" r="4" fill="#28A745"/>
+  <text x="622" y="542" font-family="Inter, sans-serif" font-size="12" fill="#28A745">Activo</text>
+  
+  <!-- Fila 2 (alterna) -->
+  <rect x="100" y="550" width="620" height="35" fill="#F8F9FA"/>
+  <text x="120" y="572" font-family="Inter, sans-serif" font-size="12" fill="#495057">1012.80 hPa</text>
+  <text x="280" y="572" font-family="Inter, sans-serif" font-size="12" fill="#495057">25.1 °C</text>
+  <text x="440" y="572" font-family="Inter, sans-serif" font-size="12" fill="#495057">09/10/2026 14:25</text>
+  <circle cx="610" cy="568" r="4" fill="#28A745"/>
+  <text x="622" y="572" font-family="Inter, sans-serif" font-size="12" fill="#28A745">Activo</text>
+  
+  <!-- Botones -->
+  <rect x="550" y="640" width="90" height="36" rx="4" fill="#E9ECEF"/>
+  <text x="595" y="662" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#495057" text-anchor="middle">Cancelar</text>
+  
+  <rect x="650" y="640" width="100" height="36" rx="4" fill="#0D4F3C"/>
+  <text x="700" y="662" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#FFFFFF" text-anchor="middle">Aplicar</text>
+</svg>

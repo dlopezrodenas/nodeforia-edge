@@ -1,0 +1,24 @@
+# Tasks 012 — Componente personalizado en informes
+
+- [x] **T1. Contrato y validación del bloque `CUSTOM_COMPONENT` en `common/data`.** RF-1, RF-3
+  - Hecho cuando: `ReportDefinitionTest` cubre límites (≤20, solo PDF/cuerpo), campos desconocidos y `resolvedCustom` rechazado.
+- [x] **T2. Resolución de datos: series, latest, constantes y fórmulas con snapshot congelado.** RF-2
+  - Hecho cuando: `CustomComponentSnapshotTest` y `DefaultReportDataProviderTest` validan congelado e inmutabilidad.
+- [x] **T3. Integración con el motor de tablas común mediante proxy temporal.** RF-2
+  - Hecho cuando: `TableDataProviderTest.customComponentCombinesHistoricalFormulaRowsAndCurrentLatestWithBlockPeriod` pasa.
+- [x] **T4. Renderer de payload Base64 y diagnóstico en `PdfWorkerClient`/`PdfReportRenderer`.** RF-2, RF-3, RF-4
+  - Hecho cuando: payload >1 MiB y snapshot inválido se rechazan; `CUSTOM_COMPONENT_RENDER_FAILED` llega como diagnóstico por bloque.
+- [x] **T5. Ejecución aislada en `msa/report-renderer` con saneo HTML/CSS y Markdown.** RF-4, RF-5
+  - Hecho cuando: 40/40 pruebas del worker con Chromium real, sin `<script>` embebido en la salida.
+- [x] **T6. Editor de código Ace con selector Markdown/HTML, formateo Prettier y atajo Ctrl/Cmd+Shift+F.** RF-1
+  - Hecho cuando: `pdf-code-format.spec.ts` y suites de editor en verde; formateo no pisa texto ni sustituye código inválido.
+- [x] **T7. Conversión `pdf-rich-html` y preview coherente con la salida final.** RF-5
+  - Hecho cuando: `pdf-rich-html.spec.ts` y regresión de preview 21/21 en verde.
+- [x] **T8. Fix de renderizado de HTML multilínea en tarjetas (2026-10-17-custom-html-render-fix).** RF-5
+  - Hecho cuando: el HTML indentado con líneas vacías se renderiza como tarjeta sin convertirse en código Markdown; Markdown literal conservado.
+- [x] **T9. Ayuda de uso (`AYUDA_USO_ES.md`), traducciones ES/EN y guía de `data`/`ctx`.** RF-1
+  - Hecho cuando: claves de traducción sin literales crudos y ayuda visible desde el editor.
+- [x] **T10. Versionado 0.4.14→0.4.16 con `bump_version.py` y upgrades sin SQL verificados en copia.** RF-1
+  - Hecho cuando: `scripts/nodeforia/upgrades/0.4.1{4,5,6}/upgrade-nf.sh` probados sobre copia restaurada.
+- [x] **T11. Verificación end-to-end con plantilla real y PDF con telemetría a 27 pt.** RF-2, RF-5
+  - Hecho cuando: preview API, preview UI y PDF generado producen texto idéntico sin etiquetas literales.

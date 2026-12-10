@@ -1,0 +1,15 @@
+# Tasks 001 — Base del fork y rebranding
+- [x] **T1. Renombrar paquetes Java `org.thingsboard` → `tech.nodeforia` en todos los módulos.** RF-1, RF-4
+ - Hecho cuando: `mvn clean install -DskipTests` termina en verde y no quedan imports `org.thingsboard` en fuentes propios.
+- [x] **T2. Actualizar `pom.xml` raíz y de módulos (groupId, artifactIds, nombre del proyecto).** RF-1, RF-4
+ - Hecho cuando: el reactor muestra `tech.nodeforia:nodeforia:0.4.x-DEV` y resuelve todos los módulos.
+- [x] **T3. Añadir `license-header-template-nodeforia.txt` y aplicar cabeceras con `mvn license:format`.** RF-3
+ - Hecho cuando: la validación de licencias del build pasa sin ficheros pendientes.
+- [x] **T4. Crear sección `ui.branding.*` en `application/src/main/resources/nodeforia.yml` con valores NodeForIA.** RF-2
+ - Hecho cuando: el backend arranca con la configuración por defecto y sin branding ausente.
+- [x] **T5. Rebranding de la UI: nombre, títulos, login, assets y locales `es_ES`/`en_US`.** RF-2
+ - Hecho cuando: `yarn build:prod` compila y el login/home muestran la marca NodeForIA.
+- [x] **T6. Preservar namespace técnico `xmlns:nf` del parser SCADA y documentarlo como referencia interna.** RF-5
+ - Hecho cuando: `scada-symbol.models.ts` mantiene el namespace y los símbolos SCADA renderizan sin regresión.
+- [x] **T7. Verificar regresión con suite rápida de tests.** RF-4
+ - Hecho cuando: `mvn test -pl='!application,!dao,!ui-ngx,!msa/js-executor,!msa/web-ui' -T4` en verde.

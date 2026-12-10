@@ -1,0 +1,17 @@
+# Tasks 002 — Secciones jerárquicas de cliente
+- [x] **T1. Modelo `Section` con `parentSectionId` en common/data y entidad JPA + DAO + validadores.** RF-1, RF-3
+ - Hecho cuando: `mvn test -pl dao` pasa con tests de secciones y se rechazan jerarquías inválidas.
+- [x] **T2. Endpoints REST `/api/customer/{customerId}/sections` (paginado) y `/sections/tree`.** RF-1, RF-2
+ - Hecho cuando: tests de controller en verde y las rutas responden con permisos correctos.
+- [x] **T3. Servicio frontend `section.service.ts` con paginación y árbol.** RF-1, RF-2
+ - Hecho cuando: `section.service.spec.ts` verifica query params de página/ordenación y la llamada a `/tree`.
+- [x] **T4. Gestor de secciones (tabla + ruta `:customerId/sections`) y acción "gestionar secciones" desde customers.** RF-1, RF-3
+ - Hecho cuando: `customer-sections-manager.component.spec.ts` en verde y la navegación desde la tabla de customers funciona.
+- [x] **T5. Componente de jerarquía con visibilidad por permisos (`resolveVisibleSectionIds`).** RF-4
+ - Hecho cuando: un operador/viewer solo ve sus secciones permitidas en el árbol.
+- [x] **T6. Selectores de secciones en formularios de entidad con detección de conflictos ancestro/descendiente.** RF-5
+ - Hecho cuando: `collectSectionSelectionConflicts` bloquea selecciones incompatibles en device, asset, entity view y user.
+- [x] **T7. Scope Edge de secciones y endurecimiento de sincronización (histórico 41-50).** RF-6
+ - Hecho cuando: la jerarquía se replica a edge y los escenarios Edge pasan sin errores.
+- [x] **T8. Pruebas black-box de secciones jerárquicas.** RF-4, RF-6
+ - Hecho cuando: `cd msa/black-box-tests && mvn clean install -DblackBoxTests.skip=false` en verde con los escenarios de secciones.

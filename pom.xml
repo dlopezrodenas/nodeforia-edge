@@ -1,6 +1,7 @@
 <!--
 
     SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+    SPDX-FileCopyrightText: Copyright The NodeForIA Authors
     SPDX-License-Identifier: Apache-2.0
 
 -->
@@ -904,7 +905,7 @@
                     <configuration>
                         <licenseSets>
                             <licenseSet>
-                                <header>${main.dir}/tools/src/main/python/license-headers/templates/license-header.txt</header>
+                                <header>${main.dir}/license-header-template-nodeforia.txt</header>
                                 <excludes>
                                     <exclude>**/.env</exclude>
                                     <exclude>**/*.env</exclude>

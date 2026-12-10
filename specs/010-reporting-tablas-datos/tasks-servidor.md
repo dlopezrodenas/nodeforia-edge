@@ -1,0 +1,28 @@
+# Tasks 010 — Tablas de datos en informes
+
+- [x] **T1. Crear modelo `ReportTableDefinition` con columnas, estilos y referencia a entidades.** RF-1
+  - Hecho cuando: la clase serializa/deserializa correctamente y se persiste en la plantilla del informe.
+- [x] **T2. Implementar modal de configuración de tabla con pestañas (columnas, estilos, datos).** RF-1
+  - Hecho cuando: el usuario puede añadir, editar, reordenar y eliminar columnas con tipo (campo, atributo, último valor, constante, fórmula).
+- [x] **T3. Implementar validación de fórmulas DSL en frontend y backend.** RF-2
+  - Hecho cuando: una fórmula inválida muestra error inmediato y impide guardar la tabla.
+- [x] **T4. Implementar `ArithmeticExpression` con evaluación segura en sandbox.** RF-6
+  - Hecho cuando: el evaluador soporta +, -, *, /, (), funciones matemáticas básicas y rechaza código malicioso.
+- [x] **T5. Implementar `TableFormulaPlan` con ordenación topológica y detección de ciclos.** RF-7
+  - Hecho cuando: las fórmulas se evalúan en orden correcto y se detectan dependencias circulares.
+- [x] **T6. Implementar `TableDataProvider` con consulta por lotes de entidades.** RF-4
+  - Hecho cuando: para N entidades se realizan O(1) consultas a base de datos, no O(N).
+- [x] **T7. Implementar modo temporal congelado con indicador visual.** RF-5
+  - Hecho cuando: al activar congelado se fijan `startTs`/`endTs` y se muestra un icono de candado en el modal.
+- [x] **T8. Implementar previsualización de tabla con datos reales o de muestra.** RF-3
+  - Hecho cuando: el usuario ve una tabla HTML con los datos calculados antes de aplicar.
+- [x] **T9. Implementar snapshots privados de tabla.** RF-8
+  - Hecho cuando: el usuario puede guardar y cargar configuraciones de tabla desde su espacio personal.
+- [x] **T10. Integrar bloque TABLE en el editor PDF.** RF-1
+  - Hecho cuando: al arrastrar TABLE al lienzo se abre el modal de configuración y al aceptar se inserta el bloque.
+- [x] **T11. Implementar renderizado de tabla en `TableEngine` con estilos aplicados.** RF-7
+  - Hecho cuando: el PDF final muestra la tabla con colores, bordes y fuentes según la configuración.
+- [x] **T12. Tests frontend: modal, validación, previsualización.** RF-1, RF-2, RF-3
+  - Hecho cuando: `yarn test` pasa en `table-config-dialog` y `table-preview`.
+- [x] **T13. Tests backend: motor, fórmulas, proveedor de datos.** RF-2, RF-4, RF-5, RF-6, RF-7
+  - Hecho cuando: `mvn test -pl application` pasa en `TableEngineTest`, `TableFormulaPlanTest`, `ArithmeticExpressionTest`.

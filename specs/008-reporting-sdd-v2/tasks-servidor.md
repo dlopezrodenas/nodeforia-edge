@@ -1,0 +1,24 @@
+# Tasks 008 — Reporting SDD v2 (backend)
+
+- [x] **T1. Definir schema v2 ReportDefinition (format/settings/period/dataSources/variables/blocks/header/footer).** RF-1 (REPORT-001)
+ - Hecho cuando: `mvn -pl common/data -am install -DskipTests` compila y el modelo serializa/deserializa v2 completo.
+- [x] **T2. Implementar jobs durables con estados y reintentos.** RF-2, RF-10 (REPORT-002)
+ - Hecho cuando: `mvn test -pl application -Dtest='ReportJobServiceTest'` en verde.
+- [x] **T3. Implementar salida atómica de artefactos con hash SHA-256.** RF-3 (REPORT-003)
+ - Hecho cuando: ningún artefacto parcial es visible y el hash publicado coincide con el fichero.
+- [x] **T4. Implementar renderer CSV LONG en streaming con Commons CSV.** RF-4 (REPORT-004)
+ - Hecho cuando: `mvn test -pl application -Dtest='CsvReportRendererTest'` en verde con datasets grandes sin cargar en RAM.
+- [x] **T5. Implementar API de preview sin guardar (TTL 10 min, 10 MiB, aislada por tenant/customer/usuario).** RF-5 (REPORT-005)
+ - Hecho cuando: `mvn test -pl application -Dtest='ReportPreviewServiceTest'` en verde y el aislamiento queda verificado.
+- [x] **T6. Integrar worker PDF aislado con Playwright/Chromium vía PdfWorkerClient.** RF-8 (REPORT-006)
+ - Hecho cuando: el PDF se genera fuera del proceso principal y una caída del worker deja el job en error recuperable.
+- [x] **T7. Añadir capabilities REPORT_* a la seguridad.** RF-6 (REPORT-007)
+ - Hecho cuando: `mvn test -pl application -Dtest='ReportSecurityTest'` en verde y los accesos sin capability se rechazan.
+- [x] **T8. Implementar migración legacy v1→v2.** RF-7 (REPORT-008)
+ - Hecho cuando: `mvn test -pl application -Dtest='LegacyReportMigrationServiceTest'` en verde y la migración probada sobre copia.
+- [x] **T9. Integrar scheduler (GENERATE_REPORT) con automationKey idempotente.** RF-9 (REPORT-009)
+ - Hecho cuando: repetir el disparo con la misma automationKey no duplica artefactos.
+- [x] **T10. Implementar TbGenerateReportNode en rule engine con automationKey.** RF-9 (REPORT-010)
+ - Hecho cuando: `mvn test -pl rule-engine -Dtest='TbGenerateReportNodeTest'` en verde.
+- [x] **T11. Validación end-to-end PDF + CSV sobre datos reales.** RF-3, RF-4, RF-8
+ - Hecho cuando: preview, generación y descarga funcionan sobre datos reales y el histórico REPORT-001..021 queda registrado.

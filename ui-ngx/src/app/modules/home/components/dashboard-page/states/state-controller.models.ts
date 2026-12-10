@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
 // SPDX-License-Identifier: Apache-2.0
 import { IStateController, StateObject } from '@core/api/widget-api.models';
 import { DashboardState } from '@shared/models/dashboard.models';

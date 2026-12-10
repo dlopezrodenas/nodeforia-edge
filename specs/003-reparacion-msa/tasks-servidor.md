@@ -1,0 +1,15 @@
+# Tasks 003 — Reparación de microservicios y black-box
+- [x] **T1. Reparar imagen vc-executor: runtime Java presente y comando de arranque correcto.** RF-1, RF-2
+ - Hecho cuando: el contenedor arranca y su log muestra el servicio levantado sin errores de JVM ni classpath.
+- [x] **T2. Corregir classpath/empaquetado de nf-node eliminando rutas explotadas.** RF-1, RF-3
+ - Hecho cuando: la imagen construye, arranca y cualquier error de empaquetado falla en build.
+- [x] **T3. Verificar imágenes web-ui y js-executor tras el rebranding.** RF-1
+ - Hecho cuando: `mvn clean install -DskipTests -Ddockerfile.skip=false` genera las cuatro imágenes sin errores.
+- [x] **T4. Exponer HAProxy públicamente en el stack de black-box (una réplica por servicio).** RF-4
+ - Hecho cuando: los tests acceden al stack vía HAProxy y no hay servicios con más de una réplica.
+- [x] **T5. Compatibilizar scripts de docker compose con WSL.** RF-5
+ - Hecho cuando: el mismo comando `docker compose` levanta el stack en WSL y en Linux nativo.
+- [x] **T6. Reparar arranque y escenarios black-box con Cassandra/NoSql.** RF-6
+ - Hecho cuando: la suite black-box pasa también con el perfil Cassandra.
+- [x] **T7. Dejar la suite black-box completa en verde (histórico 51-67).** RF-4, RF-6
+ - Hecho cuando: `cd msa/black-box-tests && mvn clean install -DblackBoxTests.skip=false` termina sin fallos.

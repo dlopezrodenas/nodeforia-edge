@@ -1,0 +1,32 @@
+# Tasks 011 — Gráficas y etiquetas en informes PDF
+
+- [x] **T1. Crear componente de bloque CHART con placeholder en el lienzo.** RF-1
+  - Hecho cuando: al arrastrar CHART se muestra un rectángulo con icono de gráfica y texto "Configurar gráfica".
+- [x] **T2. Implementar inspector de gráficas con lista de series.** RF-1
+  - Hecho cuando: el usuario puede añadir/eliminar series, cada una con selector de entidad, telemetría y color.
+- [x] **T3. Implementar selección de tipo de gráfica (líneas/barras) y colores por serie.** RF-2
+  - Hecho cuando: el tipo se aplica a todas las series y cada serie tiene un color picker independiente.
+- [x] **T4. Implementar configuración de hasta 4 ejes Y con límites automáticos/manuales.** RF-3
+  - Hecho cuando: el usuario puede asignar series a ejes Y1-Y4, y cada eje tiene campos min/max o checkbox "automático".
+- [x] **T5. Implementar validación de límites de ejes (mínimo < máximo).** RF-3
+  - Hecho cuando: un eje con mínimo >= máximo muestra error y impide guardar la configuración.
+- [x] **T6. Implementar límite de 8 series y 2000 puntos por serie con aviso al usuario.** RF-4
+  - Hecho cuando: al superar el límite se muestra un mensaje y se impide añadir más series o se aplica downsampling automático.
+- [x] **T7. Crear componente de bloque VALUE con inspector de etiquetas.** RF-5
+  - Hecho cuando: el usuario puede seleccionar fuente (telemetría LAST/LATEST, atributo), formato numérico y texto de ausencia.
+- [x] **T8. Implementar lógica LAST vs LATEST en `ValueResolver`.** RF-6
+  - Hecho cuando: LAST devuelve el último valor conocido de la entidad, LATEST el último dentro de la ventana temporal del informe.
+- [x] **T9. Implementar formato de valor con decimales, unidades y prefijo/sufijo.** RF-5
+  - Hecho cuando: un valor 23.456 con formato "0.0 ºC" se muestra como "23.5 ºC".
+- [x] **T10. Implementar manejo de ausencia de datos con texto personalizado.** RF-6
+  - Hecho cuando: si no hay datos se muestra el texto configurado o "N/A", y se distingue de valor cero.
+- [x] **T11. Implementar `ChartDataProvider` con downsampling AVG.** RF-4, RF-7
+  - Hecho cuando: las consultas de telemetría devuelven máximo 2000 puntos por serie, agregados con AVG si es necesario.
+- [x] **T12. Implementar `ChartRenderer` con ECharts SSR en worker Chromium.** RF-7
+  - Hecho cuando: el worker recibe JSON de configuración y devuelve SVG válido que se incrusta en el PDF.
+- [x] **T13. Homogeneizar estética: papelera con Deshacer, ventanas unificadas, estilos de referencia.** RF-8
+  - Hecho cuando: todos los bloques usan la misma cabecera verde, tarjetas grises, bordes suaves y foco dorado; la papelera permite deshacer durante 5 segundos.
+- [x] **T14. Tests frontend: bloques, inspectores, validaciones.** RF-1, RF-2, RF-3, RF-5
+  - Hecho cuando: `yarn test` pasa en `chart-block`, `value-block`, `chart-properties`, `value-properties`.
+- [x] **T15. Tests backend: renderizado SVG, proveedor de datos, resolución de valores.** RF-4, RF-6, RF-7
+  - Hecho cuando: `mvn test -pl application` pasa en `ChartRendererTest`, `ChartDataProviderTest`, `ValueResolverTest`.

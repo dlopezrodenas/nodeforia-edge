@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+  <title id="title">Propuesta visual para una pantalla interior de dispositivos</title>
+  <desc id="desc">Pantalla de escritorio con barra lateral verde, cabecera ilustrada discreta, resumen de dispositivos, filtros y tabla de dispositivos. El verde sustituye al azul en las acciones principales.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1"><stop stop-color="#F6F9F6"/><stop offset="1" stop-color="#EFF4EF"/></linearGradient>
+    <linearGradient id="sidebar" x2="0" y2="1"><stop stop-color="#0D4F3C"/><stop offset="1" stop-color="#08382D"/></linearGradient>
+    <linearGradient id="banner" x2="1" y2="1"><stop stop-color="#0D4F3C"/><stop offset="1" stop-color="#26755A"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#143E2D" flood-opacity=".08"/></filter>
+    <style>
+      text{font-family:Inter,system-ui,sans-serif}.white{fill:#FFFFFF}.secondary{fill:#64716B}.small{font-size:12px}
+      .nav{font-size:13px;fill:#E8F2EA}.label{font-size:11px;font-weight:700;letter-spacing:1px;fill:#DECA7B}
+      .heading{fill:#212529;font-size:15px;font-weight:700}.cell{fill:#39433D;font-size:13px}
+    </style>
+  </defs>
+  <rect width="1440" height="900" fill="url(#background)"/>
+  <rect width="249" height="900" fill="url(#sidebar)"/>
+  <circle cx="32" cy="38" r="14" fill="#D4AF37"/><text x="25" y="45" font-size="19" font-weight="800" fill="#0D4F3C">N</text>
+  <text x="58" y="45" font-size="20" font-weight="700" class="white">NodeForIA</text>
+  <text x="24" y="90" class="label">ESPACIO TENANT</text>
+  <text x="26" y="131" class="nav">⌂   Inicio</text><text x="26" y="167" class="nav">▦   Dashboard</text>
+  <text x="26" y="203" class="nav">◌   Notificaciones</text>
+  <text x="24" y="259" class="label">CONFIGURACIÓN</text>
+  <text x="26" y="291" class="nav">▧   Entidades</text>
+  <rect x="12" y="309" width="225" height="38" rx="8" fill="#2A755C"/>
+  <rect x="12" y="309" width="4" height="38" rx="2" fill="#D4AF37"/>
+  <text x="40" y="334" class="nav" font-weight="700">Dispositivos</text>
+  <text x="42" y="371" class="nav">Perfiles de dispositivos</text>
+  <text x="42" y="407" class="nav">Activos</text>
+  <text x="42" y="443" class="nav">Vistas de entidad</text>
+  <text x="42" y="479" class="nav">Gateways</text>
+  <text x="26" y="529" class="nav">◷   Planificador</text>
+  <text x="26" y="565" class="nav">▤   Reporting</text>
+  <text x="26" y="601" class="nav">◇   Cadenas de reglas</text>
+  <rect x="16" y="800" width="217" height="76" rx="10" fill="#176047"/>
+  <circle cx="46" cy="838" r="18" fill="#D4AF37"/><text x="41" y="844" font-size="16" font-weight="700" fill="#0D4F3C">A</text>
+  <text x="76" y="832" font-size="12" font-weight="700" class="white">Tenant Admin</text>
+  <text x="76" y="849" font-size="11" fill="#C0DCCE">Cuenta y preferencias</text>
+
+  <rect x="249" width="1191" height="68" fill="#FFFFFF"/>
+  <path d="M249 68H1440" stroke="#DEE2E6"/>
+  <text x="281" y="43" font-size="13" fill="#6C757D">Configuración   ›   Entidades   ›   <tspan fill="#0D4F3C" font-weight="700">Dispositivos</tspan></text>
+  <rect x="1134" y="17" width="162" height="34" rx="8" fill="#F2F7F3"/>
+  <text x="1150" y="38" font-size="12" fill="#39483F">⌕   Buscar en todo</text>
+  <circle cx="1330" cy="35" r="16" fill="#EDF5EE"/><text x="1325" y="40" font-size="15" fill="#0D4F3C">◌</text>
+  <circle cx="1380" cy="35" r="16" fill="#D4AF37"/><text x="1375" y="41" font-size="13" fill="#0D4F3C" font-weight="700">A</text>
+
+  <g filter="url(#shadow)"><rect x="281" y="94" width="1127" height="198" rx="16" fill="url(#banner)"/></g>
+  <path d="M951 292C1050 169 1234 172 1408 126" stroke="#8FC5A5" stroke-width="2" fill="none" opacity=".38"/>
+  <path d="M893 292C1041 172 1231 251 1408 160" stroke="#D4AF37" stroke-width="2" fill="none" opacity=".52"/>
+  <path d="M929 289C1107 107 1254 139 1408 218" stroke="#9ACAB3" stroke-width="2" fill="none" opacity=".3"/>
+  <circle cx="1190" cy="164" r="75" fill="#FFFFFF" opacity=".04"/>
+  <circle cx="1310" cy="240" r="42" fill="#D4AF37" opacity=".12"/>
+  <circle cx="1084" cy="213" r="5" fill="#D4AF37"/>
+  <circle cx="1298" cy="168" r="6" fill="#BCE0C8"/>
+  <text x="312" y="133" font-size="11" font-weight="700" letter-spacing="1.5" fill="#E9D38D">OPERACIÓN / INVENTARIO</text>
+  <text x="312" y="181" font-size="31" font-weight="700" class="white">Dispositivos</text>
+  <text x="313" y="210" font-size="14" fill="#D7EEE0">Gestiona equipos, estado y perfiles desde un único lugar.</text>
+  <rect x="312" y="234" width="175" height="38" rx="8" fill="#FFFFFF"/>
+  <text x="336" y="258" font-size="13" font-weight="700" fill="#0D4F3C">+ Nuevo dispositivo</text>
+  <text x="506" y="258" font-size="13" fill="#FFFFFF">↓  Exportar</text>
+
+  <g filter="url(#shadow)"><rect x="281" y="313" width="267" height="104" rx="13" fill="#FFFFFF"/>
+  <rect x="567" y="313" width="267" height="104" rx="13" fill="#FFFFFF"/>
+  <rect x="853" y="313" width="267" height="104" rx="13" fill="#FFFFFF"/>
+  <rect x="1139" y="313" width="269" height="104" rx="13" fill="#FFFFFF"/></g>
+  <text x="302" y="343" class="small secondary">Total de dispositivos</text><text x="302" y="383" font-size="30" font-weight="700" fill="#0D4F3C">1.248</text>
+  <text x="588" y="343" class="small secondary">Conectados</text><text x="588" y="383" font-size="30" font-weight="700" fill="#0D4F3C">1.104</text>
+  <text x="874" y="343" class="small secondary">Sin conexión</text><text x="874" y="383" font-size="30" font-weight="700" fill="#936619">132</text>
+  <text x="1160" y="343" class="small secondary">Requieren atención</text><text x="1160" y="383" font-size="30" font-weight="700" fill="#A93138">12</text>
+  <text x="1242" y="381" font-size="11" fill="#68776C">Ver detalles →</text>
+
+  <g filter="url(#shadow)"><rect x="281" y="437" width="1127" height="415" rx="13" fill="#FFFFFF"/></g>
+  <text x="303" y="472" class="heading">Inventario</text>
+  <text x="303" y="493" font-size="12" class="secondary">Busca, filtra y revisa equipos sin perder contexto.</text>
+  <rect x="303" y="513" width="411" height="39" rx="7" fill="#FFFFFF" stroke="#C7D5CB"/>
+  <text x="317" y="538" font-size="13" fill="#68776C">⌕  Buscar por nombre, etiqueta o identificador</text>
+  <rect x="727" y="513" width="180" height="39" rx="7" fill="#FFFFFF" stroke="#C7D5CB"/>
+  <text x="742" y="538" font-size="12" class="cell">Estado: Todos          ▾</text>
+  <rect x="920" y="513" width="212" height="39" rx="7" fill="#FFFFFF" stroke="#C7D5CB"/>
+  <text x="936" y="538" font-size="12" class="cell">Perfil: Todos                 ▾</text>
+  <rect x="1146" y="513" width="239" height="39" rx="7" fill="#EFF7F0"/>
+  <text x="1165" y="538" font-size="12" font-weight="700" fill="#0D4F3C">▤  Filtros avanzados         ▾</text>
+  <rect x="303" y="571" width="1082" height="43" rx="6" fill="#F4F7F4"/>
+  <text x="321" y="598" class="small secondary">DISPOSITIVO</text>
+  <text x="681" y="598" class="small secondary">PERFIL</text>
+  <text x="957" y="598" class="small secondary">ESTADO</text>
+  <text x="1170" y="598" class="small secondary">ÚLTIMA ACTIVIDAD</text>
+  <path d="M303 664H1385M303 714H1385M303 764H1385M303 814H1385" stroke="#E8EDE9"/>
+  <circle cx="331" cy="639" r="13" fill="#E3F1E8"/><text x="326" y="644" font-size="11" fill="#0D4F3C">▣</text>
+  <text x="353" y="640" class="cell" font-weight="700">Sensor temperatura A-01</text>
+  <text x="681" y="640" class="cell">Sensor ambiental</text>
+  <rect x="957" y="624" width="91" height="25" rx="13" fill="#E3F3E8"/><text x="972" y="641" font-size="11" font-weight="700" fill="#0D4F3C">●  Conectado</text>
+  <text x="1170" y="640" class="cell">Hace 2 min</text>
+  <circle cx="331" cy="689" r="13" fill="#E3F1E8"/><text x="326" y="694" font-size="11" fill="#0D4F3C">▣</text>
+  <text x="353" y="690" class="cell" font-weight="700">Gateway planta norte</text>
+  <text x="681" y="690" class="cell">Gateway industrial</text>
+  <rect x="957" y="674" width="91" height="25" rx="13" fill="#E3F3E8"/><text x="972" y="691" font-size="11" font-weight="700" fill="#0D4F3C">●  Conectado</text>
+  <text x="1170" y="690" class="cell">Hace 8 min</text>
+  <circle cx="331" cy="739" r="13" fill="#FBF0D6"/><text x="326" y="744" font-size="11" fill="#886011">▣</text>
+  <text x="353" y="740" class="cell" font-weight="700">Medidor energía B-12</text>
+  <text x="681" y="740" class="cell">Medidor trifásico</text>
+  <rect x="957" y="724" width="101" height="25" rx="13" fill="#FCF2DA"/><text x="970" y="741" font-size="11" font-weight="700" fill="#785315">●  Sin conexión</text>
+  <text x="1170" y="740" class="cell">Hace 3 h</text>
+  <circle cx="331" cy="789" r="13" fill="#E3F1E8"/><text x="326" y="794" font-size="11" fill="#0D4F3C">▣</text>
+  <text x="353" y="790" class="cell" font-weight="700">Sensor humedad C-05</text>
+  <text x="681" y="790" class="cell">Sensor ambiental</text>
+  <rect x="957" y="774" width="91" height="25" rx="13" fill="#E3F3E8"/><text x="972" y="791" font-size="11" font-weight="700" fill="#0D4F3C">●  Conectado</text>
+  <text x="1170" y="790" class="cell">Hace 12 min</text>
+  <text x="306" y="840" font-size="11" class="secondary">Vista ilustrativa con datos ficticios · Variante de escritorio · Estados, acciones y métricas sujetos a disponibilidad y permisos reales.</text>
+</svg>

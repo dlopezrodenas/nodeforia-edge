@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
 // SPDX-License-Identifier: Apache-2.0
 import _ from 'lodash';
 import { from, isObservable, Observable, of, ReplaySubject, Subject } from 'rxjs';

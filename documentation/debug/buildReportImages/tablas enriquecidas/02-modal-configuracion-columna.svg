@@ -1,0 +1,99 @@
+<svg width="700" height="800" viewBox="0 0 700 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Fondo modal -->
+  <rect x="50" y="30" width="600" height="740" rx="8" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  
+  <!-- Header -->
+  <rect x="50" y="30" width="600" height="50" rx="8" fill="#0D4F3C"/>
+  <rect x="50" y="72" width="600" height="8" fill="#0D4F3C"/>
+  <text x="80" y="62" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">Configurar Columna</text>
+  <rect x="610" y="42" width="26" height="26" rx="4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="623" y="60" font-family="Inter, sans-serif" font-size="14" fill="#FFFFFF" text-anchor="middle">×</text>
+  
+  <!-- Campo Alias -->
+  <text x="80" y="110" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#212529">Alias (nombre visible) *</text>
+  <rect x="80" y="120" width="540" height="40" rx="4" fill="#FFFFFF" stroke="#4A9B7F" stroke-width="2"/>
+  <text x="92" y="145" font-family="Inter, sans-serif" font-size="14" fill="#212529">Presión Atmosférica</text>
+  <text x="80" y="175" font-family="Inter, sans-serif" font-size="11" fill="#6C757D">💡 Este será el nombre de la columna en la tabla</text>
+  
+  <!-- Selector de Tipo -->
+  <text x="80" y="210" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#212529">TIPO DE DATO</text>
+  
+  <!-- Opción: Constante -->
+  <rect x="80" y="225" width="120" height="70" rx="6" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  <circle cx="140" cy="250" r="14" fill="#6C757D"/>
+  <text x="140" y="255" font-family="Inter, sans-serif" font-size="14" fill="#FFFFFF" text-anchor="middle">#</text>
+  <text x="140" y="285" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#212529" text-anchor="middle">Constante</text>
+  
+  <!-- Opción: Fórmula -->
+  <rect x="210" y="225" width="120" height="70" rx="6" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  <circle cx="270" cy="250" r="14" fill="#FFC107"/>
+  <text x="270" y="255" font-family="Inter, sans-serif" font-size="12" fill="#FFFFFF" text-anchor="middle">fx</text>
+  <text x="270" y="285" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#212529" text-anchor="middle">Fórmula</text>
+  
+  <!-- Opción: Telemetría (Seleccionada) -->
+  <rect x="340" y="225" width="120" height="70" rx="6" fill="#FFF9E6" stroke="#D4AF37" stroke-width="2"/>
+  <circle cx="400" cy="250" r="14" fill="#28A745"/>
+  <text x="400" y="255" font-family="Inter, sans-serif" font-size="12" fill="#FFFFFF" text-anchor="middle">📡</text>
+  <text x="400" y="285" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#212529" text-anchor="middle">Telemetría</text>
+  
+  <!-- Opción: Time -->
+  <rect x="470" y="225" width="120" height="70" rx="6" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+  <circle cx="530" cy="250" r="14" fill="#17A2B8"/>
+  <text x="530" y="255" font-family="Inter, sans-serif" font-size="12" fill="#FFFFFF" text-anchor="middle">🕐</text>
+  <text x="530" y="285" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#212529" text-anchor="middle">Time</text>
+  
+  <!-- Separador -->
+  <line x1="80" y1="320" x2="620" y2="320" stroke="#DEE2E6" stroke-width="1"/>
+  
+  <!-- Configuración de Telemetría -->
+  <text x="80" y="350" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#212529">CONFIGURACIÓN DE TELEMETRÍA</text>
+  
+  <!-- Selector de Entidad -->
+  <text x="80" y="380" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Entidad *</text>
+  <rect x="80" y="390" width="540" height="40" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="92" y="415" font-family="Inter, sans-serif" font-size="14" fill="#212529">🔍 Sensor de presión principal</text>
+  <text x="600" y="415" font-family="Inter, sans-serif" font-size="14" fill="#6C757D">▼</text>
+  
+  <!-- Lista de entidades (dropdown simulado) -->
+  <rect x="80" y="430" width="540" height="120" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <rect x="80" y="430" width="540" height="30" rx="4" fill="#F8F9FA"/>
+  <text x="92" y="450" font-family="Inter, sans-serif" font-size="13" fill="#495057">○ Lote automático de prueba</text>
+  <line x1="80" y1="460" x2="620" y2="460" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="92" y="480" font-family="Inter, sans-serif" font-size="13" fill="#495057">○ Sensor temperatura exterior</text>
+  <line x1="80" y1="490" x2="620" y2="490" stroke="#DEE2E6" stroke-width="1"/>
+  <rect x="80" y="490" width="540" height="30" fill="#E8F5E9"/>
+  <text x="92" y="510" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#0D4F3C">● Sensor presión principal</text>
+  <line x1="80" y1="520" x2="620" y2="520" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="92" y="540" font-family="Inter, sans-serif" font-size="13" fill="#495057">○ Medidor humedad relativa</text>
+  
+  <!-- Selector de Clave -->
+  <text x="80" y="575" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Clave de telemetría *</text>
+  <rect x="80" y="585" width="540" height="40" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="92" y="610" font-family="Inter, sans-serif" font-size="14" fill="#212529">🔍 presion</text>
+  <text x="600" y="610" font-family="Inter, sans-serif" font-size="14" fill="#6C757D">▼</text>
+  
+  <!-- Vista previa de conexión -->
+  <rect x="80" y="640" width="540" height="45" rx="4" fill="#E8F5E9" stroke="#28A745" stroke-width="1"/>
+  <circle cx="100" cy="662" r="6" fill="#28A745"/>
+  <text x="115" y="667" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#0D4F3C">Conectado • Último valor: 1013.25 hPa</text>
+  <text x="540" y="667" font-family="Inter, sans-serif" font-size="11" fill="#6C757D">Hace 2 min</text>
+  
+  <!-- Formato de datos -->
+  <text x="80" y="710" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C757D">Formato de datos</text>
+  <rect x="80" y="720" width="170" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="92" y="741" font-family="Inter, sans-serif" font-size="13" fill="#212529">NUMBER</text>
+  <text x="235" y="741" font-family="Inter, sans-serif" font-size="13" fill="#6C757D">▼</text>
+  
+  <rect x="260" y="720" width="170" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="272" y="741" font-family="Inter, sans-serif" font-size="13" fill="#212529">hPa</text>
+  
+  <rect x="440" y="720" width="170" height="32" rx="4" fill="#FFFFFF" stroke="#DEE2E6" stroke-width="1"/>
+  <text x="452" y="741" font-family="Inter, sans-serif" font-size="13" fill="#212529">Decimales: 2</text>
+  
+  <!-- Botones -->
+  <rect x="420" y="770" width="90" height="36" rx="4" fill="#E9ECEF"/>
+  <text x="465" y="792" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#495057" text-anchor="middle">Cancelar</text>
+  
+  <rect x="520" y="770" width="100" height="36" rx="4" fill="#0D4F3C"/>
+  <text x="570" y="792" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#FFFFFF" text-anchor="middle">Guardar</text>
+</svg>

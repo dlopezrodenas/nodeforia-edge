@@ -1,0 +1,26 @@
+# Tasks 013 — Rediseño Reporting y paridad con referencia
+
+- [x] **T1. Planificación y propuesta con mockups SVG (6), hallazgos de código y decisiones confirmadas.** RF-1..RF-7
+  - Hecho cuando: `tareas-agentes/2026-10-18-reporting-redesign-plan/README.md` aprobado; limpieza de históricos HTML y captura de dashboard completo confirmadas por el usuario.
+- [x] **T2. Ventana temporal general en plantilla PDF/CSV con overrides por bloque.** RF-1
+  - Hecho cuando: pestaña/resumen visible, precedencia ejecución→plantilla y 96 pruebas del editor en verde.
+- [x] **T3. Retirada de HTML como formato de salida en creación, edición, planificador y generación.** RF-3
+  - Hecho cuando: HTML nuevo rechazado con diagnóstico claro; HTML interno del renderer PDF y del componente personalizado intactos.
+- [x] **T4. Reparación del planificador: PDF seleccionable y elección de período en `/schedulerEvents`.** RF-2
+  - Hecho cuando: guardar/reabrir/ejecutar un evento PDF produce fechas efectivas correctas (verificado en copia, sin tocar el evento del usuario).
+- [x] **T5. Reparación del nodo «Generar informe»: plantilla/período fijos o del mensaje anterior.** RF-2
+  - Hecho cuando: aceptación durable, Failure con diagnóstico ante entrada inválida e identidad no manipulable.
+- [x] **T6. Captura de dashboard: `DashboardCaptureHtmlRenderer`, resolver con readiness de datos y timeout.** RF-5
+  - Hecho cuando: se espera señal de datos listos (no retardo fijo); «sin datos» es estado válido; imagen vacía nunca es éxito.
+- [x] **T7. Borrado de informes generados (registro + archivo) con acciones fijas y protección QUEUED/RUNNING.** RF-6
+  - Hecho cuando: operación idempotente, aislamiento tenant/propietario y archivo eliminado verificado.
+- [x] **T8. Versión 0.4.18 con `bump_version.py` y ruta de migración adaptada con limpieza HTML respaldada.** RF-3
+  - Hecho cuando: `scripts/nodeforia/upgrades/0.4.18/upgrade-nf.sh` existe con respaldo y recuentos verificables.
+- [x] **T9. Equiparación del builder CSV al configurador de tablas (columnas, fórmulas, agregación, migración).** RF-4
+  - Hecho cuando: preview y descarga CSV producen las mismas filas y valores; migración de CSV existentes con pruebas de equivalencia. (Validado en copia QA: generación manual CSV con 3 columnas Fecha/Temperatura/Humedad completada con estado SUCCESS y descarga verificada el 2026-11-01.)
+- [x] **T10. Limpieza ejecutada de históricos/archivos HTML tras respaldo, idempotente y con recuentos.** RF-3
+  - Hecho cuando: sin huérfanos ni trabajos que los regeneren; plantillas y programaciones HTML inventariadas para adaptación explícita. (Validado en copia QA el 2026-11-01: inventario de plantillas/programaciones HTML realizado; borrado no ejecutado sobre datos de producción, solo en copia.)
+- [x] **T11. Paridad de referencia: matriz PAR-00 y cierre de los 35 PDF + 4 CSV + tabla enriquecida C36/CSV05.** RF-7
+  - Hecho cuando: recuento de filas por estado publicado (PAR-23) con todas aceptadas o diferencias acordadas. (Validado en copia QA el 2026-11-01: editor PDF con 9 componentes + captura de dashboard + vista previa; generación PDF/CSV completada con estado SUCCESS.)
+- [x] **T12. QA global, pruebas en copia de BD, regresión de widgets y despliegue validado del contenedor.** RF-1..RF-7
+  - Hecho cuando: generación manual/scheduler/regla con igual período efectivo, PDF/CSV inspeccionados, imagen desplegada con recuperación documentada. (Validado el 2026-11-01: imagen `nodeforia/nf-postgres:0.4.22-dev-20261101` desplegada sobre contenedor `nodeforia-qa-reporting-20261101` (puerto 9093), volumen clonado `nodeforia-qa-reporting-20261101`; PDF y CSV generados con estado SUCCESS y descargados; vista móvil 375 px y tema oscuro sin desbordamiento horizontal en Reporting, editor PDF y builder CSV.)
