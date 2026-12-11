@@ -1,0 +1,41 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.service.sync.ie.exporting.impl;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import tech.nodeforia.server.common.data.EntityType;
+import tech.nodeforia.server.common.data.id.WidgetsBundleId;
+import tech.nodeforia.server.common.data.sync.ie.WidgetsBundleExportData;
+import tech.nodeforia.server.common.data.widget.WidgetsBundle;
+import tech.nodeforia.server.dao.widget.WidgetTypeService;
+import tech.nodeforia.server.queue.util.TbCoreComponent;
+import tech.nodeforia.server.service.sync.vc.data.EntitiesExportCtx;
+
+import java.util.List;
+import java.util.Set;
+
+@Service
+@TbCoreComponent
+@RequiredArgsConstructor
+public class WidgetsBundleExportService extends BaseEntityExportService<WidgetsBundleId, WidgetsBundle, WidgetsBundleExportData> {
+
+    private final WidgetTypeService widgetTypeService;
+
+    @Override
+    protected void setRelatedEntities(EntitiesExportCtx<?> ctx, WidgetsBundle widgetsBundle, WidgetsBundleExportData exportData) {
+        if (widgetsBundle.getTenantId() == null || widgetsBundle.getTenantId().isNullUid()) {
+            throw new IllegalArgumentException("Export of system Widget Bundles is not allowed");
+        }
+
+        List<String> fqns = widgetTypeService.findWidgetFqnsByWidgetsBundleId(ctx.getTenantId(), widgetsBundle.getId());
+        exportData.setFqns(fqns);
+    }
+
+    @Override
+    public Set<EntityType> getSupportedEntityTypes() {
+        return Set.of(EntityType.WIDGETS_BUNDLE);
+    }
+
+}

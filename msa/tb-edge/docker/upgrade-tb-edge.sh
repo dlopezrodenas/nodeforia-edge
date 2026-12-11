@@ -16,7 +16,7 @@ echo "Starting ThingsBoard Edge upgrade ..."
 # ! IMPORTANT
 # remove redundant from_version=3.8.0 in 4.0 release
 
-java -cp ${jarfile} $JAVA_OPTS -Dloader.main=org.thingsboard.server.TbEdgeInstallApplication \
+java -cp ${jarfile} $JAVA_OPTS -Dloader.main=tech.nodeforia.server.TbEdgeInstallApplication \
                 -Dspring.jpa.hibernate.ddl-auto=none \
                 -Dinstall.upgrade=true \
                 -Dinstall.upgrade.from_version=3.8.0 \

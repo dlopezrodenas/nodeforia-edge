@@ -1,0 +1,22 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.actors;
+
+import lombok.Getter;
+
+public abstract class AbstractTbActor implements TbActor {
+
+    @Getter
+    protected TbActorCtx ctx;
+
+    @Override
+    public void init(TbActorCtx ctx) throws TbActorException {
+        this.ctx = ctx;
+    }
+
+    @Override
+    public TbActorRef getActorRef() {
+        return ctx;
+    }
+}

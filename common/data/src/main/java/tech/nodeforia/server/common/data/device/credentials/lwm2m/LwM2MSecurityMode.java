@@ -1,0 +1,8 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.data.device.credentials.lwm2m;
+
+public enum LwM2MSecurityMode {
+    PSK, RPK, X509, NO_SEC;
+}

@@ -1,0 +1,28 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.service.ws.telemetry.cmd.v2;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
+import tech.nodeforia.server.common.data.query.EntityCountQuery;
+import tech.nodeforia.server.service.ws.WsCmdType;
+
+public class EntityCountCmd extends DataCmd {
+
+    @Getter
+    private final EntityCountQuery query;
+
+    @JsonCreator
+    public EntityCountCmd(@JsonProperty("cmdId") int cmdId,
+                          @JsonProperty("query") EntityCountQuery query) {
+        super(cmdId);
+        this.query = query;
+    }
+
+    @Override
+    public WsCmdType getType() {
+        return WsCmdType.ENTITY_COUNT;
+    }
+}

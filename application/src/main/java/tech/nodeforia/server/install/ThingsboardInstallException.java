@@ -1,0 +1,18 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.install;
+
+import org.springframework.boot.ExitCodeGenerator;
+
+public class ThingsboardInstallException extends RuntimeException implements ExitCodeGenerator {
+
+    public ThingsboardInstallException(String message, Throwable cause) {
+        super(message, cause);
+    }
+
+    public int getExitCode() {
+        return 1;
+    }
+
+}

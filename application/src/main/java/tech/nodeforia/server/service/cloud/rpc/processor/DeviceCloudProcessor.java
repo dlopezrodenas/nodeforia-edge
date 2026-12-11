@@ -1,0 +1,287 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.service.cloud.rpc.processor;
+
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
+import org.springframework.stereotype.Component;
+import tech.nodeforia.common.util.JacksonUtil;
+import tech.nodeforia.server.common.data.Device;
+import tech.nodeforia.server.common.data.DeviceProfile;
+import tech.nodeforia.server.common.data.EdgeUtils;
+import tech.nodeforia.server.common.data.StringUtils;
+import tech.nodeforia.server.common.data.cloud.CloudEvent;
+import tech.nodeforia.server.common.data.cloud.CloudEventType;
+import tech.nodeforia.server.common.data.edge.EdgeEventActionType;
+import tech.nodeforia.server.common.data.id.CustomerId;
+import tech.nodeforia.server.common.data.id.DeviceId;
+import tech.nodeforia.server.common.data.id.RpcId;
+import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.common.data.msg.TbMsgType;
+import tech.nodeforia.server.common.data.rpc.Rpc;
+import tech.nodeforia.server.common.data.rpc.RpcError;
+import tech.nodeforia.server.common.data.rpc.RpcStatus;
+import tech.nodeforia.server.common.data.rpc.ToDeviceRpcRequestBody;
+import tech.nodeforia.server.common.data.security.DeviceCredentials;
+import tech.nodeforia.server.common.msg.rpc.FromDeviceRpcResponse;
+import tech.nodeforia.server.common.msg.rpc.RemoveRpcActorMsg;
+import tech.nodeforia.server.common.msg.rpc.ToDeviceRpcRequest;
+import tech.nodeforia.server.gen.edge.v1.DeviceCredentialsUpdateMsg;
+import tech.nodeforia.server.gen.edge.v1.DeviceRpcCallMsg;
+import tech.nodeforia.server.gen.edge.v1.DeviceUpdateMsg;
+import tech.nodeforia.server.gen.edge.v1.EdgeVersion;
+import tech.nodeforia.server.gen.edge.v1.UpdateMsgType;
+import tech.nodeforia.server.gen.edge.v1.UplinkMsg;
+import tech.nodeforia.server.gen.transport.TransportProtos;
+import tech.nodeforia.server.queue.util.TbCoreComponent;
+import tech.nodeforia.server.service.edge.EdgeMsgConstructorUtils;
+import tech.nodeforia.server.service.edge.rpc.processor.device.BaseDeviceProcessor;
+import tech.nodeforia.server.service.rpc.TbCoreDeviceRpcService;
+import tech.nodeforia.server.service.security.model.SecurityUser;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Slf4j
+@Component
+@TbCoreComponent
+public class DeviceCloudProcessor extends BaseDeviceProcessor {
+
+    @Autowired
+    private TbCoreDeviceRpcService tbCoreDeviceRpcService;
+
+    public ListenableFuture<Void> processDeviceMsgFromCloud(TenantId tenantId, DeviceUpdateMsg deviceUpdateMsg) {
+        DeviceId deviceId = new DeviceId(new UUID(deviceUpdateMsg.getIdMSB(), deviceUpdateMsg.getIdLSB()));
+        try {
+            cloudSynchronizationManager.getSync().set(true);
+            return switch (deviceUpdateMsg.getMsgType()) {
+                case ENTITY_CREATED_RPC_MESSAGE, ENTITY_UPDATED_RPC_MESSAGE -> {
+                    boolean created = saveOrUpdateDeviceFromCloud(tenantId, deviceId, deviceUpdateMsg);
+                    if (created) {
+                        List<ListenableFuture<Void>> futures = new ArrayList<>();
+
+                        futures.add(requestForAdditionalData(tenantId, deviceId));
+                        futures.add(requestForCalculatedFieldData(tenantId, deviceId));
+
+                        yield Futures.transform(Futures.allAsList(futures), voids -> null, dbCallbackExecutorService);
+                    }
+                    yield Futures.immediateFuture(null);
+                }
+                case ENTITY_DELETED_RPC_MESSAGE -> {
+                    deleteDevice(tenantId, deviceId);
+                    yield Futures.immediateFuture(null);
+                }
+                default -> handleUnsupportedMsgType(deviceUpdateMsg.getMsgType());
+            };
+        } finally {
+            cloudSynchronizationManager.getSync().remove();
+        }
+    }
+
+    private boolean saveOrUpdateDeviceFromCloud(TenantId tenantId, DeviceId deviceId, DeviceUpdateMsg deviceUpdateMsg) {
+        Pair<Boolean, Boolean> resultPair = super.saveOrUpdateDevice(tenantId, deviceId, deviceUpdateMsg);
+        Boolean created = resultPair.getFirst();
+        if (created) {
+            pushDeviceCreatedEventToRuleEngine(tenantId, deviceId);
+        }
+        Boolean deviceNameUpdated = resultPair.getSecond();
+        if (deviceNameUpdated) {
+            cloudEventService.saveCloudEventAsync(tenantId, CloudEventType.DEVICE, EdgeEventActionType.UPDATED, deviceId, null);
+        }
+        return created;
+    }
+
+    private void pushDeviceCreatedEventToRuleEngine(TenantId tenantId, DeviceId deviceId) {
+        Device device = edgeCtx.getDeviceService().findDeviceById(tenantId, deviceId);
+        pushEntityEventToRuleEngine(tenantId, device, TbMsgType.ENTITY_CREATED);
+    }
+
+    public ListenableFuture<Void> processDeviceCredentialsMsgFromCloud(TenantId tenantId, DeviceCredentialsUpdateMsg deviceCredentialsUpdateMsg) {
+        try {
+            cloudSynchronizationManager.getSync().set(true);
+
+            updateDeviceCredentials(tenantId, deviceCredentialsUpdateMsg);
+        } finally {
+            cloudSynchronizationManager.getSync().remove();
+        }
+        return Futures.immediateFuture(null);
+    }
+
+    public ListenableFuture<Void> processDeviceRpcCallFromCloud(TenantId tenantId, DeviceRpcCallMsg deviceRpcCallMsg) {
+        log.trace("[{}] processDeviceRpcCallFromCloud [{}]", tenantId, deviceRpcCallMsg);
+        if (deviceRpcCallMsg.hasRpcStatus() && RpcStatus.DELETED.name().equals(deviceRpcCallMsg.getRpcStatus())) {
+            // RPC v2 (persistent) delete/abort propagated from the cloud - remove the edge-local copy.
+            return processDeviceRpcDeleteFromCloud(tenantId, deviceRpcCallMsg);
+        } else if (deviceRpcCallMsg.hasResponseMsg()) {
+            return processDeviceRpcResponseFromCloud(deviceRpcCallMsg);
+        } else if (deviceRpcCallMsg.hasRequestMsg()) {
+            return processDeviceRpcRequestFromCloud(tenantId, deviceRpcCallMsg);
+        }
+        return Futures.immediateFuture(null);
+    }
+
+    private ListenableFuture<Void> processDeviceRpcDeleteFromCloud(TenantId tenantId, DeviceRpcCallMsg deviceRpcCallMsg) {
+        RpcId rpcId = new RpcId(new UUID(deviceRpcCallMsg.getRequestUuidMSB(), deviceRpcCallMsg.getRequestUuidLSB()));
+        try {
+            cloudSynchronizationManager.getSync().set(true);
+            Rpc rpc = edgeCtx.getTbRpcService().findRpcById(tenantId, rpcId);
+            if (rpc != null) {
+                if (rpc.getStatus().isIntermediate()) {
+                    // clear the pending RPC from the edge device actor so it is not delivered on device reconnect
+                    var removeMsg = new RemoveRpcActorMsg(tenantId, rpc.getDeviceId(), rpc.getUuidId());
+                    edgeCtx.getClusterService().pushMsgToCore(removeMsg, null);
+                }
+                edgeCtx.getTbRpcService().deleteRpc(tenantId, rpc);
+            }
+        } finally {
+            cloudSynchronizationManager.getSync().remove();
+        }
+        return Futures.immediateFuture(null);
+    }
+
+    private ListenableFuture<Void> processDeviceRpcResponseFromCloud(DeviceRpcCallMsg deviceRpcCallMsg) {
+        UUID sessionId = UUID.fromString(deviceRpcCallMsg.getSessionId());
+        String serviceId = deviceRpcCallMsg.getServiceId();
+        int requestId = deviceRpcCallMsg.getRequestId();
+        TransportProtos.ToServerRpcResponseMsg.Builder responseMsgBuilder = TransportProtos.ToServerRpcResponseMsg.newBuilder()
+                .setRequestId(requestId);
+        if (StringUtils.isNotBlank(deviceRpcCallMsg.getResponseMsg().getError())) {
+            responseMsgBuilder.setError(deviceRpcCallMsg.getResponseMsg().getError());
+        } else {
+            responseMsgBuilder.setPayload(deviceRpcCallMsg.getResponseMsg().getResponse());
+        }
+        TransportProtos.ToTransportMsg msg = TransportProtos.ToTransportMsg.newBuilder()
+                .setSessionIdMSB(sessionId.getMostSignificantBits())
+                .setSessionIdLSB(sessionId.getLeastSignificantBits())
+                .setToServerResponse(responseMsgBuilder.build())
+                .build();
+        edgeCtx.getClusterService().pushNotificationToTransport(serviceId, msg, null);
+
+        return Futures.immediateFuture(null);
+    }
+
+    private ListenableFuture<Void> processDeviceRpcRequestFromCloud(TenantId tenantId, DeviceRpcCallMsg deviceRpcCallMsg) {
+        DeviceId deviceId = new DeviceId(new UUID(deviceRpcCallMsg.getDeviceIdMSB(), deviceRpcCallMsg.getDeviceIdLSB()));
+        UUID requestUUID = new UUID(deviceRpcCallMsg.getRequestUuidMSB(), deviceRpcCallMsg.getRequestUuidLSB());
+        boolean oneWay = deviceRpcCallMsg.getOneway();
+        long expTime = deviceRpcCallMsg.getExpirationTime();
+        boolean persisted = deviceRpcCallMsg.hasPersisted() && deviceRpcCallMsg.getPersisted();
+        int retries = deviceRpcCallMsg.hasRetries() ? deviceRpcCallMsg.getRetries() : 1;
+        String additionalInfo = deviceRpcCallMsg.hasAdditionalInfo() ? deviceRpcCallMsg.getAdditionalInfo() : null;
+        ToDeviceRpcRequestBody body = new ToDeviceRpcRequestBody(deviceRpcCallMsg.getRequestMsg().getMethod(),
+                deviceRpcCallMsg.getRequestMsg().getParams());
+
+        ToDeviceRpcRequest rpcRequest = new ToDeviceRpcRequest(requestUUID,
+                tenantId,
+                deviceId,
+                oneWay,
+                expTime,
+                body,
+                persisted,
+                retries,
+                additionalInfo);
+
+        // edge: changes to be in sync with cloud version
+        SecurityUser dummySecurityUser = new SecurityUser();
+        tbCoreDeviceRpcService.processRestApiRpcRequest(rpcRequest,
+                fromDeviceRpcResponse -> reply(rpcRequest, deviceRpcCallMsg.getRequestId(), fromDeviceRpcResponse),
+                dummySecurityUser);
+        return Futures.immediateFuture(null);
+    }
+
+    private void reply(ToDeviceRpcRequest rpcRequest, int requestId, FromDeviceRpcResponse response) {
+        try {
+            Optional<RpcError> rpcError = response.getError();
+            ObjectNode body = JacksonUtil.newObjectNode();
+            body.put("requestUUID", rpcRequest.getId().toString());
+            body.put("expirationTime", rpcRequest.getExpirationTime());
+            body.put("oneway", rpcRequest.isOneway());
+            body.put("requestId", requestId);
+            if (rpcError.isPresent()) {
+                RpcError error = rpcError.get();
+                body.put("error", error.name());
+            } else {
+                body.put("response", response.getResponse().orElse("{}"));
+            }
+            cloudEventService.saveCloudEvent(rpcRequest.getTenantId(), CloudEventType.DEVICE, EdgeEventActionType.RPC_CALL,
+                    rpcRequest.getDeviceId(), body);
+        } catch (Exception e) {
+            log.debug("Can't process RPC response [{}] [{}]", rpcRequest, response, e);
+        }
+    }
+
+    public UplinkMsg convertRpcCallEventToUplink(CloudEvent cloudEvent) {
+        log.trace("Executing convertRpcCallEventToUplink, cloudEvent [{}]", cloudEvent);
+        DeviceRpcCallMsg rpcResponseMsg = EdgeMsgConstructorUtils.constructDeviceRpcCallMsg(cloudEvent.getEntityId(), cloudEvent.getEntityBody());
+        return UplinkMsg.newBuilder()
+                .setUplinkMsgId(EdgeUtils.nextPositiveInt())
+                .addDeviceRpcCallMsg(rpcResponseMsg).build();
+    }
+
+    @Override
+    public UplinkMsg convertCloudEventToUplink(CloudEvent cloudEvent) {
+        DeviceId deviceId = new DeviceId(cloudEvent.getEntityId());
+        switch (cloudEvent.getAction()) {
+            case ADDED, UPDATED, ASSIGNED_TO_CUSTOMER, UNASSIGNED_FROM_CUSTOMER -> {
+                Device device = edgeCtx.getDeviceService().findDeviceById(cloudEvent.getTenantId(), deviceId);
+                if (device != null) {
+                    UpdateMsgType msgType = getUpdateMsgType(cloudEvent.getAction());
+                    DeviceUpdateMsg deviceUpdateMsg = EdgeMsgConstructorUtils.constructDeviceUpdatedMsg(msgType, device);
+                    UplinkMsg.Builder builder = UplinkMsg.newBuilder()
+                            .setUplinkMsgId(EdgeUtils.nextPositiveInt())
+                            .addDeviceUpdateMsg(deviceUpdateMsg);
+
+                    DeviceCredentials deviceCredentials = edgeCtx.getDeviceCredentialsService().findDeviceCredentialsByDeviceId(cloudEvent.getTenantId(), deviceId);
+                    DeviceCredentialsUpdateMsg deviceCredentialsUpdateMsg = EdgeMsgConstructorUtils.constructDeviceCredentialsUpdatedMsg(deviceCredentials);
+                    builder.addDeviceCredentialsUpdateMsg(deviceCredentialsUpdateMsg).build();
+
+                    if (UpdateMsgType.ENTITY_CREATED_RPC_MESSAGE.equals(msgType)) {
+                        DeviceProfile deviceProfile = edgeCtx.getDeviceProfileService().findDeviceProfileById(cloudEvent.getTenantId(), device.getDeviceProfileId());
+                        builder.addDeviceProfileUpdateMsg(EdgeMsgConstructorUtils.constructDeviceProfileUpdatedMsg(msgType, deviceProfile, EdgeVersion.V_LATEST));
+                    }
+                    return builder.build();
+                } else {
+                    log.info("Skipping event as device was not found [{}]", cloudEvent);
+                }
+            }
+            case DELETED -> {
+                DeviceUpdateMsg deviceUpdateMsg = EdgeMsgConstructorUtils.constructDeviceDeleteMsg(deviceId);
+                return UplinkMsg.newBuilder()
+                        .setUplinkMsgId(EdgeUtils.nextPositiveInt())
+                        .addDeviceUpdateMsg(deviceUpdateMsg).build();
+            }
+            case CREDENTIALS_UPDATED -> {
+                DeviceCredentials deviceCredentials = edgeCtx.getDeviceCredentialsService().findDeviceCredentialsByDeviceId(cloudEvent.getTenantId(), deviceId);
+                if (deviceCredentials != null) {
+                    DeviceCredentialsUpdateMsg deviceCredentialsUpdateMsg = EdgeMsgConstructorUtils.constructDeviceCredentialsUpdatedMsg(deviceCredentials);
+                    return UplinkMsg.newBuilder()
+                            .setUplinkMsgId(EdgeUtils.nextPositiveInt())
+                            .addDeviceCredentialsUpdateMsg(deviceCredentialsUpdateMsg).build();
+                } else {
+                    log.info("Skipping event as device credentials was not found [{}]", cloudEvent);
+                }
+            }
+        }
+        return null;
+    }
+
+    @Override
+    protected void setCustomerId(TenantId tenantId, CustomerId customerId, Device device, DeviceUpdateMsg deviceUpdateMsg) {
+        if (isCustomerNotExists(tenantId, device.getCustomerId())) {
+            device.setCustomerId(null);
+        }
+    }
+
+    @Override
+    public CloudEventType getCloudEventType() {
+        return CloudEventType.DEVICE;
+    }
+
+}

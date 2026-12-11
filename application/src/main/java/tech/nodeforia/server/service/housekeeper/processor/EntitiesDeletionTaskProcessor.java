@@ -1,0 +1,45 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.service.housekeeper.processor;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import tech.nodeforia.server.common.data.EntityType;
+import tech.nodeforia.server.common.data.housekeeper.EntitiesDeletionHousekeeperTask;
+import tech.nodeforia.server.common.data.housekeeper.HousekeeperTaskType;
+import tech.nodeforia.server.common.data.id.EntityId;
+import tech.nodeforia.server.common.data.id.EntityIdFactory;
+import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.dao.entity.EntityDaoService;
+import tech.nodeforia.server.dao.entity.EntityServiceRegistry;
+
+import java.util.UUID;
+
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class EntitiesDeletionTaskProcessor extends HousekeeperTaskProcessor<EntitiesDeletionHousekeeperTask> {
+
+    private final EntityServiceRegistry entityServiceRegistry;
+
+    @Override
+    public void process(EntitiesDeletionHousekeeperTask task) throws Exception {
+        EntityType entityType = task.getEntityType();
+        TenantId tenantId = task.getTenantId();
+        EntityDaoService entityService = entityServiceRegistry.getServiceByEntityType(entityType);
+
+        for (UUID entityUuid : task.getEntities()) {
+            EntityId entityId = EntityIdFactory.getByTypeAndUuid(entityType, entityUuid);
+            entityService.deleteEntity(tenantId, entityId, true);
+        }
+        log.debug("[{}] Deleted {} {}s", tenantId, task.getEntities().size(), entityType.getNormalName().toLowerCase());
+    }
+
+    @Override
+    public HousekeeperTaskType getTaskType() {
+        return HousekeeperTaskType.DELETE_ENTITIES;
+    }
+
+}

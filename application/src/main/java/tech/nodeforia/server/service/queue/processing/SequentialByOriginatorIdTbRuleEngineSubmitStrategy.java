@@ -1,0 +1,33 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.service.queue.processing;
+
+import com.google.protobuf.InvalidProtocolBufferException;
+import lombok.extern.slf4j.Slf4j;
+import tech.nodeforia.server.common.data.id.EntityId;
+import tech.nodeforia.server.common.data.id.EntityIdFactory;
+import tech.nodeforia.server.common.msg.gen.MsgProtos;
+import tech.nodeforia.server.common.util.ProtoUtils;
+import tech.nodeforia.server.gen.transport.TransportProtos;
+
+import java.util.UUID;
+
+@Slf4j
+public class SequentialByOriginatorIdTbRuleEngineSubmitStrategy extends SequentialByEntityIdTbRuleEngineSubmitStrategy {
+
+    public SequentialByOriginatorIdTbRuleEngineSubmitStrategy(String queueName) {
+        super(queueName);
+    }
+
+    @Override
+    protected EntityId getEntityId(TransportProtos.ToRuleEngineMsg msg) {
+        try {
+            MsgProtos.TbMsgProto proto = ProtoUtils.getTbMsgProto(msg);
+            return EntityIdFactory.getByTypeAndUuid(proto.getEntityType(), new UUID(proto.getEntityIdMSB(), proto.getEntityIdLSB()));
+        } catch (InvalidProtocolBufferException e) {
+            log.warn("[{}] Failed to parse TbMsg: {}", queueName, msg);
+            return null;
+        }
+    }
+}

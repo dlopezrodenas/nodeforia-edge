@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.service.cloud.event.sender;
+
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import tech.nodeforia.server.common.data.cloud.CloudEvent;
+import tech.nodeforia.server.dao.cloud.CloudEventService;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class KafkaCloudEventUplinkSender implements CloudEventUplinkSender {
+
+    private final CloudEventService kafkaEventService;
+
+    @Override
+    public ListenableFuture<Boolean> sendCloudEvents(List<CloudEvent> cloudEvents, boolean isGeneralMsg) {
+        for (CloudEvent cloudEvent : cloudEvents) {
+            if (isGeneralMsg) {
+                kafkaEventService.saveAsync(cloudEvent);
+            } else {
+                kafkaEventService.saveTsKvAsync(cloudEvent);
+            }
+        }
+        return Futures.immediateFuture(Boolean.FALSE);
+    }
+
+    @Override
+    public void init() {
+    }
+
+    @Override
+    public void shutdown() {
+    }
+}

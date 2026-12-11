@@ -1,0 +1,9 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.dao.sql.query;
+
+public interface QueryLogComponent {
+
+    void logQuery(SqlQueryContext ctx, String query, long duration);
+}

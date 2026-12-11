@@ -1,0 +1,25 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.actors;
+
+import lombok.RequiredArgsConstructor;
+import tech.nodeforia.server.common.data.EntityType;
+import tech.nodeforia.server.common.data.id.EntityId;
+
+import java.util.function.Predicate;
+
+@RequiredArgsConstructor
+public class TbEntityTypeActorIdPredicate implements Predicate<TbActorId> {
+
+    private final EntityType entityType;
+
+    @Override
+    public boolean test(TbActorId actorId) {
+        return actorId instanceof TbEntityActorId && testEntityId(((TbEntityActorId) actorId).getEntityId());
+    }
+
+    protected boolean testEntityId(EntityId entityId) {
+        return entityId.getEntityType().equals(entityType);
+    }
+}

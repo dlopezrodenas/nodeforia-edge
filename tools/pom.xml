@@ -9,7 +9,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>org.thingsboard</groupId>
+        <groupId>tech.nodeforia</groupId>
         <version>4.3.1.9EDGE</version>
         <artifactId>thingsboard</artifactId>
     </parent>
@@ -26,7 +26,7 @@
 
     <dependencies>
         <dependency>
-            <groupId>org.thingsboard.common</groupId>
+            <groupId>tech.nodeforia.common</groupId>
             <artifactId>data</artifactId>
         </dependency>
         <dependency>
@@ -77,7 +77,7 @@
                     <configuration combine.self="override">
                         <archive>
                             <manifest>
-                                <mainClass>org.thingsboard.client.tools.migrator.MigratorTool</mainClass>
+                                <mainClass>tech.nodeforia.client.tools.migrator.MigratorTool</mainClass>
                             </manifest>
                         </archive>
                         <descriptorRefs>

@@ -9,11 +9,11 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>org.thingsboard.common</groupId>
+        <groupId>tech.nodeforia.common</groupId>
         <version>4.3.1.9EDGE</version>
         <artifactId>script</artifactId>
     </parent>
-    <groupId>org.thingsboard.common.script</groupId>
+    <groupId>tech.nodeforia.common.script</groupId>
     <artifactId>script-api</artifactId>
     <packaging>jar</packaging>
 
@@ -27,15 +27,15 @@
 
     <dependencies>
         <dependency>
-            <groupId>org.thingsboard.common</groupId>
+            <groupId>tech.nodeforia.common</groupId>
             <artifactId>data</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.thingsboard.common</groupId>
+            <groupId>tech.nodeforia.common</groupId>
             <artifactId>stats</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.thingsboard.common</groupId>
+            <groupId>tech.nodeforia.common</groupId>
             <artifactId>util</artifactId>
         </dependency>
         <dependency>

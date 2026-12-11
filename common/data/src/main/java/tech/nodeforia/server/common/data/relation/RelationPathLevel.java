@@ -1,0 +1,20 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.data.relation;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import tech.nodeforia.server.common.data.StringUtils;
+
+public record RelationPathLevel(@NotNull EntitySearchDirection direction, @NotBlank String relationType) {
+
+    public void validate() {
+        if (direction == null) {
+            throw new IllegalArgumentException("Direction must be specified!");
+        }
+        if (StringUtils.isBlank(relationType)) {
+            throw new IllegalArgumentException("Relation type must be specified!");
+        }
+    }
+}

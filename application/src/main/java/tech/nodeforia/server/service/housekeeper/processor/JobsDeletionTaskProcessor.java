@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.service.housekeeper.processor;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import tech.nodeforia.server.common.data.housekeeper.HousekeeperTask;
+import tech.nodeforia.server.common.data.housekeeper.HousekeeperTaskType;
+import tech.nodeforia.server.dao.job.JobService;
+
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class JobsDeletionTaskProcessor extends HousekeeperTaskProcessor<HousekeeperTask> {
+
+    private final JobService jobService;
+
+    @Override
+    public void process(HousekeeperTask task) throws Exception {
+        int deletedCount = jobService.deleteJobsByEntityId(task.getTenantId(), task.getEntityId());
+        log.debug("[{}][{}][{}] Deleted {} jobs", task.getTenantId(), task.getEntityId().getEntityType(), task.getEntityId(), deletedCount);
+    }
+
+    @Override
+    public HousekeeperTaskType getTaskType() {
+        return HousekeeperTaskType.DELETE_JOBS;
+    }
+
+}

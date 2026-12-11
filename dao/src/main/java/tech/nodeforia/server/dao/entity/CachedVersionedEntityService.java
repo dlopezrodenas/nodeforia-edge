@@ -1,0 +1,18 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.dao.entity;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import tech.nodeforia.server.cache.VersionedCacheKey;
+import tech.nodeforia.server.cache.VersionedTbCache;
+import tech.nodeforia.server.common.data.HasVersion;
+
+import java.io.Serializable;
+
+public abstract class CachedVersionedEntityService<K extends VersionedCacheKey, V extends Serializable & HasVersion, E> extends AbstractCachedEntityService<K, V, E> {
+
+    @Autowired
+    protected VersionedTbCache<K, V> cache;
+
+}

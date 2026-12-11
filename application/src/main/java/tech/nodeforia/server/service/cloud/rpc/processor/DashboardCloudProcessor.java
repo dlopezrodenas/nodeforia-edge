@@ -1,0 +1,114 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.service.cloud.rpc.processor;
+
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import tech.nodeforia.common.util.JacksonUtil;
+import tech.nodeforia.server.common.data.Customer;
+import tech.nodeforia.server.common.data.Dashboard;
+import tech.nodeforia.server.common.data.EdgeUtils;
+import tech.nodeforia.server.common.data.ShortCustomerInfo;
+import tech.nodeforia.server.common.data.cloud.CloudEvent;
+import tech.nodeforia.server.common.data.cloud.CloudEventType;
+import tech.nodeforia.server.common.data.id.CustomerId;
+import tech.nodeforia.server.common.data.id.DashboardId;
+import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.common.data.msg.TbMsgType;
+import tech.nodeforia.server.common.msg.TbMsgMetaData;
+import tech.nodeforia.server.gen.edge.v1.DashboardUpdateMsg;
+import tech.nodeforia.server.gen.edge.v1.UpdateMsgType;
+import tech.nodeforia.server.gen.edge.v1.UplinkMsg;
+import tech.nodeforia.server.queue.util.TbCoreComponent;
+import tech.nodeforia.server.service.edge.EdgeMsgConstructorUtils;
+import tech.nodeforia.server.service.edge.rpc.processor.dashboard.BaseDashboardProcessor;
+
+import java.util.Set;
+import java.util.UUID;
+
+@Slf4j
+@Component
+@TbCoreComponent
+public class DashboardCloudProcessor extends BaseDashboardProcessor {
+
+    public ListenableFuture<Void> processDashboardMsgFromCloud(TenantId tenantId,
+                                                               DashboardUpdateMsg dashboardUpdateMsg,
+                                                               CustomerId customerId) {
+        DashboardId dashboardId = new DashboardId(new UUID(dashboardUpdateMsg.getIdMSB(), dashboardUpdateMsg.getIdLSB()));
+        try {
+            cloudSynchronizationManager.getSync().set(true);
+            switch (dashboardUpdateMsg.getMsgType()) {
+                case ENTITY_CREATED_RPC_MESSAGE:
+                case ENTITY_UPDATED_RPC_MESSAGE:
+                    boolean created = super.saveOrUpdateDashboard(tenantId, dashboardId, dashboardUpdateMsg, customerId);
+                    if (created) {
+                        pushDashboardCreatedEventToRuleEngine(tenantId, dashboardId);
+                        return requestForAdditionalData(tenantId, dashboardId);
+                    }
+                    return Futures.immediateFuture(null);
+                case ENTITY_DELETED_RPC_MESSAGE:
+                    deleteDashboard(tenantId, dashboardId);
+                    return Futures.immediateFuture(null);
+                case UNRECOGNIZED:
+                default:
+                    return handleUnsupportedMsgType(dashboardUpdateMsg.getMsgType());
+            }
+        } finally {
+            cloudSynchronizationManager.getSync().remove();
+        }
+    }
+
+    private void pushDashboardCreatedEventToRuleEngine(TenantId tenantId, DashboardId dashboardId) {
+        Dashboard dashboard = edgeCtx.getDashboardService().findDashboardById(tenantId, dashboardId);
+        pushEntityEventToRuleEngine(tenantId, dashboard, TbMsgType.ENTITY_CREATED);
+    }
+
+    @Override
+    public UplinkMsg convertCloudEventToUplink(CloudEvent cloudEvent) {
+        DashboardId dashboardId = new DashboardId(cloudEvent.getEntityId());
+        switch (cloudEvent.getAction()) {
+            case ADDED, UPDATED, ASSIGNED_TO_CUSTOMER, UNASSIGNED_FROM_CUSTOMER -> {
+                Dashboard dashboard = edgeCtx.getDashboardService().findDashboardById(cloudEvent.getTenantId(), dashboardId);
+                if (dashboard != null) {
+                    UpdateMsgType msgType = getUpdateMsgType(cloudEvent.getAction());
+                    DashboardUpdateMsg dashboardUpdateMsg = EdgeMsgConstructorUtils.constructDashboardUpdatedMsg(msgType, dashboard);
+                    return UplinkMsg.newBuilder()
+                            .setUplinkMsgId(EdgeUtils.nextPositiveInt())
+                            .addDashboardUpdateMsg(dashboardUpdateMsg).build();
+                } else {
+                    log.info("Skipping event as dashboard was not found [{}]", cloudEvent);
+                }
+            }
+            case DELETED -> {
+                DashboardUpdateMsg dashboardUpdateMsg = EdgeMsgConstructorUtils.constructDashboardDeleteMsg(dashboardId);
+                return UplinkMsg.newBuilder()
+                        .setUplinkMsgId(EdgeUtils.nextPositiveInt())
+                        .addDashboardUpdateMsg(dashboardUpdateMsg).build();
+            }
+        }
+        return null;
+    }
+
+    private CustomerId checkCustomerOnEdge(TenantId tenantId, CustomerId customerId) {
+        Customer customer = edgeCtx.getCustomerService().findCustomerById(tenantId, customerId);
+        return customer != null ? customer.getId() : null;
+    }
+
+    @Override
+    public CloudEventType getCloudEventType() {
+        return CloudEventType.DASHBOARD;
+    }
+
+    @Override
+    protected Set<ShortCustomerInfo> filterNonExistingCustomers(TenantId tenantId, CustomerId edgeCustomerId, Set<ShortCustomerInfo> currentAssignedCustomers, Set<ShortCustomerInfo> newAssignedCustomers) {
+        if (newAssignedCustomers != null && !newAssignedCustomers.isEmpty()) {
+            newAssignedCustomers.removeIf(assignedCustomer ->
+                    checkCustomerOnEdge(tenantId, assignedCustomer.getCustomerId()) == null);
+        }
+        return newAssignedCustomers;
+    }
+
+}

@@ -7,12 +7,12 @@
         </encoder>
     </appender>
 
-    <logger name="org.thingsboard.server.dao" level="WARN"/>
+    <logger name="tech.nodeforia.server.dao" level="WARN"/>
     <logger name="org.testcontainers" level="INFO" />
-    <logger name="org.thingsboard.server.dao.sqlts" level="INFO" />
-    <logger name="org.thingsboard.server.dao.sqlts.CachedRedisSqlTimeseriesLatestDao" level="DEBUG" />
-    <logger name="org.thingsboard.server.dao.sqlts.SqlTimeseriesLatestDao" level="TRACE" />
-    <logger name="org.thingsboard.server.dao.timeseries.TsLatestRedisCache" level="TRACE" />
+    <logger name="tech.nodeforia.server.dao.sqlts" level="INFO" />
+    <logger name="tech.nodeforia.server.dao.sqlts.CachedRedisSqlTimeseriesLatestDao" level="DEBUG" />
+    <logger name="tech.nodeforia.server.dao.sqlts.SqlTimeseriesLatestDao" level="TRACE" />
+    <logger name="tech.nodeforia.server.dao.timeseries.TsLatestRedisCache" level="TRACE" />
 
 
     <!-- Log Hibernate SQL queries -->

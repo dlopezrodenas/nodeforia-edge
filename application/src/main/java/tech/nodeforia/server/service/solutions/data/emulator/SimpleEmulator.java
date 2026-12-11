@@ -1,0 +1,12 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.service.solutions.data.emulator;
+
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+public interface SimpleEmulator extends Emulator {
+
+    ObjectNode getValue(long ts);
+
+}

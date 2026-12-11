@@ -1,0 +1,20 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.transport.lwm2m.server;
+
+import lombok.Getter;
+import lombok.Setter;
+import org.eclipse.leshan.server.LeshanServer;
+import org.springframework.stereotype.Component;
+import tech.nodeforia.server.common.transport.TransportContext;
+import tech.nodeforia.server.queue.util.TbLwM2mTransportComponent;
+
+@Component
+@TbLwM2mTransportComponent
+public class LwM2mTransportContext extends TransportContext {
+
+    @Getter @Setter
+    private LeshanServer server;
+
+}

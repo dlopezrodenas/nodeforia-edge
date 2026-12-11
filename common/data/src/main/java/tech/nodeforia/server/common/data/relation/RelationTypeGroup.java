@@ -1,0 +1,15 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.data.relation;
+
+public enum RelationTypeGroup {
+
+    COMMON,
+    DASHBOARD,
+    RULE_CHAIN,
+    RULE_NODE,
+    EDGE,
+    EDGE_AUTO_ASSIGN_RULE_CHAIN
+
+}

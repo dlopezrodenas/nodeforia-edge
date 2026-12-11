@@ -1,0 +1,14 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.transport.service;
+
+import lombok.Data;
+
+import java.util.UUID;
+
+@Data
+public class RpcRequestMetadata {
+    private final UUID sessionId;
+    private final int requestId;
+}

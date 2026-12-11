@@ -1,0 +1,23 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.rule.engine.api.notification;
+
+import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.common.data.notification.targets.slack.SlackConversation;
+import tech.nodeforia.server.common.data.notification.targets.slack.SlackConversationType;
+import tech.nodeforia.server.common.data.notification.targets.slack.SlackFile;
+
+import java.util.List;
+
+public interface SlackService {
+
+    void sendMessage(TenantId tenantId, String token, String conversationId, String message);
+
+    void sendMessage(TenantId tenantId, String token, String conversationId, String message, List<SlackFile> files);
+
+    List<SlackConversation> listConversations(TenantId tenantId, String token, SlackConversationType conversationType);
+
+    String getToken(TenantId tenantId);
+
+}

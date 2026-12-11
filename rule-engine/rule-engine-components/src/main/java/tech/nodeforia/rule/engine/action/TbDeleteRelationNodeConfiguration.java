@@ -1,0 +1,27 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.rule.engine.action;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import tech.nodeforia.rule.engine.api.NodeConfiguration;
+import tech.nodeforia.server.common.data.relation.EntityRelation;
+import tech.nodeforia.server.common.data.relation.EntitySearchDirection;
+
+@Data
+@EqualsAndHashCode(callSuper = true)
+public class TbDeleteRelationNodeConfiguration extends TbAbstractRelationActionNodeConfiguration implements NodeConfiguration<TbDeleteRelationNodeConfiguration> {
+
+    private boolean deleteForSingleEntity;
+
+    @Override
+    public TbDeleteRelationNodeConfiguration defaultConfiguration() {
+        TbDeleteRelationNodeConfiguration configuration = new TbDeleteRelationNodeConfiguration();
+        configuration.setDeleteForSingleEntity(false);
+        configuration.setDirection(EntitySearchDirection.FROM);
+        configuration.setRelationType(EntityRelation.CONTAINS_TYPE);
+        configuration.setEntityNamePattern("");
+        return configuration;
+    }
+}

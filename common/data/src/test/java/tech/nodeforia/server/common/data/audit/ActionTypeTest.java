@@ -1,0 +1,97 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.data.audit;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.EnumSet;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static tech.nodeforia.server.common.data.audit.ActionType.ACTIVATED;
+import static tech.nodeforia.server.common.data.audit.ActionType.ALARM_ACK;
+import static tech.nodeforia.server.common.data.audit.ActionType.ALARM_ASSIGNED;
+import static tech.nodeforia.server.common.data.audit.ActionType.ALARM_CLEAR;
+import static tech.nodeforia.server.common.data.audit.ActionType.ALARM_DELETE;
+import static tech.nodeforia.server.common.data.audit.ActionType.ALARM_UNASSIGNED;
+import static tech.nodeforia.server.common.data.audit.ActionType.ATTRIBUTES_READ;
+import static tech.nodeforia.server.common.data.audit.ActionType.COMMUNITY_GRANT_ENROLLMENT;
+import static tech.nodeforia.server.common.data.audit.ActionType.COMMUNITY_GRANT_OFFLINE_CHECKER_RUN;
+import static tech.nodeforia.server.common.data.audit.ActionType.COMMUNITY_GRANT_REQUEST_ACCESS;
+import static tech.nodeforia.server.common.data.audit.ActionType.CREDENTIALS_READ;
+import static tech.nodeforia.server.common.data.audit.ActionType.CREDENTIALS_UPDATED;
+import static tech.nodeforia.server.common.data.audit.ActionType.DELETED_COMMENT;
+import static tech.nodeforia.server.common.data.audit.ActionType.LOCKOUT;
+import static tech.nodeforia.server.common.data.audit.ActionType.LOGIN;
+import static tech.nodeforia.server.common.data.audit.ActionType.LOGOUT;
+import static tech.nodeforia.server.common.data.audit.ActionType.REST_API_RULE_ENGINE_CALL;
+import static tech.nodeforia.server.common.data.audit.ActionType.RPC_CALL;
+import static tech.nodeforia.server.common.data.audit.ActionType.SMS_SENT;
+import static tech.nodeforia.server.common.data.audit.ActionType.SUSPENDED;
+
+class ActionTypeTest {
+
+    private final Set<ActionType> typesWithNullRuleEngineMsgType = EnumSet.of(
+            RPC_CALL,
+            CREDENTIALS_UPDATED,
+            ACTIVATED,
+            SUSPENDED,
+            CREDENTIALS_READ,
+            ATTRIBUTES_READ,
+            LOGIN,
+            LOGOUT,
+            LOCKOUT,
+            DELETED_COMMENT,
+            SMS_SENT,
+            REST_API_RULE_ENGINE_CALL,
+            COMMUNITY_GRANT_OFFLINE_CHECKER_RUN,
+            COMMUNITY_GRANT_REQUEST_ACCESS,
+            COMMUNITY_GRANT_ENROLLMENT
+    );
+
+    private final Set<ActionType> alarmActionTypes = EnumSet.of(
+            ALARM_ACK, ALARM_CLEAR, ALARM_DELETE, ALARM_ASSIGNED, ALARM_UNASSIGNED
+    );
+
+    private final Set<ActionType> readActionTypes = EnumSet.of(CREDENTIALS_READ, ATTRIBUTES_READ);
+
+    // backward-compatibility tests
+
+    @Test
+    void getRuleEngineMsgTypeTest() {
+        var types = ActionType.values();
+        for (var type : types) {
+            if (typesWithNullRuleEngineMsgType.contains(type)) {
+                assertThat(type.getRuleEngineMsgType()).isEmpty();
+            } else {
+                assertThat(type.getRuleEngineMsgType()).isPresent();
+            }
+        }
+    }
+
+    @Test
+    void isAlarmActionTest() {
+        var types = ActionType.values();
+        for (var type : types) {
+            if (alarmActionTypes.contains(type)) {
+                assertThat(type.isAlarmAction()).isTrue();
+            } else {
+                assertThat(type.isAlarmAction()).isFalse();
+            }
+        }
+    }
+
+    @Test
+    void isReadActionTypeTest() {
+        var types = ActionType.values();
+        for (var type : types) {
+            if (readActionTypes.contains(type)) {
+                assertThat(type.isRead()).isTrue();
+            } else {
+                assertThat(type.isRead()).isFalse();
+            }
+        }
+    }
+
+}

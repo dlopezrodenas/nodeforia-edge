@@ -1,0 +1,8 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.service.sync.ie.importing.impl;
+
+public class ImportServiceException extends RuntimeException{
+    private static final long serialVersionUID = -4932715239522125041L;
+}

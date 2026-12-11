@@ -1,0 +1,95 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.data;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.google.common.base.Throwables;
+import lombok.extern.slf4j.Slf4j;
+import tech.nodeforia.server.common.data.audit.ActionType;
+import tech.nodeforia.server.common.data.edge.EdgeEvent;
+import tech.nodeforia.server.common.data.edge.EdgeEventActionType;
+import tech.nodeforia.server.common.data.edge.EdgeEventType;
+import tech.nodeforia.server.common.data.id.EdgeId;
+import tech.nodeforia.server.common.data.id.EntityId;
+import tech.nodeforia.server.common.data.id.TenantId;
+
+import java.util.EnumMap;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
+
+@Slf4j
+public final class EdgeUtils {
+
+    // Subtract from queueStartTs to ensure no data is lost due to potential misordering of edge events by created_time.
+    public static final long MISORDERING_COMPENSATION_MILLIS = TimeUnit.SECONDS.toMillis(60);
+
+    private static final EnumMap<EntityType, EdgeEventType> entityTypeEdgeEventTypeEnumMap;
+    private static final EnumMap<ActionType, EdgeEventActionType> actionTypeEdgeEventActionTypeEnumMap;
+
+    static {
+        entityTypeEdgeEventTypeEnumMap = new EnumMap<>(EntityType.class);
+        for (EdgeEventType edgeEventType : EdgeEventType.values()) {
+            if (edgeEventType.getEntityType() != null) {
+                entityTypeEdgeEventTypeEnumMap.put(edgeEventType.getEntityType(), edgeEventType);
+            }
+        }
+
+        actionTypeEdgeEventActionTypeEnumMap = new EnumMap<>(ActionType.class);
+        for (EdgeEventActionType edgeEventActionType : EdgeEventActionType.values()) {
+            if (edgeEventActionType.getActionType() != null) {
+                actionTypeEdgeEventActionTypeEnumMap.put(edgeEventActionType.getActionType(), edgeEventActionType);
+            }
+        }
+    }
+
+    private static final int STACK_TRACE_LIMIT = 10;
+
+    private EdgeUtils() {}
+
+    public static int nextPositiveInt() {
+        return ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE);
+    }
+
+    public static EdgeEventType getEdgeEventTypeByEntityType(EntityType entityType) {
+        return entityTypeEdgeEventTypeEnumMap.get(entityType);
+    }
+
+    public static EdgeEventActionType getEdgeEventActionTypeByActionType(ActionType actionType) {
+        return actionTypeEdgeEventActionTypeEnumMap.get(actionType);
+    }
+
+    public static EdgeEvent constructEdgeEvent(TenantId tenantId,
+                                               EdgeId edgeId,
+                                               EdgeEventType type,
+                                               EdgeEventActionType action,
+                                               EntityId entityId,
+                                               JsonNode body) {
+        EdgeEvent edgeEvent = new EdgeEvent();
+        edgeEvent.setTenantId(tenantId);
+        edgeEvent.setEdgeId(edgeId);
+        edgeEvent.setType(type);
+        edgeEvent.setAction(action);
+        if (entityId != null) {
+            edgeEvent.setEntityId(entityId.getId());
+        }
+        edgeEvent.setBody(body);
+        return edgeEvent;
+    }
+
+    public static String createErrorMsgFromRootCauseAndStackTrace(Throwable t) {
+        Throwable rootCause = Throwables.getRootCause(t);
+        StringBuilder errorMsg = new StringBuilder(rootCause.getMessage() != null ? rootCause.getMessage() : "");
+        if (rootCause.getStackTrace().length > 0) {
+            int idx = 0;
+            for (StackTraceElement stackTraceElement : rootCause.getStackTrace()) {
+                errorMsg.append("\n").append(stackTraceElement.toString());
+                idx++;
+                if (idx > STACK_TRACE_LIMIT) {
+                    break;
+                }
+            }
+        }
+        return errorMsg.toString();
+    }
+}

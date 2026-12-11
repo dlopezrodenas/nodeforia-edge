@@ -1,0 +1,20 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.data;
+
+import lombok.Builder;
+import lombok.Data;
+import tech.nodeforia.server.common.data.id.HasId;
+
+import java.util.List;
+import java.util.Map;
+
+@Data
+@Builder
+public class TbImageDeleteResult {
+
+    private boolean success;
+    private Map<String, List<? extends HasId<?>>> references;
+
+}

@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.data;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import tech.nodeforia.server.common.data.id.TenantId;
+
+@Schema
+@Data
+@EqualsAndHashCode(callSuper = true)
+public class TenantInfo extends Tenant {
+    @Schema(description = "Tenant Profile name", example = "Default")
+    private String tenantProfileName;
+
+    public TenantInfo() {
+        super();
+    }
+
+    public TenantInfo(TenantId tenantId) {
+        super(tenantId);
+    }
+
+    public TenantInfo(Tenant tenant, String tenantProfileName) {
+        super(tenant);
+        this.tenantProfileName = tenantProfileName;
+    }
+
+}

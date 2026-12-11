@@ -1,0 +1,14 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.transport.limits;
+
+public interface TransportRateLimit {
+
+    String getConfiguration();
+
+    boolean tryConsume();
+
+    boolean tryConsume(long number);
+
+}

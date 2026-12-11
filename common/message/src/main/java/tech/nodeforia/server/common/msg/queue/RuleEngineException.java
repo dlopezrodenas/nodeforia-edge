@@ -1,0 +1,42 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.msg.queue;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
+import tech.nodeforia.server.common.data.StringUtils;
+
+@Slf4j
+public class RuleEngineException extends Exception {
+    protected static final ObjectMapper mapper = new ObjectMapper();
+
+    @Getter
+    private final long ts;
+
+    public RuleEngineException(String message) {
+        this(message, null);
+    }
+
+    public RuleEngineException(String message, Throwable t) {
+        super(message != null ? message : "Unknown", t);
+        ts = System.currentTimeMillis();
+    }
+
+    public String toJsonString(int maxMessageLength) {
+        try {
+            return mapper.writeValueAsString(mapper.createObjectNode()
+                    .put("message", truncateIfNecessary(getMessage(), maxMessageLength)));
+        } catch (JsonProcessingException e) {
+            log.warn("Failed to serialize exception ", e);
+            throw new RuntimeException(e);
+        }
+    }
+
+    protected String truncateIfNecessary(String message, int maxMessageLength) {
+        return StringUtils.truncate(message, maxMessageLength);
+    }
+
+}

@@ -23,7 +23,7 @@ else
 
   echo "Starting ThingsBoard Edge ..."
 
-  java -cp ${jarfile} $JAVA_OPTS -Dloader.main=org.thingsboard.server.TbEdgeApplication \
+  java -cp ${jarfile} $JAVA_OPTS -Dloader.main=tech.nodeforia.server.TbEdgeApplication \
                       -Dspring.jpa.hibernate.ddl-auto=none \
                       -Dlogging.config=${CONF_FOLDER}/logback.xml \
                       org.springframework.boot.loader.launch.PropertiesLauncher

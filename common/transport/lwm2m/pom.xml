@@ -9,11 +9,11 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>org.thingsboard.common</groupId>
+        <groupId>tech.nodeforia.common</groupId>
         <version>4.3.1.9EDGE</version>
         <artifactId>transport</artifactId>
     </parent>
-    <groupId>org.thingsboard.common.transport</groupId>
+    <groupId>tech.nodeforia.common.transport</groupId>
     <artifactId>lwm2m</artifactId>
     <packaging>jar</packaging>
 
@@ -27,11 +27,11 @@
 
     <dependencies>
         <dependency>
-            <groupId>org.thingsboard.common.transport</groupId>
+            <groupId>tech.nodeforia.common.transport</groupId>
             <artifactId>transport-api</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.thingsboard.common</groupId>
+            <groupId>tech.nodeforia.common</groupId>
             <artifactId>data</artifactId>
         </dependency>
         <dependency>

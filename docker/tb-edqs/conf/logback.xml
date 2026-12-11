@@ -30,7 +30,7 @@
         </encoder>
     </appender>
 
-    <logger name="org.thingsboard.server" level="INFO" />
+    <logger name="tech.nodeforia.server" level="INFO" />
     <logger name="org.apache.kafka.clients" level="WARN"/>
 
     <root level="INFO">

@@ -1,0 +1,24 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.controller;
+
+import lombok.Getter;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.test.context.TestPropertySource;
+import tech.nodeforia.server.dao.service.DaoSqlTest;
+import tech.nodeforia.server.dao.sqlts.insert.sql.DedicatedEventsSqlPartitioningRepository;
+
+@DaoSqlTest
+@TestPropertySource(properties = {
+        "spring.datasource.events.enabled=true",
+        "spring.datasource.events.url=${spring.datasource.url}",
+        "spring.datasource.events.driverClassName=${spring.datasource.driverClassName}",
+})
+public class AuditLogControllerTest_DedicatedEventsDataSource extends AuditLogControllerTest {
+
+    @Getter
+    @MockitoSpyBean
+    private DedicatedEventsSqlPartitioningRepository partitioningRepository;
+
+}

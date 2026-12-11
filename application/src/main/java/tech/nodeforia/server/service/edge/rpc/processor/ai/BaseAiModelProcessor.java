@@ -1,0 +1,80 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.service.edge.rpc.processor.ai;
+
+import com.datastax.oss.driver.api.core.uuid.Uuids;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
+import tech.nodeforia.common.util.JacksonUtil;
+import tech.nodeforia.server.common.data.StringUtils;
+import tech.nodeforia.server.common.data.ai.AiModel;
+import tech.nodeforia.server.common.data.edge.Edge;
+import tech.nodeforia.server.common.data.id.AiModelId;
+import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.common.data.msg.TbMsgType;
+import tech.nodeforia.server.dao.service.DataValidator;
+import tech.nodeforia.server.gen.edge.v1.AiModelUpdateMsg;
+import tech.nodeforia.server.service.edge.rpc.processor.BaseEdgeProcessor;
+
+import java.util.Optional;
+
+@Slf4j
+public abstract class BaseAiModelProcessor extends BaseEdgeProcessor {
+
+    @Autowired
+    private DataValidator<AiModel> aiModelValidator;
+
+    protected Pair<Boolean, Boolean> saveOrUpdateAiModel(TenantId tenantId, AiModelId aiModelId, AiModelUpdateMsg aiModelUpdateMsg) {
+        boolean isCreated = false;
+        boolean isNameUpdated = false;
+        try {
+            AiModel aiModel = JacksonUtil.fromString(aiModelUpdateMsg.getEntity(), AiModel.class, true);
+            if (aiModel == null) {
+                throw new RuntimeException("[{" + tenantId + "}] aiModelUpdateMsg for aiModel {" + aiModelId + "} cannot be converted to aiModel");
+            }
+
+            AiModel aiModelById = findTenantEntity(tenantId, aiModelId);
+            aiModel.setTenantId(tenantId);
+            if (aiModelById == null) {
+                aiModel.setCreatedTime(Uuids.unixTimestamp(aiModelId.getId()));
+                isCreated = true;
+                aiModel.setId(null);
+            } else {
+                aiModel.setId(aiModelId);
+            }
+
+            String aiModelName = aiModel.getName();
+            Optional<AiModel> aiModelByName = edgeCtx.getAiModelService().findAiModelByTenantIdAndName(aiModel.getTenantId(), aiModelName);
+            if (aiModelByName.isPresent() && !aiModelByName.get().getId().equals(aiModelId)) {
+                aiModelName = aiModelName + "_" + StringUtils.randomAlphabetic(15);
+                log.warn("[{}] aiModel with name {} already exists. Renaming aiModel name to {}",
+                        tenantId, aiModel.getName(), aiModelByName.get().getName());
+                isNameUpdated = true;
+            }
+            aiModel.setName(aiModelName);
+
+            aiModelValidator.validate(aiModel, AiModel::getTenantId);
+
+            if (isCreated) {
+                aiModel.setId(aiModelId);
+            }
+
+            edgeCtx.getAiModelService().save(aiModel, false);
+        } catch (Exception e) {
+            log.error("[{}] Failed to process aiModel update msg for aiModel [{}]", tenantId, aiModelId, e);
+            throw e;
+        }
+        return Pair.of(isCreated, isNameUpdated);
+    }
+
+    protected void deleteAiModel(TenantId tenantId, Edge edge, AiModelId aiModelId) {
+        Optional<AiModel> aiModel = edgeCtx.getAiModelService().findAiModelById(tenantId, aiModelId);
+        if (aiModel.isPresent()) {
+            edgeCtx.getAiModelService().deleteByTenantIdAndId(tenantId, aiModelId);
+            pushEntityEventToRuleEngine(tenantId, edge, aiModel.get(), TbMsgType.ENTITY_DELETED);
+        }
+    }
+
+}

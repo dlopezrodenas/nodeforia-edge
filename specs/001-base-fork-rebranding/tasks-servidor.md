@@ -1,6 +1,6 @@
 # Tasks 001 — Base del fork y rebranding
-- [x] **T1. Renombrar paquetes Java `org.thingsboard` → `tech.nodeforia` en todos los módulos.** RF-1, RF-4
- - Hecho cuando: `mvn clean install -DskipTests` termina en verde y no quedan imports `org.thingsboard` en fuentes propios.
+- [x] **T1. Renombrar paquetes Java `tech.nodeforia` → `tech.nodeforia` en todos los módulos.** RF-1, RF-4
+ - Hecho cuando: `mvn clean install -DskipTests` termina en verde y no quedan imports `tech.nodeforia` en fuentes propios.
 - [x] **T2. Actualizar `pom.xml` raíz y de módulos (groupId, artifactIds, nombre del proyecto).** RF-1, RF-4
  - Hecho cuando: el reactor muestra `tech.nodeforia:nodeforia:0.4.x-DEV` y resuelve todos los módulos.
 - [x] **T3. Añadir `license-header-template-nodeforia.txt` y aplicar cabeceras con `mvn license:format`.** RF-3

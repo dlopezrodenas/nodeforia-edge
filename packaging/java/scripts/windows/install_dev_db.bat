@@ -13,7 +13,7 @@ IF "%SQL_DATA_FOLDER%" == "" (
 	SET SQL_DATA_FOLDER=/tmp
 )
 
-java -cp %jarfile% -Dloader.main=org.thingsboard.server.TbEdgeInstallApplication^
+java -cp %jarfile% -Dloader.main=tech.nodeforia.server.TbEdgeInstallApplication^
                     -Dinstall.data_dir=%installDir%^
                     -Dinstall.load_demo=%loadDemo%^
                     -Dspring.jpa.hibernate.ddl-auto=none^

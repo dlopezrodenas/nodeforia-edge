@@ -1,0 +1,20 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.data.sync.ie;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import tech.nodeforia.server.common.data.EntityType;
+import tech.nodeforia.server.common.data.widget.WidgetTypeDetails;
+
+@Schema
+@Data
+@EqualsAndHashCode(callSuper = true)
+public class WidgetTypeExportData extends EntityExportData<WidgetTypeDetails> {
+
+    @Override
+    public EntityType getEntityType() { return EntityType.WIDGET_TYPE; }
+
+}

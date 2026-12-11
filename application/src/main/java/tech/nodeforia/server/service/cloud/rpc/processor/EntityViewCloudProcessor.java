@@ -1,0 +1,113 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.service.cloud.rpc.processor;
+
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.util.Pair;
+import org.springframework.stereotype.Component;
+import tech.nodeforia.common.util.JacksonUtil;
+import tech.nodeforia.server.common.data.EdgeUtils;
+import tech.nodeforia.server.common.data.EntityView;
+import tech.nodeforia.server.common.data.cloud.CloudEvent;
+import tech.nodeforia.server.common.data.cloud.CloudEventType;
+import tech.nodeforia.server.common.data.edge.EdgeEventActionType;
+import tech.nodeforia.server.common.data.id.CustomerId;
+import tech.nodeforia.server.common.data.id.EntityViewId;
+import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.common.data.msg.TbMsgType;
+import tech.nodeforia.server.common.msg.TbMsgMetaData;
+import tech.nodeforia.server.gen.edge.v1.EntityViewUpdateMsg;
+import tech.nodeforia.server.gen.edge.v1.UpdateMsgType;
+import tech.nodeforia.server.gen.edge.v1.UplinkMsg;
+import tech.nodeforia.server.queue.util.TbCoreComponent;
+import tech.nodeforia.server.service.edge.EdgeMsgConstructorUtils;
+import tech.nodeforia.server.service.edge.rpc.processor.entityview.BaseEntityViewProcessor;
+
+import java.util.UUID;
+
+@Slf4j
+@Component
+@TbCoreComponent
+public class EntityViewCloudProcessor extends BaseEntityViewProcessor {
+
+    public ListenableFuture<Void> processEntityViewMsgFromCloud(TenantId tenantId,
+                                                                EntityViewUpdateMsg entityViewUpdateMsg) {
+        EntityViewId entityViewId = new EntityViewId(new UUID(entityViewUpdateMsg.getIdMSB(), entityViewUpdateMsg.getIdLSB()));
+        try {
+            cloudSynchronizationManager.getSync().set(true);
+            return switch (entityViewUpdateMsg.getMsgType()) {
+                case ENTITY_CREATED_RPC_MESSAGE, ENTITY_UPDATED_RPC_MESSAGE -> {
+                    boolean created = saveOrUpdateEntityViewFromCloud(tenantId, entityViewId, entityViewUpdateMsg);
+                    yield created ? requestForAdditionalData(tenantId, entityViewId) : Futures.immediateFuture(null);
+                }
+                case ENTITY_DELETED_RPC_MESSAGE -> {
+                    deleteEntityView(tenantId, entityViewId);
+                    yield Futures.immediateFuture(null);
+                }
+                default -> handleUnsupportedMsgType(entityViewUpdateMsg.getMsgType());
+            };
+        } finally {
+            cloudSynchronizationManager.getSync().remove();
+        }
+    }
+
+    private boolean saveOrUpdateEntityViewFromCloud(TenantId tenantId, EntityViewId entityViewId, EntityViewUpdateMsg entityViewUpdateMsg) {
+        Pair<Boolean, Boolean> resultPair = super.saveOrUpdateEntityView(tenantId, entityViewId, entityViewUpdateMsg);
+        Boolean created = resultPair.getFirst();
+        if (created) {
+            pushEntityViewCreatedEventToRuleEngine(tenantId, entityViewId);
+        }
+        Boolean entityViewNameUpdated = resultPair.getSecond();
+        if (entityViewNameUpdated) {
+            cloudEventService.saveCloudEventAsync(tenantId, CloudEventType.ENTITY_VIEW, EdgeEventActionType.UPDATED, entityViewId, null);
+        }
+        return created;
+    }
+
+    private void pushEntityViewCreatedEventToRuleEngine(TenantId tenantId, EntityViewId entityViewId) {
+        EntityView entityView = edgeCtx.getEntityViewService().findEntityViewById(tenantId, entityViewId);
+        pushEntityEventToRuleEngine(tenantId, entityView, TbMsgType.ENTITY_CREATED);
+    }
+
+    @Override
+    public UplinkMsg convertCloudEventToUplink(CloudEvent cloudEvent) {
+        EntityViewId entityViewId = new EntityViewId(cloudEvent.getEntityId());
+        switch (cloudEvent.getAction()) {
+            case ADDED, UPDATED, ASSIGNED_TO_CUSTOMER, UNASSIGNED_FROM_CUSTOMER -> {
+                EntityView entityView = edgeCtx.getEntityViewService().findEntityViewById(cloudEvent.getTenantId(), entityViewId);
+                if (entityView != null) {
+                    UpdateMsgType msgType = getUpdateMsgType(cloudEvent.getAction());
+                    EntityViewUpdateMsg entityViewUpdateMsg = EdgeMsgConstructorUtils.constructEntityViewUpdatedMsg(msgType, entityView);
+                    return UplinkMsg.newBuilder()
+                            .setUplinkMsgId(EdgeUtils.nextPositiveInt())
+                            .addEntityViewUpdateMsg(entityViewUpdateMsg).build();
+                } else {
+                    log.info("Skipping event as entity view was not found [{}]", cloudEvent);
+                }
+            }
+            case DELETED -> {
+                EntityViewUpdateMsg entityViewUpdateMsg = EdgeMsgConstructorUtils.constructEntityViewDeleteMsg(entityViewId);
+                return UplinkMsg.newBuilder()
+                        .setUplinkMsgId(EdgeUtils.nextPositiveInt())
+                        .addEntityViewUpdateMsg(entityViewUpdateMsg).build();
+            }
+        }
+        return null;
+    }
+
+    @Override
+    protected void setCustomerId(TenantId tenantId, CustomerId customerId, EntityView entityView, EntityViewUpdateMsg entityViewUpdateMsg) {
+        if (isCustomerNotExists(tenantId, entityView.getCustomerId())) {
+            entityView.setCustomerId(null);
+        }
+    }
+
+    @Override
+    public CloudEventType getCloudEventType() {
+        return CloudEventType.ENTITY_VIEW;
+    }
+
+}

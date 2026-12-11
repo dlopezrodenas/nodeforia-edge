@@ -1,0 +1,26 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.data.cf.configuration;
+
+import lombok.Data;
+import tech.nodeforia.server.common.data.AttributeScope;
+
+@Data
+public class AttributesOutput implements Output {
+
+    private String name;
+    private AttributeScope scope;
+    private Integer decimalsByDefault;
+
+    private AttributesOutputStrategy strategy;
+
+    public AttributesOutput() {
+        this.strategy = new AttributesRuleChainOutputStrategy();
+    }
+
+    @Override
+    public OutputType getType() {
+        return OutputType.ATTRIBUTES;
+    }
+}

@@ -1,0 +1,15 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.transport.mqtt.util;
+
+import lombok.Data;
+
+@Data
+public class AlwaysTrueTopicFilter implements MqttTopicFilter {
+
+    @Override
+    public boolean filter(String topic) {
+        return true;
+    }
+}

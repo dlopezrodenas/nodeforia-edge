@@ -1,0 +1,15 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.transport.mqtt.limits;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+@Data
+@EqualsAndHashCode(callSuper = true)
+public class GatewaySessionLimits extends SessionLimits {
+
+    private SessionRateLimits gatewayRateLimits;
+
+}

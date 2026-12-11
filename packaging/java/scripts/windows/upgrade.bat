@@ -22,7 +22,7 @@ SET installDir=%BASE%\data
 
 PUSHD "%BASE%\conf"
 
-java -cp "%jarfile%" -Dloader.main=org.thingsboard.server.TbEdgeInstallApplication^
+java -cp "%jarfile%" -Dloader.main=tech.nodeforia.server.TbEdgeInstallApplication^
                     -Dinstall.data_dir="%installDir%"^
                     -Dspring.jpa.hibernate.ddl-auto=none^
                     -Dinstall.upgrade=true^

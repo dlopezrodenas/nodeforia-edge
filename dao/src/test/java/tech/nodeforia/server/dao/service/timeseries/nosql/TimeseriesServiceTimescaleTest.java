@@ -1,0 +1,11 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.dao.service.timeseries.nosql;
+
+import tech.nodeforia.server.dao.service.DaoTimescaleTest;
+import tech.nodeforia.server.dao.service.timeseries.BaseTimeseriesServiceTest;
+
+@DaoTimescaleTest
+public class TimeseriesServiceTimescaleTest extends BaseTimeseriesServiceTest {
+}

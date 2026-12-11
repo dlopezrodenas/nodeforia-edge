@@ -22,7 +22,7 @@ fromVersion="${FROM_VERSION// }"
 
 BASE=${project.basedir}/target
 CONF_FOLDER=${BASE}/conf
-jarfile="${BASE}/thingsboard-${project.version}-boot.jar"
+jarfile="${BASE}/${pkg.name}-${project.version}-boot.jar"
 installDir=${BASE}/data
 loadDemo=true
 
@@ -34,7 +34,7 @@ export SQL_DATA_FOLDER=${SQL_DATA_FOLDER:-/tmp}
 
 run_user="$USER"
 
-sudo -u "$run_user" -s /bin/sh -c "java -cp ${jarfile} $JAVA_OPTS -Dloader.main=org.thingsboard.server.TbEdgeInstallApplication \
+sudo -u "$run_user" -s /bin/sh -c "java -cp ${jarfile} $JAVA_OPTS -Dloader.main=tech.nodeforia.server.TbEdgeInstallApplication \
                     -Dinstall.data_dir=${installDir} \
                     -Dinstall.load_demo=${loadDemo} \
                     -Dspring.jpa.hibernate.ddl-auto=none \

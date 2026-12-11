@@ -1,0 +1,19 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.service.ws.telemetry.cmd.v1;
+
+import tech.nodeforia.server.service.ws.WsCmd;
+
+/**
+ * @author Andrew Shvayka
+ */
+public interface TelemetryPluginCmd extends WsCmd {
+
+    int getCmdId();
+
+    void setCmdId(int cmdId);
+
+    String getKeys();
+
+}

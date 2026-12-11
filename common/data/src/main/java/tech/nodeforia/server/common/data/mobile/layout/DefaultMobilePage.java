@@ -1,0 +1,32 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.data.mobile.layout;
+
+import com.fasterxml.jackson.annotation.JsonView;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import tech.nodeforia.server.common.data.Views;
+
+@Schema
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+public class DefaultMobilePage extends AbstractMobilePage {
+
+    @Schema(description = "Identifier for default page", example = "HOME")
+    @JsonView(Views.Public.class)
+    private DefaultPageId id;
+
+    @Override
+    public MobilePageType getType() {
+        return MobilePageType.DEFAULT;
+    }
+
+}

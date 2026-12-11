@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.dao.service.validator;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.common.data.plugin.ComponentDescriptor;
+import tech.nodeforia.server.common.data.plugin.ComponentScope;
+import tech.nodeforia.server.common.data.plugin.ComponentType;
+
+import static org.mockito.Mockito.verify;
+
+@SpringBootTest(classes = ComponentDescriptorDataValidator.class)
+class ComponentDescriptorDataValidatorTest {
+    @MockitoSpyBean
+    ComponentDescriptorDataValidator validator;
+
+    @Test
+    void testValidateNameInvocation() {
+        ComponentDescriptor plugin = new ComponentDescriptor();
+        plugin.setType(ComponentType.ENRICHMENT);
+        plugin.setScope(ComponentScope.SYSTEM);
+        plugin.setName("originator attributes");
+        plugin.setClazz("tech.nodeforia.rule.engine.metadata.TbGetAttributesNode");
+        validator.validateDataImpl(TenantId.SYS_TENANT_ID, plugin);
+        verify(validator).validateString("Component name", plugin.getName());
+    }
+}

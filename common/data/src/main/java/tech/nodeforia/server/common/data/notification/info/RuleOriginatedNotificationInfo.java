@@ -1,0 +1,24 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.data.notification.info;
+
+import tech.nodeforia.server.common.data.id.CustomerId;
+import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.common.data.id.UserId;
+
+public interface RuleOriginatedNotificationInfo extends NotificationInfo {
+
+    default CustomerId getAffectedCustomerId() {
+        return null;
+    }
+
+    default UserId getAffectedUserId() {
+        return null;
+    }
+
+    default TenantId getAffectedTenantId() {
+        return null;
+    }
+
+}

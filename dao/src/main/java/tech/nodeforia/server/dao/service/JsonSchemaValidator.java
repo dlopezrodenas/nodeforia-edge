@@ -1,0 +1,19 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.dao.service;
+
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
+import tech.nodeforia.common.util.JsonSchemaUtils;
+import tech.nodeforia.server.common.data.validation.ValidJsonSchema;
+
+public final class JsonSchemaValidator implements ConstraintValidator<ValidJsonSchema, ObjectNode> {
+
+    @Override
+    public boolean isValid(ObjectNode schema, ConstraintValidatorContext context) {
+        return schema == null || JsonSchemaUtils.isValidJsonSchema(schema);
+    }
+
+}

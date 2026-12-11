@@ -1,0 +1,24 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.msg.rule.engine;
+
+import lombok.Data;
+import tech.nodeforia.server.common.data.id.DeviceId;
+import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.common.msg.MsgType;
+import tech.nodeforia.server.common.msg.ToDeviceActorNotificationMsg;
+
+@Data
+public class DeviceDeleteMsg implements ToDeviceActorNotificationMsg {
+
+    private static final long serialVersionUID = 4679029228395462172L;
+
+    private final TenantId tenantId;
+    private final DeviceId deviceId;
+
+    @Override
+    public MsgType getMsgType() {
+        return MsgType.DEVICE_DELETE_TO_DEVICE_ACTOR_MSG;
+    }
+}

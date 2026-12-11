@@ -20,7 +20,7 @@ if [ "$INSTALL_TB_EDGE" == "true" ]; then
 
     echo "Starting ThingsBoard Edge installation ..."
 
-    exec java -cp ${jarfile} $JAVA_OPTS -Dloader.main=org.thingsboard.server.TbEdgeInstallApplication \
+    exec java -cp ${jarfile} $JAVA_OPTS -Dloader.main=tech.nodeforia.server.TbEdgeInstallApplication \
                         -Dinstall.load_demo=${loadDemo} \
                         -Dspring.jpa.hibernate.ddl-auto=none \
                         -Dinstall.upgrade=false \
@@ -31,7 +31,7 @@ elif [ "$UPGRADE_TB_EDGE" == "true" ]; then
 
     echo "Starting ThingsBoard Edge upgrade ..."
 
-    exec java -cp ${jarfile} $JAVA_OPTS -Dloader.main=org.thingsboard.server.TbEdgeInstallApplication \
+    exec java -cp ${jarfile} $JAVA_OPTS -Dloader.main=tech.nodeforia.server.TbEdgeInstallApplication \
                     -Dspring.jpa.hibernate.ddl-auto=none \
                     -Dinstall.upgrade=true \
                     -Dlogging.config=/usr/share/tb-edge/bin/install/logback.xml \
@@ -41,7 +41,7 @@ else
 
     echo "Starting '${project.name}' ..."
 
-    exec java -cp ${jarfile} $JAVA_OPTS -Dloader.main=org.thingsboard.server.TbEdgeApplication \
+    exec java -cp ${jarfile} $JAVA_OPTS -Dloader.main=tech.nodeforia.server.TbEdgeApplication \
                         -Dspring.jpa.hibernate.ddl-auto=none \
                         -Dlogging.config=${CONF_FOLDER}/logback.xml \
                         org.springframework.boot.loader.launch.PropertiesLauncher

@@ -30,15 +30,15 @@
         </encoder>
     </appender>
 
-    <logger name="org.thingsboard.server.install" level="INFO">
+    <logger name="tech.nodeforia.server.install" level="INFO">
         <appender-ref ref="STDOUT" />
     </logger>
 
-    <logger name="org.thingsboard.server.service.install" level="INFO">
+    <logger name="tech.nodeforia.server.service.install" level="INFO">
         <appender-ref ref="STDOUT" />
     </logger>
 
-    <logger name="org.thingsboard.server.TbEdgeInstallApplication" level="ERROR">
+    <logger name="tech.nodeforia.server.TbEdgeInstallApplication" level="ERROR">
         <appender-ref ref="STDOUT" />
     </logger>
 
@@ -46,11 +46,11 @@
         <appender-ref ref="STDOUT" />
     </logger>
 
-    <logger name="org.thingsboard.server.config.jwt" level="INFO">
+    <logger name="tech.nodeforia.server.config.jwt" level="INFO">
         <appender-ref ref="STDOUT" />
     </logger>
 
-    <logger name="org.thingsboard.server" level="INFO" />
+    <logger name="tech.nodeforia.server" level="INFO" />
 
     <root level="INFO">
         <appender-ref ref="fileLogAppender"/>

@@ -1,0 +1,90 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.service.cloud.rpc.processor;
+
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import tech.nodeforia.server.common.data.EdgeUtils;
+import tech.nodeforia.server.common.data.cloud.CloudEvent;
+import tech.nodeforia.server.common.data.cloud.CloudEventType;
+import tech.nodeforia.server.common.data.id.ApiKeyId;
+import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.common.data.msg.TbMsgType;
+import tech.nodeforia.server.common.data.pat.ApiKey;
+import tech.nodeforia.server.gen.edge.v1.ApiKeyUpdateMsg;
+import tech.nodeforia.server.gen.edge.v1.UpdateMsgType;
+import tech.nodeforia.server.gen.edge.v1.UplinkMsg;
+import tech.nodeforia.server.queue.util.TbCoreComponent;
+import tech.nodeforia.server.service.edge.EdgeMsgConstructorUtils;
+import tech.nodeforia.server.service.edge.rpc.processor.apikey.BaseApiKeyProcessor;
+
+import java.util.UUID;
+
+@Slf4j
+@Component
+@TbCoreComponent
+public class ApiKeyCloudProcessor extends BaseApiKeyProcessor {
+
+    public ListenableFuture<Void> processApiKeyMsgFromCloud(TenantId tenantId, ApiKeyUpdateMsg apiKeyUpdateMsg) {
+        ApiKeyId apiKeyId = new ApiKeyId(new UUID(apiKeyUpdateMsg.getIdMSB(), apiKeyUpdateMsg.getIdLSB()));
+        try {
+            cloudSynchronizationManager.getSync().set(true);
+            return switch (apiKeyUpdateMsg.getMsgType()) {
+                case ENTITY_CREATED_RPC_MESSAGE, ENTITY_UPDATED_RPC_MESSAGE -> {
+                    boolean created = saveOrUpdateApiKey(tenantId, apiKeyId, apiKeyUpdateMsg);
+                    if (created) {
+                        ApiKey apiKey = edgeCtx.getApiKeyService().findApiKeyById(tenantId, apiKeyId);
+                        if (apiKey != null) {
+                            pushEntityEventToRuleEngine(tenantId, null, apiKey, TbMsgType.ENTITY_CREATED);
+                        }
+                    }
+                    yield Futures.immediateFuture(null);
+                }
+                case ENTITY_DELETED_RPC_MESSAGE -> {
+                    deleteApiKey(tenantId, null, apiKeyId);
+                    yield Futures.immediateFuture(null);
+                }
+                default -> handleUnsupportedMsgType(apiKeyUpdateMsg.getMsgType());
+            };
+        } finally {
+            cloudSynchronizationManager.getSync().remove();
+        }
+    }
+
+    @Override
+    public UplinkMsg convertCloudEventToUplink(CloudEvent cloudEvent) {
+        ApiKeyId apiKeyId = new ApiKeyId(cloudEvent.getEntityId());
+        switch (cloudEvent.getAction()) {
+            case ADDED, UPDATED -> {
+                ApiKey apiKey = edgeCtx.getApiKeyService().findApiKeyById(cloudEvent.getTenantId(), apiKeyId);
+                if (apiKey != null) {
+                    UpdateMsgType msgType = getUpdateMsgType(cloudEvent.getAction());
+                    ApiKeyUpdateMsg apiKeyUpdateMsg = EdgeMsgConstructorUtils.constructApiKeyUpdatedMsg(msgType, apiKey);
+                    return UplinkMsg.newBuilder()
+                            .setUplinkMsgId(EdgeUtils.nextPositiveInt())
+                            .addApiKeyUpdateMsg(apiKeyUpdateMsg)
+                            .build();
+                } else {
+                    log.info("Skipping event as ApiKey was not found [{}]", cloudEvent);
+                }
+            }
+            case DELETED -> {
+                ApiKeyUpdateMsg apiKeyUpdateMsg = EdgeMsgConstructorUtils.constructApiKeyDeleteMsg(apiKeyId);
+                return UplinkMsg.newBuilder()
+                        .setUplinkMsgId(EdgeUtils.nextPositiveInt())
+                        .addApiKeyUpdateMsg(apiKeyUpdateMsg)
+                        .build();
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public CloudEventType getCloudEventType() {
+        return CloudEventType.API_KEY;
+    }
+
+}

@@ -1,0 +1,14 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.data.community_grant;
+
+/**
+ * How this deployment runs the community grant flow, chosen by the server from a reachability probe.
+ */
+public enum CommunityGrantMode {
+
+    ONLINE,
+    OFFLINE
+
+}

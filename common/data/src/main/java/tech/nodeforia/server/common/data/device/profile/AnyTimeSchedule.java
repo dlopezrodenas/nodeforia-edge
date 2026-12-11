@@ -1,0 +1,23 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.data.device.profile;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import tech.nodeforia.server.common.data.query.DynamicValue;
+
+@Schema(hidden = true)
+@Deprecated
+public class AnyTimeSchedule implements AlarmSchedule {
+
+    @Override
+    public AlarmScheduleType getType() {
+        return AlarmScheduleType.ANY_TIME;
+    }
+
+    @Override
+    public DynamicValue<String> getDynamicValue() {
+        return null;
+    }
+
+}

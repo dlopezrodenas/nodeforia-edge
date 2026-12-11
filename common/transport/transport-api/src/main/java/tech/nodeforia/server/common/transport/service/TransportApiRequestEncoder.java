@@ -1,0 +1,14 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.common.transport.service;
+
+import tech.nodeforia.server.gen.transport.TransportProtos.TransportApiRequestMsg;
+import tech.nodeforia.server.queue.kafka.TbKafkaEncoder;
+
+public class TransportApiRequestEncoder implements TbKafkaEncoder<TransportApiRequestMsg> {
+    @Override
+    public byte[] encode(TransportApiRequestMsg value) {
+        return value.toByteArray();
+    }
+}

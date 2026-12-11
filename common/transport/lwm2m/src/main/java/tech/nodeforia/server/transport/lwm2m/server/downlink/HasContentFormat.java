@@ -1,0 +1,17 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+package tech.nodeforia.server.transport.lwm2m.server.downlink;
+
+import org.eclipse.leshan.core.request.ContentFormat;
+
+import java.util.Optional;
+
+public interface HasContentFormat {
+
+    Optional<ContentFormat> getRequestContentFormat();
+
+    default ContentFormat getResponseContentFormat() {
+        return null;
+    }
+}
