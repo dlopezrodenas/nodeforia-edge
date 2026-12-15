@@ -1,4 +1,7 @@
 {
+    "branding": {
+        "logo-alt": "Sigla {{name}}"
+    },
     "access": {
         "unauthorized": "Neautorizat",
         "unauthorized-access": "Acces Neautorizat",

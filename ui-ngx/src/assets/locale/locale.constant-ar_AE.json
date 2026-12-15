@@ -1,4 +1,7 @@
 {
+    "branding": {
+        "logo-alt": "شعار {{name}}"
+    },
     "access": {
         "unauthorized": "غير مصرح لك",
         "unauthorized-access": "وصول غير مصرح",

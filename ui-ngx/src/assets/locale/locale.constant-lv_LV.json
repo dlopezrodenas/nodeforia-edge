@@ -1,4 +1,7 @@
 {
+    "branding": {
+        "logo-alt": "{{name}} logotips"
+    },
     "access": {
         "unauthorized": "Neatļauta",
         "unauthorized-access": "Neatļauta piekļuve",

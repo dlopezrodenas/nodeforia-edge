@@ -17,6 +17,9 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class DefaultDatabaseSchemaSettingsService implements DatabaseSchemaSettingsService {
 
+    // Keep the installed schema version independent of the NodeForIA Edge distribution version.
+    private static final String PACKAGE_SCHEMA_VERSION = "4.3.1.9";
+
     // map of versions from which the upgrade to the current version is possible
     // key - supported version prefix, value - display name
     private static final Map<String, String> SUPPORTED_VERSIONS_FOR_UPGRADE = Map.of(
@@ -27,7 +30,6 @@ public class DefaultDatabaseSchemaSettingsService implements DatabaseSchemaSetti
     private final ProjectInfo projectInfo;
     private final JdbcTemplate jdbcTemplate;
 
-    private String packageSchemaVersion;
     private String schemaVersionFromDb;
 
     @Override
@@ -74,10 +76,7 @@ public class DefaultDatabaseSchemaSettingsService implements DatabaseSchemaSetti
 
     @Override
     public String getPackageSchemaVersion() {
-        if (packageSchemaVersion == null) {
-            packageSchemaVersion = normalizeVersion(projectInfo.getProjectVersion());
-        }
-        return packageSchemaVersion;
+        return PACKAGE_SCHEMA_VERSION;
     }
 
     @Override
@@ -129,10 +128,6 @@ public class DefaultDatabaseSchemaSettingsService implements DatabaseSchemaSetti
     private void onSchemaSettingsError(String message) {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> log.error(message)));
         throw new RuntimeException(message);
-    }
-
-    private String normalizeVersion(String version) {
-        return LtsVersion.parse(version).toString();
     }
 
 }

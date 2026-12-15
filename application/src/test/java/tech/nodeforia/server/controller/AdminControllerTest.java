@@ -12,6 +12,8 @@ import org.junit.Test;
 import org.mockito.Mockito;
 import tech.nodeforia.common.util.JacksonUtil;
 import tech.nodeforia.server.common.data.AdminSettings;
+import tech.nodeforia.server.common.data.exception.ThingsboardErrorCode;
+import tech.nodeforia.server.common.data.exception.ThingsboardException;
 import tech.nodeforia.server.common.data.security.model.JwtSettings;
 import tech.nodeforia.server.dao.service.DaoSqlTest;
 
@@ -143,19 +145,15 @@ public class AdminControllerTest extends AbstractControllerTest {
     }
 
     @Test
-    public void testSendTestMailTimeout() throws Exception {
+    public void testSendTestMailReportsEnqueueFailure() throws Exception {
         loginSysAdmin();
         AdminSettings adminSettings = doGet("/api/admin/settings/mail", AdminSettings.class);
-        ObjectNode objectNode = JacksonUtil.fromString(adminSettings.getJsonValue().toString(), ObjectNode.class);
+        Mockito.doThrow(new ThingsboardException("Mail queue unavailable", ThingsboardErrorCode.GENERAL))
+                .when(mailService).sendTestMail(any(), anyString());
 
-        objectNode.put("smtpHost", "mail.gandi.net");
-        objectNode.put("timeout", 1_000);
-        objectNode.put("username", "username");
-        objectNode.put("password", "password");
-
-        adminSettings.setJsonValue(objectNode);
-
-        doPost("/api/admin/settings/testMail", adminSettings).andExpect(status().is5xxServerError());
+        doPost("/api/admin/settings/testMail", adminSettings)
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.message", is("Mail queue unavailable")));
         Mockito.verify(mailService).sendTestMail(Mockito.any(), Mockito.anyString());
     }
 

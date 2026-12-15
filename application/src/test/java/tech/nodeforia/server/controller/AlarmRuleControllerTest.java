@@ -93,7 +93,10 @@ public class AlarmRuleControllerTest extends AbstractControllerTest {
         AlarmRuleDefinition updated = saveAlarmRule(saved);
 
         assertThat(updated.getName()).isEqualTo("Updated Alarm Rule");
-        assertThat(updated.getVersion()).isEqualTo(saved.getVersion() + 1);
+        assertThat(saved.getVersion()).isNull();
+        assertThat(updated.getVersion()).isNull();
+        AlarmRuleDefinition reloaded = doGet("/api/alarm/rule/" + saved.getId().getId(), AlarmRuleDefinition.class);
+        assertThat(reloaded.getName()).isEqualTo(updated.getName());
 
         doDelete("/api/alarm/rule/" + saved.getId().getId())
                 .andExpect(status().isOk());

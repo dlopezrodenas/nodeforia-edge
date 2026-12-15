@@ -4,8 +4,20 @@
 @import '../../../../../scss/constants';
 
 :host {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100%;
+}
+
+.tb-home-brand {
+  margin: 16px 16px 8px;
+  overflow-wrap: anywhere;
+}
+
+.tb-home-dashboard {
+  flex: 1;
+  min-height: 0;
 }
 
 :host ::ng-deep {

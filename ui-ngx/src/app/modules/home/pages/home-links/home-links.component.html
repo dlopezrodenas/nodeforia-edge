@@ -5,7 +5,11 @@
     SPDX-License-Identifier: Apache-2.0
 
 -->
-<tb-dashboard-page *ngIf="homeDashboard; else homeLinks" [embedded]="true" [dashboard]="homeDashboard" [hideToolbar]="homeDashboard.hideDashboardToolbar"></tb-dashboard-page>
+@if (branding$ | async; as branding) {
+  <h1 class="tb-home-brand mat-title-large">{{ 'home.home' | translate }} — {{ branding.platformName }}</h1>
+}
+<tb-dashboard-page class="tb-home-dashboard" *ngIf="homeDashboard; else homeLinks"
+                   [embedded]="true" [dashboard]="homeDashboard" [hideToolbar]="homeDashboard.hideDashboardToolbar"></tb-dashboard-page>
 <ng-template #homeLinks>
   <mat-grid-list class="tb-home-links" [cols]="cols" rowHeight="280px">
     <mat-grid-tile [colspan]="sectionColspan(section)" *ngFor="let section of homeSections$| async">

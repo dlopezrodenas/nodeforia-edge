@@ -4,9 +4,14 @@
 package tech.nodeforia.server.client;
 
 import org.junit.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.thingsboard.client.ApiException;
 import org.thingsboard.client.model.Dashboard;
 import org.thingsboard.client.model.DashboardInfo;
 import org.thingsboard.client.model.PageDataDashboardInfo;
+import tech.nodeforia.server.common.data.Customer;
+import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.dao.customer.CustomerService;
 import tech.nodeforia.server.dao.service.DaoSqlTest;
 
 import java.util.List;
@@ -14,10 +19,16 @@ import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import static tech.nodeforia.server.dao.customer.CustomerServiceImpl.PUBLIC_CUSTOMER_ADDITIONAL_INFO_JSON;
+import static tech.nodeforia.server.dao.customer.CustomerServiceImpl.PUBLIC_CUSTOMER_TITLE;
 
 @DaoSqlTest
 public class DashboardApiClientTest extends AbstractApiClientTest {
+
+    @Autowired
+    private CustomerService customerService;
 
     @Test
     public void testDashboardLifecycle() throws Exception {
@@ -74,14 +85,27 @@ public class DashboardApiClientTest extends AbstractApiClientTest {
         PageDataDashboardInfo dashboardsAfterUnassign = client.getCustomerDashboards(customerId, 100, 0, null, null, null, null);
         assertEquals(0, dashboardsAfterUnassign.getData().size());
 
-        // make dashboard public and verify
+        // Edge cannot create a public customer locally; seed the customer that cloud sync would deliver.
+        ApiException missingPublicCustomer = assertThrows(ApiException.class, () -> client.assignDashboardToPublicCustomer(dashboardId));
+        assertEquals(500, missingPublicCustomer.getCode());
+        assertTrue(missingPublicCustomer.getMessage().contains("Unable to create public customer on edge"));
+        Customer publicCustomer = new Customer();
+        publicCustomer.setTenantId(new TenantId(savedClientTenant.getId().getId()));
+        publicCustomer.setTitle(PUBLIC_CUSTOMER_TITLE);
+        publicCustomer.setAdditionalInfo(PUBLIC_CUSTOMER_ADDITIONAL_INFO_JSON.deepCopy());
+        publicCustomer = customerService.saveCustomer(publicCustomer, false);
+
         client.assignDashboardToPublicCustomer(dashboardId);
         DashboardInfo publicDashboard = client.getDashboardInfoById(dashboardId);
         assertNotNull(publicDashboard.getAssignedCustomers());
-        assertTrue(publicDashboard.getAssignedCustomers().size() > 0);
+        assertEquals(1, publicDashboard.getAssignedCustomers().size());
+        String publicCustomerId = publicCustomer.getId().getId().toString();
+        assertEquals(dashboardId, client.getCustomerDashboards(publicCustomerId, 100, 0, null, null, null, null)
+                .getData().get(0).getId().getId().toString());
 
         // remove public access
         client.unassignDashboardFromPublicCustomer(dashboardId);
+        assertTrue(client.getCustomerDashboards(publicCustomerId, 100, 0, null, null, null, null).getData().isEmpty());
 
         // delete dashboard
         UUID dashboardToDeleteId = createdDashboards.get(0).getId().getId();

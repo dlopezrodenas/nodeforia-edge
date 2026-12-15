@@ -1,4 +1,7 @@
 {
+  "branding": {
+    "logo-alt": "{{name}} 标志"
+  },
   "access": {
     "unauthorized": "未授权",
     "unauthorized-access": "未授权访问",

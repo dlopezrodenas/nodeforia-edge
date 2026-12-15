@@ -11,6 +11,7 @@ import tech.nodeforia.server.dao.service.DaoSqlTest;
 import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 @DaoSqlTest
 public class DeviceConnectivityApiClientTest extends AbstractApiClientTest {
@@ -27,9 +28,10 @@ public class DeviceConnectivityApiClientTest extends AbstractApiClientTest {
         String deviceId = savedDevice.getId().getId().toString();
 
         JsonNode commands = client.getDevicePublishTelemetryCommands(deviceId);
-        assertEquals("curl -v -X POST http://localhost:8080/api/v1/" + token + "/telemetry --header Content-Type:application/json --data \"{temperature:25}\"", commands.get("http").get("http").asText());
-        assertEquals("mosquitto_pub -d -q 1 -h localhost -p 1883 -t v1/devices/me/telemetry -u \"" + token + "\" -m \"{temperature:25}\"", commands.get("mqtt").get("mqtt").asText());
-        assertEquals("coap-client -v 6 -m POST -t \"application/json\" -e \"{temperature:25}\" coap://localhost:5683/api/v1/" + token + "/telemetry", commands.get("coap").get("coap").asText());
+        assertEquals("curl -v -X POST " + getBaseUrl() + "/api/v1/" + token
+                + "/telemetry --header Content-Type:application/json --data \"{temperature:25}\"", commands.get("http").get("http").asText());
+        assertFalse("MQTT is disabled in the application test profile", commands.has("mqtt"));
+        assertFalse("CoAP is disabled in the application test profile", commands.has("coap"));
     }
 
     @Test

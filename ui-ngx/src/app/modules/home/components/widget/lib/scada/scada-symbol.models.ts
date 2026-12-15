@@ -181,11 +181,11 @@ export const emptyMetadata = (width?: number, height?: number): ScadaSymbolMetad
   properties: []
 });
 
-const svgPartsRegex = /(<svg.*?>)(.*)<\/svg>/gms;
-
-const tbNamespaceRegex = /<svg.*(xmlns:tb="https:\/\/thingsboard.io\/svg").*>/gms;
-
-const tbTagRegex = /tb:tag="([^"]*)"/gms;
+const svgPartsRegex = /(<svg(?=[\s>])(?:[^"'<>]|"[^"]*"|'[^']*')*>)(.*)<\/svg>/s;
+const xmlnsNamespace = 'http://www.w3.org/2000/xmlns/';
+const scadaNamespaces = { nf: 'https://nodeforia.tech/svg', tb: 'https://thingsboard.io/svg' };
+const scadaTagAttributes = ['nf:tag', 'tb:tag'];
+const scadaTagSelector = '[nf\\:tag], [tb\\:tag]';
 
 const syncTime = Date.now();
 
@@ -199,57 +199,60 @@ const generateElementId = () => {
   }
 };
 
-export const applyTbNamespaceToSvgContent = (svgContent: string): string => {
-  svgPartsRegex.lastIndex = 0;
-  let svgRootNode: string;
-  let innerSvg = '';
-  let match = svgPartsRegex.exec(svgContent);
-  if (match != null) {
-    if (match.length > 1) {
-      svgRootNode =  match[1];
-    }
-    if (match.length > 2) {
-      innerSvg = match[2];
-    }
-  }
-  if (!svgRootNode) {
+const parseScadaSvg = (svgContent: string): Document => {
+  const root = svgPartsRegex.exec(svgContent)?.[1];
+  if (!root) {
     throw new Error('Invalid SVG document.');
   }
-  tbNamespaceRegex.lastIndex = 0;
-  match = tbNamespaceRegex.exec(svgRootNode);
-  if (match === null || !match.length) {
-    svgRootNode = svgRootNode.slice(0, -1) + ' xmlns:tb="https://thingsboard.io/svg">';
-    return `${svgRootNode}\n${innerSvg}\n</svg>`;
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(svgContent, 'image/svg+xml');
+  // Older Edge accepted SVG fragments using tb: without declaring it on the root.
+  if (doc.getElementsByTagName('parsererror').length &&
+      /(?:<|\s)tb:[\w-]+/.test(svgContent) && !/\sxmlns:tb\s*=/.test(root)) {
+    const rootEnd = svgContent.indexOf(root) + root.length - 1;
+    return parser.parseFromString(
+      `${svgContent.slice(0, rootEnd)} xmlns:tb="${scadaNamespaces.tb}"${svgContent.slice(rootEnd)}`, 'image/svg+xml');
   }
-  return svgContent;
+  return doc;
+};
+
+const scadaMetadataElements = (doc: Document): globalThis.Element[] =>
+  Array.from(doc.getElementsByTagNameNS('*', 'metadata'))
+    .filter(element => element.prefix === 'tb' || element.prefix === 'nf');
+
+const scadaPrefix = (root: globalThis.Element, metadata?: globalThis.Element): 'nf' | 'tb' => {
+  if (metadata?.prefix === 'tb') {
+    return 'tb';
+  }
+  if (metadata || root.lookupNamespaceURI('nf')) {
+    return 'nf';
+  }
+  return root.lookupNamespaceURI('tb') ? 'tb' : 'nf';
 };
 
 export const parseScadaSymbolMetadataFromContent = (svgContent: string): ScadaSymbolMetadata => {
   try {
-    svgContent = applyTbNamespaceToSvgContent(svgContent);
-    const svgDoc = new DOMParser().parseFromString(svgContent, 'image/svg+xml');
-    return parseScadaSymbolMetadataFromDom(svgDoc);
+    return parseScadaSymbolMetadataFromDom(parseScadaSvg(svgContent));
   } catch (_e) {
     return emptyMetadata();
   }
 };
 
 export const parseScadaSymbolsTagsFromContent = (svgContent: string): string[] => {
-  const tags: string[] = [];
-  tbTagRegex.lastIndex = 0;
-  let tagsMatch = tbTagRegex.exec(svgContent);
-  while (tagsMatch !== null) {
-    tags.push(tagsMatch[1]);
-    tagsMatch = tbTagRegex.exec(svgContent);
+  if (!svgPartsRegex.test(svgContent)) {
+    return [];
   }
-  return tags.filter((v, i, arr) => arr.indexOf(v) === i);
+  const doc = parseScadaSvg(svgContent);
+  const tags = Array.from(doc.querySelectorAll(scadaTagSelector)).flatMap(element =>
+    scadaTagAttributes.map(attribute => element.getAttribute(attribute)).filter(tag => tag !== null));
+  return [...new Set(tags)];
 };
 
 const parseScadaSymbolMetadataFromDom = (svgDoc: Document): ScadaSymbolMetadata => {
   try {
-    const elements = svgDoc.getElementsByTagName('tb:metadata');
-    if (elements.length) {
-      return JSON.parse(elements[0].textContent);
+    const metadata = scadaMetadataElements(svgDoc)[0];
+    if (metadata) {
+      return JSON.parse(metadata.textContent);
     } else {
       const svg = svgDoc.getElementsByTagName('svg')[0];
       let width = null;
@@ -269,73 +272,70 @@ const parseScadaSymbolMetadataFromDom = (svgDoc: Document): ScadaSymbolMetadata 
   }
 };
 
-export const updateScadaSymbolMetadataInContent = (svgContent: string, metadata: ScadaSymbolMetadata): string => {
-  svgContent = applyTbNamespaceToSvgContent(svgContent);
-  const svgDoc = new DOMParser().parseFromString(svgContent, 'image/svg+xml');
+export const updateScadaSymbolMetadataInContent = (svgContent: string, metadata: ScadaSymbolMetadata,
+                                                   originalSvgContent?: string): string => {
+  const svgDoc = parseScadaSvg(svgContent);
   const parsererror = svgDoc.getElementsByTagName('parsererror');
   if (parsererror?.length) {
     throw Error(parsererror[0].textContent)
   }
-  updateScadaSymbolMetadataInDom(svgDoc, metadata);
-  return svgDoc.documentElement.outerHTML;
-};
-
-const updateScadaSymbolMetadataInDom = (svgDoc: Document, metadata: ScadaSymbolMetadata) => {
-  let metadataElement: Node;
-  const elements = svgDoc.getElementsByTagName('tb:metadata');
-  if (elements?.length) {
-    metadataElement = elements[0];
-    metadataElement.textContent = '';
-  } else {
-    metadataElement = svgDoc.createElement('tb:metadata');
-    svgDoc.documentElement.insertBefore(metadataElement, svgDoc.documentElement.firstChild);
+  const root = svgDoc.documentElement;
+  let metadataElement = scadaMetadataElements(svgDoc)[0];
+  if (!metadataElement) {
+    const originalMetadata = originalSvgContent && svgPartsRegex.test(originalSvgContent) ?
+      scadaMetadataElements(parseScadaSvg(originalSvgContent))[0] : null;
+    if (originalMetadata) {
+      metadataElement = svgDoc.importNode(originalMetadata, false);
+    } else {
+      const prefix = scadaPrefix(root);
+      const uri = root.lookupNamespaceURI(prefix) ?? scadaNamespaces[prefix];
+      if (!root.lookupNamespaceURI(prefix)) {
+        root.setAttributeNS(xmlnsNamespace, `xmlns:${prefix}`, uri);
+      }
+      metadataElement = svgDoc.createElementNS(uri, `${prefix}:metadata`);
+    }
+    root.insertBefore(metadataElement, root.firstChild);
   }
-  const content = JSON.stringify(metadata, null, 2);
-  const cdata = svgDoc.createCDATASection(content);
-  metadataElement.appendChild(cdata);
+  metadataElement.replaceChildren(svgDoc.createCDATASection(JSON.stringify(metadata, null, 2)));
+  return root.outerHTML;
 };
-
-const tbMetadataRegex = /<tb:metadata[^>]*>.*<\/tb:metadata>/gs;
 
 export interface ScadaSymbolContentData {
   svgRootNode: string;
   innerSvg: string;
+  tagAttribute: string;
 }
 
 export const removeScadaSymbolMetadata = (svgContent: string): string => {
-  let result = svgContent;
-  tbMetadataRegex.lastIndex = 0;
-  const metadataMatch = tbMetadataRegex.exec(svgContent);
-  if (metadataMatch !== null && metadataMatch.length) {
-    const metadata = metadataMatch[0];
-    result = result.replace(metadata, '');
+  if (svgPartsRegex.test(svgContent)) {
+    const doc = parseScadaSvg(svgContent);
+    const metadata = scadaMetadataElements(doc);
+    if (metadata.length) {
+      metadata.forEach(element => element.remove());
+      return doc.documentElement.outerHTML;
+    }
   }
-  return result;
+  return svgContent;
 };
 
 export const scadaSymbolContentData = (svgContent: string): ScadaSymbolContentData => {
-  const result: ScadaSymbolContentData = {
-    svgRootNode: '',
-    innerSvg: ''
-  };
-  svgPartsRegex.lastIndex = 0;
   const match = svgPartsRegex.exec(svgContent);
-  if (match != null) {
-    if (match.length > 1) {
-      result.svgRootNode = match[1];
-    }
-    if (match.length > 2) {
-      let innerSvgContent = match[2];
-      tbMetadataRegex.lastIndex = 0;
-      const metadataMatch = tbMetadataRegex.exec(svgContent);
-      if (metadataMatch !== null && metadataMatch.length) {
-        const metadata = metadataMatch[0];
-        innerSvgContent = innerSvgContent.replace(metadata, '');
-      }
-      result.innerSvg = innerSvgContent;
-    }
+  if (!match) {
+    return { svgRootNode: '', innerSvg: '', tagAttribute: 'nf:tag' };
   }
-  return result;
+  const doc = parseScadaSvg(svgContent);
+  const root = doc.documentElement;
+  const metadata = scadaMetadataElements(doc);
+  const prefix = scadaPrefix(root, metadata[0]);
+  metadata.forEach(element => element.remove());
+  if (root.tagName !== 'svg') {
+    return { svgRootNode: match[1], innerSvg: match[2], tagAttribute: `${prefix}:tag` };
+  }
+  if (!metadata.length && !root.lookupNamespaceURI(prefix)) {
+    root.setAttributeNS(xmlnsNamespace, `xmlns:${prefix}`, scadaNamespaces[prefix]);
+  }
+  const [, svgRootNode, innerSvg] = svgPartsRegex.exec(root.outerHTML.replace(/\/>$/, '></svg>'));
+  return { svgRootNode, innerSvg, tagAttribute: `${prefix}:tag` };
 };
 
 const defaultValueForValueType = (valueType: ValueType): any => {
@@ -519,8 +519,7 @@ export class ScadaSymbolObject {
     this.shapeResize$ = new ResizeObserver(() => {
       this.resize();
     });
-    this.svgContent = applyTbNamespaceToSvgContent(this.svgContent);
-    const doc: XMLDocument = new DOMParser().parseFromString(this.svgContent, 'image/svg+xml');
+    const doc = parseScadaSvg(this.svgContent);
     this.metadata = parseScadaSymbolMetadataFromDom(doc);
     const defaults = defaultScadaSymbolObjectSettings(this.metadata);
     this.settings = mergeDeepIgnoreArray<ScadaSymbolObjectSettings>({} as ScadaSymbolObjectSettings,
@@ -571,10 +570,7 @@ export class ScadaSymbolObject {
   }
 
   private prepareSvgShape(doc: XMLDocument) {
-    const elements = doc.getElementsByTagName('tb:metadata');
-    for (let i=0;i<elements.length;i++) {
-      elements.item(i).remove();
-    }
+    scadaMetadataElements(doc).forEach(element => element.remove());
     let svgContent = doc.documentElement.innerHTML;
     const regexp = /\sid="([^"]*)"\s/g;
     const unique_id_suffix = '_' + generateElementId();
@@ -633,20 +629,19 @@ export class ScadaSymbolObject {
         unitSymbol: this.unitSymbol.bind(this),
         convertUnitValue: this.convertUnitValue.bind(this),
       },
-      tags: {},
+      tags: Object.create(null),
       properties: {},
       values: {},
       svg: this.svgShape
     };
-    const taggedElements = this.svgShape.find(`[tb\\:tag]`);
+    const taggedElements = this.svgShape.find(scadaTagSelector);
     for (const element of taggedElements) {
-      const tag: string = element.attr('tb:tag');
-      let elements = this.context.tags[tag];
-      if (!elements) {
-        elements = [];
-        this.context.tags[tag] = elements;
+      const tags = new Set(scadaTagAttributes.map(attribute => element.node.getAttribute(attribute)));
+      for (const tag of tags) {
+        if (tag !== null) {
+          (this.context.tags[tag] ??= []).push(element);
+        }
       }
-      elements.push(element);
     }
     for (const property of this.metadata.properties) {
       if (property.type !== FormPropertyType.htmlSection) {
@@ -655,7 +650,7 @@ export class ScadaSymbolObject {
     }
     for (const tag of this.metadata.tags) {
       if (tag.actions) {
-        const elements = this.svgShape.find(`[tb\\:tag="${tag.tag}"]`);
+        const elements = this.context.tags[tag.tag] ?? [];
         for (const trigger of Object.keys(tag.actions)) {
           const action = tag.actions[trigger];
           elements.forEach(element => {

@@ -202,11 +202,11 @@ export class ScadaSymbolEditorComponent implements OnInit, OnDestroy, AfterViewI
   }
 
   private updateContent(content: string) {
-    this.svgContent = removeScadaSymbolMetadata(content);
     if (this.editorMode === 'xml') {
+      this.svgContent = removeScadaSymbolMetadata(content);
       this.svgContentFormControl.setValue(this.svgContent, {emitEvent: false});
     } else {
-      this.updateEditObjectContent(this.svgContent);
+      this.updateEditObjectContent(content);
     }
   }
 

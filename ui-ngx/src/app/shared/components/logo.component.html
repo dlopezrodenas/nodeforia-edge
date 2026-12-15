@@ -6,7 +6,7 @@
 
 -->
 @if (isExternal) {
-  <a [href]="link" [target]="target">
+  <a [href]="link" [target]="target" rel="noopener noreferrer">
     <ng-container *ngTemplateOutlet="logo"></ng-container>
   </a>
 } @else {
@@ -16,6 +16,6 @@
 }
 
 <ng-template #logo>
-  <img [src]="src" aria-label="logo" alt="Logo"/>
+  <img [src]="src" [alt]="alt"/>
 </ng-template>
 

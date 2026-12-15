@@ -12,7 +12,7 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>tech.nodeforia</groupId>
-        <version>4.3.1.9EDGE</version>
+        <version>0.0.1</version>
         <artifactId>common</artifactId>
     </parent>
     <groupId>tech.nodeforia.common</groupId>

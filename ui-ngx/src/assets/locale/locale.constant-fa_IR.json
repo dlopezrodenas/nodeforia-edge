@@ -1,4 +1,7 @@
 {
+    "branding": {
+        "logo-alt": "نشان {{name}}"
+    },
     "access": {
         "unauthorized": "غير مجاز",
         "unauthorized-access": "دسترسي غير مجاز",

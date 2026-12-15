@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import 'hammerjs';
 
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 
 import { environment as env } from '@env/environment';
 
@@ -20,6 +21,7 @@ import { svgIcons, svgIconsUrl } from '@shared/models/icon.models';
 import { ActionSettingsChangeLanguage } from '@core/settings/settings.actions';
 import { SETTINGS_KEY } from '@core/settings/settings.effects';
 import { initCustomJQueryEvents } from '@shared/models/jquery-event.models';
+import { UiSettingsService } from '@core/http/ui-settings.service';
 
 @Component({
     selector: 'tb-root',
@@ -34,7 +36,9 @@ export class AppComponent {
               private translate: TranslateService,
               private matIconRegistry: MatIconRegistry,
               private domSanitizer: DomSanitizer,
-              private authService: AuthService) {
+              private authService: AuthService,
+              uiSettings: UiSettingsService,
+              @Inject(DOCUMENT) document: Document) {
 
     console.log(`ThingsBoard Version: ${env.tbVersion}`);
 
@@ -63,6 +67,10 @@ export class AppComponent {
 
     this.setupTranslate();
     this.setupAuth();
+
+    uiSettings.branding$.subscribe(branding => {
+      document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', branding.favicon);
+    });
 
     initCustomJQueryEvents();
   }

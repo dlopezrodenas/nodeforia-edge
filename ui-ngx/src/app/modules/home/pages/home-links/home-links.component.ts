@@ -8,6 +8,7 @@ import { MediaBreakpoints } from '@shared/models/constants';
 import { HomeSection } from '@core/services/menu.models';
 import { ActivatedRoute } from '@angular/router';
 import { HomeDashboard } from '@shared/models/dashboard.models';
+import { UiSettingsService } from '@core/http/ui-settings.service';
 
 @Component({
     selector: 'tb-home-links',
@@ -19,6 +20,7 @@ import { HomeDashboard } from '@shared/models/dashboard.models';
 export class HomeLinksComponent implements OnInit {
 
   homeSections$ = this.menuService.homeSections();
+  readonly branding$ = this.uiSettings.branding$;
 
   cols = 2;
 
@@ -27,7 +29,8 @@ export class HomeLinksComponent implements OnInit {
   constructor(private menuService: MenuService,
               public breakpointObserver: BreakpointObserver,
               private cd: ChangeDetectorRef,
-              private route: ActivatedRoute) {
+              private route: ActivatedRoute,
+              private uiSettings: UiSettingsService) {
   }
 
   ngOnInit() {

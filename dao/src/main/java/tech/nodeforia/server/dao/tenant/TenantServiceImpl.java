@@ -133,11 +133,13 @@ public class TenantServiceImpl extends AbstractCachedEntityService<TenantId, Ten
         }
         boolean create = tenant.getId() == null;
 
-        Tenant savedTenant = tenantDao.save(tenant.getId(), tenant);
+        boolean createDefaultEntities = create && defaultEntitiesCreator != null;
+        // Check the tenant's constraints before any queries inside the initializer can flush it.
+        Tenant savedTenant = createDefaultEntities ? tenantDao.saveAndFlush(tenant.getId(), tenant) : tenantDao.save(tenant.getId(), tenant);
         TenantId tenantId = savedTenant.getId();
         publishEvictEvent(new TenantEvictEvent(tenantId, create));
 
-        if (create && defaultEntitiesCreator != null) {
+        if (createDefaultEntities) {
             defaultEntitiesCreator.accept(tenantId);
         }
 

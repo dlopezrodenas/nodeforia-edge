@@ -67,8 +67,10 @@ import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -157,7 +159,7 @@ public class TwoFactorAuthTest extends AbstractControllerTest {
 
     @Test
     public void testWsAuthCmd_preVerificationTokenRejected() throws Exception {
-        configureTotpTwoFa();
+        configureTotpForWebSocketTest();
         logInWithMfaToken(username, password, Authority.PRE_VERIFICATION_TOKEN);
 
         wsClient = buildAndConnectWebSocketClient();
@@ -167,7 +169,7 @@ public class TwoFactorAuthTest extends AbstractControllerTest {
 
     @Test
     public void testWsQueryToken_preVerificationTokenRejected() throws Exception {
-        configureTotpTwoFa();
+        configureTotpForWebSocketTest();
         logInWithMfaToken(username, password, Authority.PRE_VERIFICATION_TOKEN);
 
         // The server accepts the handshake and closes the session right away from afterConnectionEstablished().
@@ -182,7 +184,7 @@ public class TwoFactorAuthTest extends AbstractControllerTest {
 
     @Test
     public void testWs_accessTokenAcceptedAfterTwoFa() throws Exception {
-        TotpTwoFaAccountConfig totpTwoFaAccountConfig = configureTotpTwoFa();
+        TotpTwoFaAccountConfig totpTwoFaAccountConfig = configureTotpForWebSocketTest();
         logInWithMfaToken(username, password, Authority.PRE_VERIFICATION_TOKEN);
         JsonNode tokenPair = readResponse(doPost("/api/auth/2fa/verification/check?providerType=TOTP&verificationCode=" + getCorrectTotp(totpTwoFaAccountConfig))
                 .andExpect(status().isOk()), JsonNode.class);
@@ -524,6 +526,14 @@ public class TwoFactorAuthTest extends AbstractControllerTest {
         assertThat(response.getScope()).isEqualTo(expectedScope);
 
         this.token = response.getToken();
+    }
+
+    private TotpTwoFaAccountConfig configureTotpForWebSocketTest() throws ThingsboardException {
+        var config = configureTotpTwoFa();
+        // Edge does not request MFA on login; exercise the WebSocket token checks with an MFA-enabled test user.
+        doReturn(true).when(twoFactorAuthService)
+                .isTwoFaEnabled(eq(tenantId), argThat(candidate -> candidate != null && user.getId().equals(candidate.getId())));
+        return config;
     }
 
     private TotpTwoFaAccountConfig configureTotpTwoFa(Consumer<PlatformTwoFaSettings>... customizer) throws ThingsboardException {

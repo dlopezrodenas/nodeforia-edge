@@ -55,6 +55,7 @@ export class ScadaSymbolEditObject {
 
   public svgShape: Svg;
   private svgRootNodePart: string;
+  tagAttribute: string;
   private box: Box;
   private elements: ScadaSymbolElement[] = [];
   private readonly shapeResize$: ResizeObserver;
@@ -92,6 +93,7 @@ export class ScadaSymbolEditObject {
     this.showHidden = false;
     const contentData = scadaSymbolContentData(svgContent);
     this.svgRootNodePart = contentData.svgRootNode;
+    this.tagAttribute = contentData.tagAttribute;
     this.svgShape = SVG().svg(contentData.innerSvg);
     this.svgShape.node.style.overflow = 'visible';
     this.svgShape.node.style['user-select'] = 'none';
@@ -460,6 +462,7 @@ export class ScadaSymbolElement {
   public tooltip: ITooltipsterInstance;
 
   public tag: string;
+  private readonly tagAttribute: string;
 
   private editing = false;
   private onCancelEdit: () => void;
@@ -482,7 +485,10 @@ export class ScadaSymbolElement {
   constructor(private editObject: ScadaSymbolEditObject,
               public element: Element,
               public invisible = false) {
-    this.tag = element.attr('tb:tag');
+    const alternateTagAttribute = editObject.tagAttribute === 'nf:tag' ? 'tb:tag' : 'nf:tag';
+    this.tagAttribute = element.node.hasAttribute(editObject.tagAttribute) || !element.node.hasAttribute(alternateTagAttribute) ?
+      editObject.tagAttribute : alternateTagAttribute;
+    this.tag = element.attr(this.tagAttribute);
     this.origVisibility = element.visible();
     if (this.invisible) {
       element.show();
@@ -608,7 +614,7 @@ export class ScadaSymbolElement {
   public clearTag() {
     this.tooltip.destroy();
     this.tag = null;
-    this.element.attr('tb:tag', null);
+    this.element.attr(this.tagAttribute, null);
     this.unhighlight();
     this.createAddTagTooltip();
     this.editObject.setDirty(true);
@@ -618,7 +624,7 @@ export class ScadaSymbolElement {
   public setTag(tag: string) {
     this.tooltip.destroy();
     this.tag = tag;
-    this.element.attr('tb:tag', tag);
+    this.element.attr(this.tagAttribute, tag);
     this.createTagTooltip();
     this.editObject.setDirty(true);
     this.editObject.updateTags();

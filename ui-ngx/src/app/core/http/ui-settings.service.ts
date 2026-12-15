@@ -3,9 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { defaultHttpOptions, defaultHttpOptionsFromConfig, RequestConfig } from '@core/http/http-utils';
-import { Observable } from 'rxjs';
-import { publishReplay, refCount } from 'rxjs/operators';
+import { defaultHttpOptions } from '@core/http/http-utils';
+import { Observable, of } from 'rxjs';
+import { catchError, map, publishReplay, refCount, shareReplay, startWith, timeout } from 'rxjs/operators';
+import { DEFAULT_BRANDING, resolveBranding } from './ui-branding';
 
 @Injectable({
   providedIn: 'root'
@@ -13,6 +14,14 @@ import { publishReplay, refCount } from 'rxjs/operators';
 export class UiSettingsService {
 
   private helpBaseUrlObservable: Observable<string>;
+
+  readonly branding$ = this.http.get<unknown>('/api/noauth/uiSettings/branding', defaultHttpOptions(true, true)).pipe(
+    timeout(5000),
+    map(resolveBranding),
+    catchError(() => of(DEFAULT_BRANDING)),
+    startWith(DEFAULT_BRANDING),
+    shareReplay(1)
+  );
 
   constructor(
     private http: HttpClient

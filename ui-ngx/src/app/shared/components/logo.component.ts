@@ -21,6 +21,9 @@ export class LogoComponent implements OnInit {
   src: string | UrlHolder = 'assets/logo_title_white_edge.svg';
 
   @Input()
+  alt = 'Logo';
+
+  @Input()
   link: string | UrlTree;
 
   @Input()
@@ -37,7 +40,7 @@ export class LogoComponent implements OnInit {
       const authState = getCurrentAuthState(this.store);
       this.link = this.authService.defaultUrl(true, authState);
     }
-    if (typeof this.link === 'string' && this.link.startsWith('http')) {
+    if (typeof this.link === 'string' && /^https?:\/\//i.test(this.link)) {
       this.isExternal = true;
     }
   }

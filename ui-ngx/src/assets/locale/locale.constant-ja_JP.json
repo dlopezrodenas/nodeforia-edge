@@ -1,4 +1,7 @@
 {
+  "branding": {
+    "logo-alt": "{{name}}のロゴ"
+  },
   "access": {
     "unauthorized": "未認証",
     "unauthorized-access": "未認証アクセス",

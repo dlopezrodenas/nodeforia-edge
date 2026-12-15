@@ -1,4 +1,7 @@
 {
+    "branding": {
+        "logo-alt": "Logotip {{name}}"
+    },
     "access": {
         "unauthorized": "Nepooblaščeno",
         "unauthorized-access": "Nepooblaščen dostop",

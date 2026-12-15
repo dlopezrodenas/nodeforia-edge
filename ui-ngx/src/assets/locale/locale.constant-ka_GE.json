@@ -1,4 +1,7 @@
 {
+  "branding": {
+    "logo-alt": "{{name}}-ის ლოგო"
+  },
   "access": {
     "unauthorized": "არა ავტორიზირებული",
     "unauthorized-access": "უნებართვო წვდომა",

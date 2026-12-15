@@ -459,7 +459,7 @@ export class ScadaSymbolComponent extends PageComponent
 
   private prepareScadaSymbolContent(metadata: ScadaSymbolMetadata): string {
     const svgContent = this.symbolEditor.getContent();
-    return updateScadaSymbolMetadataInContent(svgContent, metadata);
+    return updateScadaSymbolMetadataInContent(svgContent, metadata, this.symbolEditorData.scadaSymbolContent);
   }
 
   private reset(): void {

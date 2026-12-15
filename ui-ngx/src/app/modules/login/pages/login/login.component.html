@@ -9,12 +9,17 @@
   <mat-card appearance="raised" style="max-height: 80vh; overflow-y: auto;">
     <mat-card-content class="!p-6">
       <form class="tb-login-form flex flex-col" [formGroup]="loginFormGroup" (ngSubmit)="login()">
-        <div class="flex flex-col items-center justify-start" style="padding: 16px 0;">
-          <tb-logo link="https://thingsboard.io" target="_blank" class="login-logo"></tb-logo>
-        </div>
-        <mat-progress-bar color="warn" mode="indeterminate" *ngIf="isLoading || (isLoading$ | async)">
+        @if (branding$ | async; as branding) {
+          <div class="flex flex-col items-center gap-2 py-4">
+            <tb-logo [src]="branding.logo" [link]="branding.website" target="_blank" class="login-logo"
+                     [alt]="'branding.logo-alt' | translate: {name: branding.platformName}"></tb-logo>
+            <h1 class="mat-title-large m-0 break-words text-center">{{ branding.platformName }}</h1>
+          </div>
+        }
+        @let loading = isLoading || (isLoading$ | async);
+        <mat-progress-bar color="warn" mode="indeterminate" *ngIf="loading">
         </mat-progress-bar>
-        <span style="height: 4px;" *ngIf="!isLoading && !(isLoading$ | async)"></span>
+        <span style="height: 4px;" *ngIf="!loading"></span>
         <span tb-toast style="height: 20px;"></span>
         <div class="flex flex-col">
           @if(oauth2Clients?.length) {
@@ -48,7 +53,7 @@
           }
           <mat-form-field class="tb-autofilled" appearance="outline" hideRequiredMarker>
             <mat-label translate>login.username</mat-label>
-            <input id="username-input" matInput type="email" autofocus formControlName="username" autocomplete="email"/>
+            <input id="username-input" matInput type="email" formControlName="username" autocomplete="email"/>
             <mat-icon matPrefix>email</mat-icon>
             <mat-error *ngIf="loginFormGroup.get('username').invalid">
               {{ 'login.invalid-email-format' | translate }}
@@ -60,7 +65,7 @@
             <tb-toggle-password matSuffix></tb-toggle-password>
             <mat-icon matPrefix>lock</mat-icon>
           </mat-form-field>
-          <button mat-flat-button color="accent" [disabled]="isLoading || (isLoading$ | async)"
+          <button mat-flat-button color="accent" [disabled]="loading"
                   class="tb-action-button" type="submit">{{ 'login.sign-in' | translate }}</button>
           <div class="forgot-password flex items-center justify-end gap-5">
             <button class="tb-reset-password" mat-button type="button" routerLink="/login/resetPasswordRequest">

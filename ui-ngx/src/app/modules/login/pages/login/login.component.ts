@@ -11,6 +11,7 @@ import { OAuth2ClientLoginInfo } from '@shared/models/oauth2.models';
 import { validateEmail } from '@app/core/utils';
 import { PageComponent } from '@shared/components/page.component';
 import { finalize } from 'rxjs/operators';
+import { UiSettingsService } from '@core/http/ui-settings.service';
 
 @Component({
     selector: 'tb-login',
@@ -22,6 +23,7 @@ export class LoginComponent extends PageComponent implements OnInit {
 
   passwordViolation = false;
   isLoading = false;
+  readonly branding$ = this.uiSettings.branding$;
 
   loginFormGroup = this.fb.group({
     username: ['', [Validators.required, validateEmail]],
@@ -31,7 +33,8 @@ export class LoginComponent extends PageComponent implements OnInit {
 
   constructor(private authService: AuthService,
               public fb: UntypedFormBuilder,
-              private router: Router) {
+              private router: Router,
+              private uiSettings: UiSettingsService) {
     super();
   }
 

@@ -21,6 +21,7 @@ import { RouterTabsComponent } from '@home/components/router-tabs.component';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { isDefined, isDefinedAndNotNull } from '@core/utils';
+import { UiSettingsService } from '@core/http/ui-settings.service';
 
 @Component({
     selector: 'tb-home',
@@ -40,7 +41,7 @@ export class HomeComponent extends PageComponent implements AfterViewInit, OnIni
   sidenavMode: 'over' | 'push' | 'side' = 'side';
   sidenavOpened = true;
 
-  logo = 'assets/logo_title_white_edge.svg';
+  readonly branding$ = this.uiSettings.branding$;
 
   @ViewChild('sidenav')
   sidenav: MatSidenav;
@@ -63,7 +64,8 @@ export class HomeComponent extends PageComponent implements AfterViewInit, OnIni
               @Inject(WINDOW) private window: Window,
               private activeComponentService: ActiveComponentService,
               private fb: FormBuilder,
-              public breakpointObserver: BreakpointObserver) {
+              public breakpointObserver: BreakpointObserver,
+              private uiSettings: UiSettingsService) {
     super(store);
   }
 

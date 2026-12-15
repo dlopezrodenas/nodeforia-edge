@@ -41,9 +41,15 @@ public class AdminApiClientTest extends AbstractApiClientTest {
         assertNotNull(generalSettings.getJsonValue().get("baseUrl").asText());
 
         // update general settings and restore
-        ((ObjectNode) generalSettings.getJsonValue()).put("prohibitDifferentUrl", true);
-        AdminSettings updatedGeneralSettings = client.saveAdminSettings(generalSettings);
-        assertTrue(updatedGeneralSettings.getJsonValue().get("prohibitDifferentUrl").asBoolean());
+        var originalGeneralSettings = generalSettings.getJsonValue().deepCopy();
+        try {
+            ((ObjectNode) generalSettings.getJsonValue()).put("prohibitDifferentUrl", true);
+            AdminSettings updatedGeneralSettings = client.saveAdminSettings(generalSettings);
+            assertTrue(updatedGeneralSettings.getJsonValue().get("prohibitDifferentUrl").asBoolean());
+        } finally {
+            generalSettings.setJsonValue(originalGeneralSettings);
+            client.saveAdminSettings(generalSettings);
+        }
 
         // get security settings
         SecuritySettings securitySettings = client.getSecuritySettings();
@@ -76,7 +82,8 @@ public class AdminApiClientTest extends AbstractApiClientTest {
         // get features info
         FeaturesInfo featuresInfo = client.getFeaturesInfo();
         assertNotNull(featuresInfo);
-        assertFalse(featuresInfo.getSmsEnabled());
+        // Edge advertises SMS because it delegates sending to the cloud.
+        assertTrue(featuresInfo.getSmsEnabled());
         assertFalse(featuresInfo.getOauthEnabled());
 
         // check updates

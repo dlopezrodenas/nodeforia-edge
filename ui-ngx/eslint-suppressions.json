@@ -1,0 +1,1769 @@
+{
+  "src/app/core/local-storage/local-storage.service.ts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "src/app/core/services/broadcast.service.ts": {
+    "@typescript-eslint/consistent-generic-constructors": {
+      "count": 1
+    }
+  },
+  "src/app/core/services/calculated-field-form.service.ts": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "src/app/core/services/mobile.service.ts": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "src/app/core/services/resources.service.ts": {
+    "no-useless-catch": {
+      "count": 1
+    }
+  },
+  "src/app/core/services/script/node-script-test.service.ts": {
+    "no-empty": {
+      "count": 2
+    }
+  },
+  "src/app/core/services/toast-notification.service.ts": {
+    "@typescript-eslint/consistent-generic-constructors": {
+      "count": 2
+    }
+  },
+  "src/app/core/services/utils.service.ts": {
+    "no-useless-escape": {
+      "count": 2
+    }
+  },
+  "src/app/core/utils.ts": {
+    "no-empty": {
+      "count": 1
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/ai-model/ai-model-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/alarm-rules/filter/alarm-rule-filter-list.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/alarm-rules/filter/alarm-rule-filter-predicate-list.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 3
+    }
+  },
+  "src/app/modules/home/components/alarm/alarm-assignee-panel.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/alarm/alarm-assignee-panel.component.ts": {
+    "@typescript-eslint/class-literal-property-style": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/alarm/alarm-comment-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/alarm/alarm-filter-config.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/alias/aliases-entity-autocomplete.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/alias/aliases-entity-select.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/alias/aliases-entity-select.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/alias/entity-alias-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/attribute/add-attribute-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/attribute/add-widget-to-dashboard-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/attribute/attribute-table.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/attribute/attribute-table.component.ts": {
+    "@typescript-eslint/adjacent-overload-signatures": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/calculated-fields/components/calculated-field-arguments/calculated-field-arguments-table.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/calculated-fields/components/geofencing-configuration/calculated-field-geofencing-zone-groups-table.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/calculated-fields/components/metrics/calculated-field-metrics-table.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/cloud-event/cloud-event-table-config.ts": {
+    "prefer-const": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/dashboard-page/add-widget-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/dashboard-page/dashboard-image-dialog.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/dashboard-page/dashboard-toolbar.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/dashboard-page/layout/manage-dashboard-layouts-dialog.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 2
+    },
+    "@angular-eslint/template/mouse-events-have-key-events": {
+      "count": 9
+    }
+  },
+  "src/app/modules/home/components/dashboard-page/states/dashboard-state-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/dashboard-page/states/entity-state-controller.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/dashboard/select-target-layout-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/dashboard/select-target-state-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/edge/edge-downlink-table-config.ts": {
+    "prefer-const": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/entity/add-entity-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/entity/entities-table.component.html": {
+    "@angular-eslint/template/mouse-events-have-key-events": {
+      "count": 4
+    },
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/entity/entity-table-header.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/entity/entity-tabs.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/entity/entity.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/event/event-table-config.ts": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/filter/complex-filter-predicate-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/filter/complex-filter-predicate.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/filter/filter-dialog.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/filter/filter-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/filter/filter-predicate-list.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 4
+    }
+  },
+  "src/app/modules/home/components/filter/filter-text.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/filter/filter-user-info.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/filter/filters-edit.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/filter/filters-edit.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/filter/key-filter-list.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/filter/user-filter-dialog.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/notification/notification-bell.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/profile/alarm/alarm-rule-condition-dialog.component.html": {
+    "@angular-eslint/template/eqeqeq": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/profile/alarm/alarm-rule-condition-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/profile/alarm/alarm-rule-condition.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/profile/alarm/alarm-rule.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/profile/alarm/alarm-schedule-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/profile/alarm/alarm-schedule-info.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/profile/alarm/alarm-schedule-info.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/profile/alarm/edit-alarm-details-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/profile/asset-profile-autocomplete.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/profile/asset-profile-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/profile/device-profile-autocomplete.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/profile/device-profile-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/profile/device/lwm2m/lwm2m-attributes-key-list.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/profile/device/lwm2m/lwm2m-bootstrap-config-servers.component.ts": {
+    "@typescript-eslint/prefer-for-of": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/profile/device/lwm2m/lwm2m-device-profile-transport-configuration.component.ts": {
+    "no-unexpected-multiline": {
+      "count": 1
+    },
+    "prefer-const": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/profile/device/lwm2m/lwm2m-object-add-instances-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/profile/device/lwm2m/lwm2m-profile-config.models.ts": {
+    "@typescript-eslint/no-empty-object-type": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/profile/device/snmp/snmp-device-profile-mapping.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 3
+    }
+  },
+  "src/app/modules/home/components/profile/tenant-profile-autocomplete.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/profile/tenant-profile-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/profile/tenant/rate-limits/rate-limits.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/queue/queue-form.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 6
+    }
+  },
+  "src/app/modules/home/components/queue/queue-form.component.ts": {
+    "no-useless-escape": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/relation/relation-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/relation/relation-table.component.html": {
+    "@angular-eslint/template/eqeqeq": {
+      "count": 1
+    },
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/resources/resources-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/rule-chain/rule-chain-autocomplete.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/rule-chain/rule-chain-autocomplete.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/rule-node/common/message-types-config.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/rule-node/external/kafka-config.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/rule-node/external/pubsub-config.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/rule-node/external/rabbit-mq-config.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/rule-node/external/rest-api-call-config.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/rule-node/external/slack-config.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/rule-node/external/sqs-config.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/vc/auto-commit-settings.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/vc/version-control.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/vc/version-control.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/action/manage-widget-actions-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/config/basic/common/widget-actions-panel.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/config/basic/indicator/liquid-level-card-basic-config.component.ts": {
+    "@typescript-eslint/consistent-generic-constructors": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/config/timewindow-style.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/config/widget-config.component.models.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/dialog/embed-dashboard-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/dialog/embed-dashboard-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/dynamic-widget.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/action/action-widget.models.ts": {
+    "no-empty": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/widget/lib/alarm/alarms-table-widget.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/alarm/alarms-table-widget.component.ts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/cards/api-usage-widget.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/cards/label-card-widget.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/cards/label-value-card-widget.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/cards/unread-notification-widget.component.ts": {
+    "@typescript-eslint/consistent-generic-constructors": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/chart/bar-chart-with-labels-widget.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/chart/latest-chart.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/chart/range-chart-widget.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/chart/time-series-chart-tooltip.models.ts": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/chart/time-series-chart-widget.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/chart/time-series-chart.models.ts": {
+    "no-empty": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/widget/lib/count/count-widget.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/display-columns-panel.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/edges-overview-widget.component.ts": {
+    "no-var": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/widget/lib/entity/entities-hierarchy-widget.models.ts": {
+    "prefer-spread": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/entity/entities-table-widget.component.ts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/flot-widget.ts": {
+    "@typescript-eslint/no-unused-expressions": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/home-page/doc-links-widget.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/home-page/edit-links-dialog.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/home-page/quick-links-widget.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/home-page/recent-dashboards-widget.component.ts": {
+    "no-unsafe-optional-chaining": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/indicator/battery-level-widget.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/indicator/liquid-level-widget.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/indicator/liquid-level-widget.models.ts": {
+    "@typescript-eslint/consistent-generic-constructors": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/indicator/signal-strength-widget.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/legend.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/legend.component.ts": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/maps-legacy/dialogs/select-entity-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/maps-legacy/leaflet-map.ts": {
+    "@typescript-eslint/consistent-generic-constructors": {
+      "count": 4
+    }
+  },
+  "src/app/modules/home/components/widget/lib/mobile-app-qrcode-widget.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/rpc/persistent-add-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/widget/lib/rpc/persistent-details-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/rpc/persistent-details-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/scada/scada-symbol.models.ts": {
+    "no-empty": {
+      "count": 1
+    },
+    "prefer-rest-params": {
+      "count": 3
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/action/set-value-action-settings.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/action/widget-action-settings.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/alias/entity-alias-select.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/auto-date-format-settings.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/axis-scale-row.component.ts": {
+    "@typescript-eslint/no-unused-expressions": {
+      "count": 3
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/background-settings.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/chart/time-series-chart-axis-settings-button.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/chart/time-series-chart-threshold-settings.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/dynamic-form/dynamic-form.component.ts": {
+    "no-empty": {
+      "count": 1
+    },
+    "prefer-const": {
+      "count": 3
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/filter/filter-select.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/font-settings.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/image-cards-select.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/key/data-key-config-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/key/data-key-config.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/key/data-key-input.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/key/data-keys.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 3
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 3
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/map/marker-image-settings.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/map/marker-shape-settings.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/map/marker-shapes.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/map/shape-fill-image-settings.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/common/map/shape-fill-stripe-settings.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/control/persistent-table-widget-settings.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/settings/indicator/liquid-level-card-widget-settings.component.ts": {
+    "@typescript-eslint/consistent-generic-constructors": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/components/widget/lib/weather/wind-speed-direction-widget.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/dialogs/add-entities-to-customer-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/dialogs/add-entities-to-edge-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/dialogs/assign-to-customer-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/menu/menu-link.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/menu/menu-toggle.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/menu/menu-toggle.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/menu/side-menu.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/admin/auto-commit-admin-settings.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/admin/auto-commit-admin-settings.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/admin/general-settings.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/pages/admin/mail-server.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/admin/mail-server.component.ts": {
+    "@typescript-eslint/no-unused-expressions": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/admin/oauth2/clients/client-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/admin/repository-admin-settings.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/admin/resource/js-resource.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/admin/security-settings.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/admin/send-test-sms-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/admin/sms-provider.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/pages/admin/trendz-settings.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/admin/two-factor-auth-settings.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/dashboard/import-dashboard-file-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/dashboard/make-dashboard-public-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/dashboard/make-dashboard-public-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/dashboard/manage-dashboard-customers-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/entity-view/entity-view.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 5
+    }
+  },
+  "src/app/modules/home/pages/mobile/applications/mobile-app-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/mobile/applications/remove-app-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/mobile/bundes/mobile-bundle-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/mobile/bundes/mobile-bundle-dialog.component.ts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/mobile/qr-code-widget/mobile-qr-code-widget-settings.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/notification/recipient/recipient-notification-dialog.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/pages/notification/rule/rule-notification-dialog.component.ts": {
+    "@typescript-eslint/consistent-generic-constructors": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/notification/sent/sent-notification-dialog.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/notification/settings/notification-settings.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/notification/template/configuration/notification-action-button-configuration.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/notification/template/template-configuration.ts": {
+    "@typescript-eslint/ban-tslint-comment": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/notification/template/template-notification-dialog.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/profile/profile.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/rulechain/link-labels.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/pages/rulechain/rule-node-link.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/rulechain/rulechain-page.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/rulechain/rulechain-page.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/pages/rulechain/rulenode.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 1
+    },
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 3
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 3
+    }
+  },
+  "src/app/modules/home/pages/scada-symbol/scada-symbol-tooltip.components.ts": {
+    "@angular-eslint/no-output-native": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/pages/security/authentication-dialog/backup-code-auth-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/security/authentication-dialog/email-auth-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/security/authentication-dialog/sms-auth-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/security/authentication-dialog/totp-auth-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/user/activation-link-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/user/add-user-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/widget/save-widget-type-as-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/widget/select-widget-type-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/widget/widget-editor.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/widget/widget-editor.component.ts": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/widget/widget-type-autocomplete.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/widget/widget-type-autocomplete.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/widget/widgets-bundle-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/home/pages/widget/widgets-bundle-widgets.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/modules/home/pages/widget/widgets-bundle-widgets.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/modules/login/pages/login/create-password.component.html": {
+    "@angular-eslint/template/no-autofocus": {
+      "count": 1
+    },
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/login/pages/login/reset-password-request.component.html": {
+    "@angular-eslint/template/no-autofocus": {
+      "count": 1
+    },
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/modules/login/pages/login/reset-password.component.html": {
+    "@angular-eslint/template/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/breadcrumb.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/color-input.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/country-autocomplete.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/css.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/dashboard-autocomplete.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/dialog/entity-conflict-dialog/entity-conflict-dialog.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/dialog/node-script-test-dialog.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 4
+    }
+  },
+  "src/app/shared/components/directives/tb-json-to-string.directive.ts": {
+    "@angular-eslint/no-host-metadata-property": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/entity/entity-autocomplete.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/shared/components/entity/entity-gateway-select.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/shared/components/entity/entity-keys-list.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/entity/entity-list.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/shared/components/entity/entity-subtype-autocomplete.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/entity/entity-subtype-select.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    },
+    "@typescript-eslint/consistent-generic-constructors": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/entity/entity-type-list.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/file-input.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/footer-fab-buttons.component.ts": {
+    "@typescript-eslint/no-unused-expressions": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/help-popup.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/shared/components/html.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/icon.component.ts": {
+    "@angular-eslint/no-host-metadata-property": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/image-input.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 1
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/image/embed-image-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/image/gallery-image-input.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 1
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/image/gallery-image-input.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/image/image-dialog.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 1
+    },
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/image/image-gallery-dialog.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/image/image-gallery.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/image/multiple-gallery-image-input.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 2
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/image/multiple-gallery-image-input.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/image/scada-symbol-input.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 1
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/image/scada-symbol-input.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/image/upload-image-dialog.component.html": {
+    "@angular-eslint/template/no-negated-async": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/js-func.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 2
+    }
+  },
+  "src/app/shared/components/json-content.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/json-object-edit.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/json-object-view.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/kv-map.component.html": {
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/markdown-editor.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/message-type-autocomplete.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 2
+    }
+  },
+  "src/app/shared/components/multiple-image-input.component.html": {
+    "@angular-eslint/template/alt-text": {
+      "count": 1
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/notification/template-autocomplete.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 2
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 2
+    }
+  },
+  "src/app/shared/components/ota-package/ota-package-autocomplete.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/ota-package/ota-package-autocomplete.component.ts": {
+    "@typescript-eslint/consistent-generic-constructors": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/popover.component.ts": {
+    "@angular-eslint/no-host-metadata-property": {
+      "count": 1
+    },
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/protobuf-content.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/queue/queue-autocomplete.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/relation/relation-type-autocomplete.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 2
+    }
+  },
+  "src/app/shared/components/resource/resource-autocomplete.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/rule-chain/rule-chain-select-panel.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/slack-conversation-autocomplete.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/socialshare-panel.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/svg-xml.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    },
+    "@angular-eslint/template/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/time/datetime.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/time/history-selector/history-selector.component.ts": {
+    "@typescript-eslint/consistent-generic-constructors": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/time/timewindow.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/time/timezone-select.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/time/timezone.component.html": {
+    "@angular-eslint/template/click-events-have-key-events": {
+      "count": 1
+    },
+    "@angular-eslint/template/interactive-supports-focus": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/time/timezone.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/toggle-select.component.ts": {
+    "@typescript-eslint/class-literal-property-style": {
+      "count": 1
+    }
+  },
+  "src/app/shared/components/user-menu.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 2
+    }
+  },
+  "src/app/shared/components/vc/branch-autocomplete.component.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/shared/directives/truncate-with-tooltip.directive.ts": {
+    "prefer-rest-params": {
+      "count": 1
+    }
+  },
+  "src/app/shared/legacy/json-form-utils.ts": {
+    "id-blacklist": {
+      "count": 2
+    }
+  },
+  "src/app/shared/legacy/json-form.models.ts": {
+    "@typescript-eslint/no-unsafe-function-type": {
+      "count": 1
+    }
+  },
+  "src/app/shared/models/ace/completion.models.ts": {
+    "no-useless-escape": {
+      "count": 1
+    }
+  },
+  "src/app/shared/models/alias.models.ts": {
+    "@typescript-eslint/no-empty-object-type": {
+      "count": 1
+    }
+  },
+  "src/app/shared/models/country.models.ts": {
+    "@typescript-eslint/no-duplicate-enum-values": {
+      "count": 2
+    }
+  },
+  "src/app/shared/models/icon.models.ts": {
+    "no-useless-escape": {
+      "count": 1
+    }
+  },
+  "src/app/shared/models/js-function.models.ts": {
+    "@typescript-eslint/no-unsafe-function-type": {
+      "count": 2
+    }
+  },
+  "src/app/shared/models/query/query.models.ts": {
+    "@typescript-eslint/no-empty-object-type": {
+      "count": 1
+    },
+    "prefer-spread": {
+      "count": 3
+    }
+  },
+  "src/app/shared/models/rule-node.models.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/shared/models/widget.models.ts": {
+    "@angular-eslint/no-empty-lifecycle-method": {
+      "count": 1
+    }
+  },
+  "src/app/shared/pipe/highlight.pipe.ts": {
+    "no-useless-escape": {
+      "count": 14
+    }
+  },
+  "src/app/shared/pipe/short-number.pipe.ts": {
+    "@typescript-eslint/prefer-for-of": {
+      "count": 1
+    }
+  }
+}

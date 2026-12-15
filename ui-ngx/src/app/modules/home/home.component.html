@@ -13,9 +13,13 @@
                [opened]="sidenavOpened && !forceFullscreen">
     <header class="tb-nav-header">
       <mat-toolbar color="primary" class="tb-nav-header-toolbar">
-        <div class="flex flex-auto">
-          <tb-logo [src]="logo" class="tb-logo-title"></tb-logo>
-        </div>
+        @if (branding$ | async; as branding) {
+          <div class="flex min-w-0 flex-auto items-center gap-3 px-4">
+            <tb-logo [src]="branding.logo" class="tb-logo-title shrink-0"
+                     [alt]="'branding.logo-alt' | translate: {name: branding.platformName}"></tb-logo>
+            <span class="truncate" [title]="branding.platformName">{{ branding.platformName }}</span>
+          </div>
+        }
       </mat-toolbar>
     </header>
     <mat-toolbar color="primary" class="tb-side-menu-toolbar flex flex-1 flex-col" role="navigation">
@@ -36,10 +40,15 @@
           <mat-icon class="material-icons">arrow_back</mat-icon>
         </button>
         <button mat-icon-button
-                [class.!hidden]="!displaySearchMode()"
-                (click)="closeSearch()">
+                 [class.!hidden]="!displaySearchMode()"
+                 (click)="closeSearch()">
           <mat-icon class="material-icons">arrow_back</mat-icon>
         </button>
+        @if (branding$ | async; as branding) {
+          <span class="max-w-[25vw] truncate pr-2 gt-sm:!hidden"
+                [class.!hidden]="forceFullscreen || displaySearchMode()"
+                [title]="branding.platformName">{{ branding.platformName }}</span>
+        }
         <tb-breadcrumb
             [class.!hidden]="displaySearchMode()"
             class="mat-toolbar-tools flex-1">

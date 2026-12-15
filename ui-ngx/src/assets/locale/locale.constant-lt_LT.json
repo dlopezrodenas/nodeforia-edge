@@ -1,4 +1,7 @@
 {
+  "branding": {
+    "logo-alt": "„{{name}}“ logotipas"
+  },
   "access": {
     "unauthorized": "Neautorizuotas",
     "unauthorized-access": "Neautorizuota prieiga",

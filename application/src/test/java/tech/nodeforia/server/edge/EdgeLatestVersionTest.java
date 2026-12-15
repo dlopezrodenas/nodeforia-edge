@@ -11,19 +11,10 @@ import tech.nodeforia.server.gen.edge.v1.EdgeVersion;
 public class EdgeLatestVersionTest {
 
     @Test
-    public void edgeLatestVersionIsSynchronizedTest() {
-        EdgeVersion currentHighestEdgeVersion = EdgeVersionComparator.getNewestEdgeVersion();
-
-        String projectVersion = EdgeLatestVersionTest.class.getPackage().getImplementationVersion();
-        if (projectVersion == null || projectVersion.isBlank()) {
-            projectVersion = System.getProperty("project.version", "UNKNOWN");
-        }
-
-        String projectVersionDigits = projectVersion.replaceAll("\\D", "");
-        String currentHighestEdgeVersionDigits = currentHighestEdgeVersion.name().replaceAll("\\D", "");
-
-        String msg = "EdgeVersion enum in edge.proto is out of sync. Please add respective " + projectVersionDigits + " to EdgeVersion";
-        Assert.assertEquals(msg, projectVersionDigits, currentHighestEdgeVersionDigits);
+    public void latestProtocolVersionRemainsCompatibleWithTheServer() {
+        // The NodeForIA distribution version is independent of the negotiated RPC protocol.
+        Assert.assertEquals(EdgeVersion.V_4_3_1_9, EdgeVersionComparator.getNewestEdgeVersion());
+        Assert.assertEquals(4319, EdgeVersion.V_4_3_1_9.getNumber());
     }
 
 }

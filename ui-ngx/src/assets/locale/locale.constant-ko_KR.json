@@ -1,4 +1,7 @@
 {
+    "branding": {
+        "logo-alt": "{{name}} 로고"
+    },
     "access": {
         "unauthorized": "승인되지 않음",
         "unauthorized-access": "승인되지 않은 접근",

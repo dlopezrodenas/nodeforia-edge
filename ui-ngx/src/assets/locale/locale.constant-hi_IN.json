@@ -1,4 +1,7 @@
 {
+  "branding": {
+    "logo-alt": "{{name}} का लोगो"
+  },
   "access": {
     "unauthorized": "अनधिकृत",
     "unauthorized-access": "अनधिकृत अभिगम",

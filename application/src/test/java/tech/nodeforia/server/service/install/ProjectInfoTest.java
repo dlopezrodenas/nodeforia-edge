@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package tech.nodeforia.server.service.install;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.info.BuildProperties;
@@ -13,6 +14,17 @@ import java.util.Properties;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ProjectInfoTest {
+
+    @Test
+    void distributionVersionDoesNotChangeTheDatabaseSchemaVersion() {
+        Properties properties = new Properties();
+        properties.setProperty("version", "0.0.1");
+        ProjectInfo projectInfo = new ProjectInfo(Optional.of(new BuildProperties(properties)));
+
+        assertThat(projectInfo.getProjectVersion()).isEqualTo("0.0.1");
+        assertThat(new DefaultDatabaseSchemaSettingsService(projectInfo, null).getPackageSchemaVersion())
+                .isEqualTo("4.3.1.9");
+    }
 
     @ParameterizedTest
     @CsvSource({

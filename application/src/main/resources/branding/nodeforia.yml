@@ -1,0 +1,38 @@
+#
+# SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+# SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# Bundled defaults for the public UI branding endpoint. To override them, place
+# a copy named nodeforia.yml in the Edge working directory or point
+# UI_BRANDING_CONFIG_FILE to a file on disk, then restart Edge.
+# This file is separate from tb-edge.yml. Use literal public values only.
+ui:
+  branding:
+    platform-name: NodeForIA
+    html-title: NodeForIA
+    assets:
+      logo-main: assets/nodeforia-mark.svg
+      logo-light: assets/nodeforia-mark.svg
+      logo-dark: assets/nodeforia-mark.svg
+      icon-small: assets/nodeforia-mark.svg
+      favicon: assets/nodeforia-mark.svg
+      symbol-icon: mdi:cube-outline
+      login-background: ''
+      app-background: ''
+    colors:
+      primary: '#00594F'
+      secondary: '#00D084'
+      accent: '#C7F000'
+      background: '#0B1F1C'
+      text: '#E5E7EB'
+      sidebar: '#00594F'
+      header: '#00594F'
+      button: '#00D084'
+    external-urls:
+      main-web: https://nodeforia.tech
+      documentation: https://nodeforia.tech/docs
+      support: https://nodeforia.tech/support
+      corporate: https://nodeforia.tech
+      github: ''

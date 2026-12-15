@@ -1,6 +1,6 @@
 {
   "name": "thingsboard",
-  "version": "4.3.1.9EDGE",
+  "version": "0.0.1",
   "scripts": {
     "ng": "ng",
     "start": "node --max_old_space_size=8048 ./node_modules/@angular/cli/bin/ng serve --configuration development --host 0.0.0.0 --open",
@@ -9,7 +9,7 @@
     "compress": "node compress-build.js",
     "build:types": "node generate-types.js",
     "build:icon-metadata": "node generate-icon-metadata.js",
-    "lint": "ng lint",
+    "lint": "eslint \"src/**/*.ts\" \"src/**/*.html\" --suppressions-location eslint-suppressions.json",
     "prepare": "patch-package --error-on-fail"
   },
   "private": true,
