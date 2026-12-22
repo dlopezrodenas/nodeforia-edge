@@ -1,5 +1,6 @@
 # Plan 002 — Secciones jerárquicas de cliente
 ## Archivos y responsabilidades
+- Proyecto del servidor: [NodeForIA Server](https://github.com/dlopezrodenas/platformIoTServer).
 - `application/src/main/java/tech/nodeforia/server/controller/` (SectionController) — endpoints `/api/customer/{customerId}/sections` y `/sections/tree`. Cubre: RF-1, RF-2.
 - `common/data/src/main/java/tech/nodeforia/server/common/data/` (modelo `Section`, `parentSectionId`) — entidad de datos de sección. Cubre: RF-1, RF-3.
 - `dao/` — entidad JPA, DAO y validadores de secciones (integridad de jerarquía, sin ciclos). Cubre: RF-1, RF-3.
