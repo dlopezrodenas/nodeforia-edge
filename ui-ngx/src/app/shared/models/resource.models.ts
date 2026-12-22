@@ -142,6 +142,8 @@ export const imageResourceType = (imageInfo: ImageResourceInfo): ImageResourceTy
 
 export const TB_IMAGE_PREFIX = 'tb-image;';
 export const TB_RESOURCE_PREFIX = 'tb-resource;';
+export const NF_IMAGE_PREFIX = 'nf-image;';
+export const NF_RESOURCE_PREFIX = 'nf-resource;';
 
 export const IMAGES_URL_REGEXP = /\/api\/images\/(tenant|system)\/(.*)/;
 export const IMAGES_URL_PREFIX = '/api/images';
@@ -152,13 +154,15 @@ export const PUBLIC_IMAGES_URL_PREFIX = '/api/images/public';
 
 export const IMAGE_BASE64_URL_PREFIX = 'data:image/';
 
-export const removeTbImagePrefix = (url: string): string => url ? url.replace(TB_IMAGE_PREFIX, '') : url;
-export const removeTbResourcePrefix = (url: string): string => url ? url.replace(TB_RESOURCE_PREFIX, '') : url;
+export const removeTbImagePrefix = (url: string): string => url
+  ? url.replace(NF_IMAGE_PREFIX, '').replace(TB_IMAGE_PREFIX, '') : url;
+export const removeTbResourcePrefix = (url: string): string => url
+  ? url.replace(NF_RESOURCE_PREFIX, '').replace(TB_RESOURCE_PREFIX, '') : url;
 
 export const removeTbImagePrefixFromUrls = (urls: string[]): string[] => urls ? urls.map(url => removeTbImagePrefix(url)) : [];
 
 export const prependTbImagePrefix = (url: string): string => {
-  if (url && !url.startsWith(TB_IMAGE_PREFIX)) {
+  if (url && !url.startsWith(TB_IMAGE_PREFIX) && !url.startsWith(NF_IMAGE_PREFIX)) {
     url = TB_IMAGE_PREFIX + url;
   }
   return url;
@@ -167,7 +171,7 @@ export const prependTbImagePrefix = (url: string): string => {
 export const prependTbImagePrefixToUrls = (urls: string[]): string[] => urls ? urls.map(url => prependTbImagePrefix(url)) : [];
 
 export const prependTbResourcePrefix = (url: string): string => {
-  if (url && !url.startsWith(TB_RESOURCE_PREFIX)) {
+  if (url && !url.startsWith(TB_RESOURCE_PREFIX) && !url.startsWith(NF_RESOURCE_PREFIX)) {
     url = TB_RESOURCE_PREFIX + url;
   }
   return url;
@@ -176,8 +180,8 @@ export const prependTbResourcePrefix = (url: string): string => {
 export const isImageResourceUrl = (url: string): boolean => url && IMAGES_URL_REGEXP.test(url);
 
 export const isJSResourceUrl = (url: string): boolean => url && RESOURCES_URL_REGEXP.test(url);
-export const isJSResource = (url: string): boolean => url?.startsWith(TB_RESOURCE_PREFIX);
-export const isTbImage = (url: string): boolean => url?.startsWith(TB_IMAGE_PREFIX);
+export const isJSResource = (url: string): boolean => url?.startsWith(TB_RESOURCE_PREFIX) || url?.startsWith(NF_RESOURCE_PREFIX);
+export const isTbImage = (url: string): boolean => url?.startsWith(TB_IMAGE_PREFIX) || url?.startsWith(NF_IMAGE_PREFIX);
 
 export const extractParamsFromImageResourceUrl = (url: string): {type: ImageResourceType; key: string} => {
   const res = url.match(IMAGES_URL_REGEXP);

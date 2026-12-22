@@ -7,6 +7,7 @@ import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import tech.nodeforia.common.util.JacksonUtil;
 import tech.nodeforia.server.common.data.EdgeUtils;
 import tech.nodeforia.server.common.data.TbResource;
 import tech.nodeforia.server.common.data.edge.Edge;
@@ -39,7 +40,8 @@ public class ResourceEdgeProcessor extends BaseResourceProcessor implements Reso
             switch (resourceUpdateMsg.getMsgType()) {
                 case ENTITY_CREATED_RPC_MESSAGE:
                 case ENTITY_UPDATED_RPC_MESSAGE:
-                    boolean resourceKeyUpdated = super.saveOrUpdateTbResource(tenantId, tbResourceId, resourceUpdateMsg);
+                    TbResource resource = JacksonUtil.fromString(resourceUpdateMsg.getEntity(), TbResource.class, true);
+                    boolean resourceKeyUpdated = saveOrUpdateTbResource(tenantId, tbResourceId, resource);
                     if (resourceKeyUpdated) {
                         saveEdgeEvent(tenantId, edge.getId(), EdgeEventType.TB_RESOURCE, EdgeEventActionType.UPDATED, tbResourceId, null);
                     }

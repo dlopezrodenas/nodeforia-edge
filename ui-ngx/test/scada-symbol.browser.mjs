@@ -28,7 +28,7 @@ const contentTypes = {
   '.json': 'application/json', '.svg': 'image/svg+xml'
 };
 
-async function openSymbol(t, browser, svg, title) {
+async function openSymbol(t, browser, svg, title, widgetTypeOverride) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
   t.after(() => context.close());
   const image = {
@@ -36,7 +36,7 @@ async function openSymbol(t, browser, svg, title) {
     link: imagePath, descriptor: { mediaType: 'image/svg+xml' }
   };
   const saves = [];
-  const widgetType = JSON.parse(await readFile(new URL(widgetFixture, import.meta.url), 'utf8'));
+  const widgetType = widgetTypeOverride ?? JSON.parse(await readFile(new URL(widgetFixture, import.meta.url), 'utf8'));
   await context.route('**/*', async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -185,6 +185,28 @@ test('Edge SCADA editor preserves existing symbols and initializes new ones', as
       }
     });
   }
+
+  await t.test('synchronized server widget descriptor renders preview', async t => {
+    const serverWidget = JSON.parse(await readFile(new URL(widgetFixture, import.meta.url), 'utf8'));
+    const descriptor = serverWidget.descriptor;
+    const toServer = value => value?.replace(/\btb-/g, 'nf-');
+    serverWidget.descriptor = {
+      ...descriptor,
+      templateHtml: toServer(descriptor.templateHtml),
+      templateCss: toServer(descriptor.templateCss),
+      settingsDirective: toServer(descriptor.settingsDirective),
+      dataKeySettingsDirective: toServer(descriptor.dataKeySettingsDirective),
+      latestDataKeySettingsDirective: toServer(descriptor.latestDataKeySettingsDirective),
+      basicModeDirective: toServer(descriptor.basicModeDirective)
+    };
+    assert.match(serverWidget.descriptor.templateHtml, /<nf-scada-symbol-widget/);
+    const { page } = await openSymbol(t, browser, edgeSvg, 'Synchronized server widget', serverWidget);
+    await page.getByRole('button', { name: /preview/i }).filter({ visible: true }).click();
+    const rendered = page.locator('tb-scada-symbol-widget svg').filter({ has: page.locator('rect, path') }).first();
+    await rendered.waitFor();
+    assert.equal(await rendered.locator('nf\\:metadata, tb\\:metadata').count(), 0);
+    await rendered.locator('[tb\\:tag="background"][fill="#666666"]').waitFor();
+  });
 
   await t.test('invalid XML is not saved', async t => {
     const { page, titleField, saves } = await openSymbol(t, browser, freshSvg, 'Invalid XML');

@@ -68,6 +68,7 @@ import {
 } from '@core/utils';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
+import { normalizeSyncedWidgetDescriptor } from '@shared/models/edge-widget-compat';
 import {
   NotificationHorizontalPosition,
   NotificationType,
@@ -709,29 +710,32 @@ export interface WidgetTypeInstance {
   onDestroy?: () => void;
 }
 
-export const toWidgetInfo = (widgetTypeEntity: WidgetType): WidgetInfo => ({
-  widgetName: widgetTypeEntity.name,
-  fullFqn: fullWidgetTypeFqn(widgetTypeEntity),
-  deprecated: widgetTypeEntity.deprecated,
-  scada: widgetTypeEntity.scada,
-  externalId: widgetTypeEntity.externalId,
-  type: widgetTypeEntity.descriptor.type,
-  sizeX: widgetTypeEntity.descriptor.sizeX,
-  sizeY: widgetTypeEntity.descriptor.sizeY,
-  resources: widgetTypeEntity.descriptor.resources,
-  templateHtml: widgetTypeEntity.descriptor.templateHtml,
-  templateCss: widgetTypeEntity.descriptor.templateCss,
-  controllerScript: widgetTypeEntity.descriptor.controllerScript,
-  settingsForm: widgetTypeEntity.descriptor.settingsForm,
-  dataKeySettingsForm: widgetTypeEntity.descriptor.dataKeySettingsForm,
-  latestDataKeySettingsForm: widgetTypeEntity.descriptor.latestDataKeySettingsForm,
-  settingsDirective: widgetTypeEntity.descriptor.settingsDirective,
-  dataKeySettingsDirective: widgetTypeEntity.descriptor.dataKeySettingsDirective,
-  latestDataKeySettingsDirective: widgetTypeEntity.descriptor.latestDataKeySettingsDirective,
-  hasBasicMode: widgetTypeEntity.descriptor.hasBasicMode,
-  basicModeDirective: widgetTypeEntity.descriptor.basicModeDirective,
-  defaultConfig: widgetTypeEntity.descriptor.defaultConfig
-});
+export const toWidgetInfo = (widgetTypeEntity: WidgetType): WidgetInfo => {
+  const descriptor = normalizeSyncedWidgetDescriptor(widgetTypeEntity.descriptor);
+  return {
+    widgetName: widgetTypeEntity.name,
+    fullFqn: fullWidgetTypeFqn(widgetTypeEntity),
+    deprecated: widgetTypeEntity.deprecated,
+    scada: widgetTypeEntity.scada,
+    externalId: widgetTypeEntity.externalId,
+    type: descriptor.type,
+    sizeX: descriptor.sizeX,
+    sizeY: descriptor.sizeY,
+    resources: descriptor.resources,
+    templateHtml: descriptor.templateHtml,
+    templateCss: descriptor.templateCss,
+    controllerScript: descriptor.controllerScript,
+    settingsForm: descriptor.settingsForm,
+    dataKeySettingsForm: descriptor.dataKeySettingsForm,
+    latestDataKeySettingsForm: descriptor.latestDataKeySettingsForm,
+    settingsDirective: descriptor.settingsDirective,
+    dataKeySettingsDirective: descriptor.dataKeySettingsDirective,
+    latestDataKeySettingsDirective: descriptor.latestDataKeySettingsDirective,
+    hasBasicMode: descriptor.hasBasicMode,
+    basicModeDirective: descriptor.basicModeDirective,
+    defaultConfig: descriptor.defaultConfig
+  };
+};
 
 export const detailsToWidgetInfo = (widgetTypeDetailsEntity: WidgetTypeDetails): WidgetInfo => {
   const widgetInfo = toWidgetInfo(widgetTypeDetailsEntity);

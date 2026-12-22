@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package tech.nodeforia.server.service.cloud.rpc.processor;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import lombok.extern.slf4j.Slf4j;
@@ -10,6 +12,7 @@ import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import tech.nodeforia.common.util.JacksonUtil;
 import tech.nodeforia.server.common.data.EdgeUtils;
+import tech.nodeforia.server.common.data.EntityType;
 import tech.nodeforia.server.common.data.ResourceType;
 import tech.nodeforia.server.common.data.StringUtils;
 import tech.nodeforia.server.common.data.TbResource;
@@ -19,10 +22,8 @@ import tech.nodeforia.server.common.data.id.TbResourceId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.page.PageDataIterable;
 import tech.nodeforia.server.gen.edge.v1.ResourceUpdateMsg;
-import tech.nodeforia.server.gen.edge.v1.UpdateMsgType;
 import tech.nodeforia.server.gen.edge.v1.UplinkMsg;
 import tech.nodeforia.server.queue.util.TbCoreComponent;
-import tech.nodeforia.server.service.edge.EdgeMsgConstructorUtils;
 import tech.nodeforia.server.service.edge.rpc.processor.resource.BaseResourceProcessor;
 
 import java.util.UUID;
@@ -39,13 +40,13 @@ public class ResourceCloudProcessor extends BaseResourceProcessor {
             switch (resourceUpdateMsg.getMsgType()) {
                 case ENTITY_CREATED_RPC_MESSAGE:
                 case ENTITY_UPDATED_RPC_MESSAGE:
-                    TbResource tbResource = JacksonUtil.fromString(resourceUpdateMsg.getEntity(), TbResource.class, true);
+                    TbResource tbResource = readResource(resourceUpdateMsg);
                     if (tbResource == null) {
                         throw new RuntimeException("[{" + tenantId + "}] resourceUpdateMsg {" + resourceUpdateMsg + "} cannot be converted to tb resource");
                     }
                     deleteSystemResourceIfAlreadyExists(tbResourceId, tbResource.getResourceType(), tbResource.getResourceKey());
                     Pair<Boolean, TbResourceId> resultPair = renamePreviousResource(tenantId, tbResourceId, tbResource.getResourceType(), tbResource.getResourceKey());
-                    super.saveOrUpdateTbResource(tenantId, tbResourceId, resourceUpdateMsg);
+                    saveOrUpdateTbResource(tenantId, tbResourceId, tbResource);
                     if (resultPair.getFirst()) {
                         edgeCtx.getResourceService().deleteResource(tenantId, resultPair.getSecond(), true);
                     }
@@ -63,6 +64,16 @@ public class ResourceCloudProcessor extends BaseResourceProcessor {
             cloudSynchronizationManager.getSync().remove();
         }
         return Futures.immediateFuture(null);
+    }
+
+    private TbResource readResource(ResourceUpdateMsg message) {
+        String entity = message.getEntity();
+        JsonNode payload = JacksonUtil.toJsonNode(entity);
+        if (payload != null && payload.path("id") instanceof ObjectNode id && "NF_RESOURCE".equals(id.path("entityType").asText())) {
+            id.put("entityType", EntityType.TB_RESOURCE.name());
+            entity = payload.toString();
+        }
+        return JacksonUtil.fromString(entity, TbResource.class, true);
     }
 
     private Pair<Boolean, TbResourceId> renamePreviousResource(TenantId tenantId, TbResourceId tbResourceId, ResourceType resourceType, String resourceKey) {
@@ -94,8 +105,16 @@ public class ResourceCloudProcessor extends BaseResourceProcessor {
             case ADDED, UPDATED -> {
                 TbResource tbResource = edgeCtx.getResourceService().findResourceById(cloudEvent.getTenantId(), tbResourceId);
                 if (tbResource != null) {
-                    UpdateMsgType msgType = getUpdateMsgType(cloudEvent.getAction());
-                    ResourceUpdateMsg resourceUpdateMsg = EdgeMsgConstructorUtils.constructResourceUpdatedMsg(msgType, tbResource);
+                    ObjectNode payload = (ObjectNode) JacksonUtil.valueToTree(tbResource);
+                    // The receiver takes the UUID from protobuf; the redundant JSON type differs between peers.
+                    payload.remove("id");
+                    UUID resourceUuid = tbResourceId.getId();
+                    ResourceUpdateMsg resourceUpdateMsg = ResourceUpdateMsg.newBuilder()
+                            .setMsgType(getUpdateMsgType(cloudEvent.getAction()))
+                            .setIdMSB(resourceUuid.getMostSignificantBits())
+                            .setIdLSB(resourceUuid.getLeastSignificantBits())
+                            .setEntity(payload.toString())
+                            .build();
                     return UplinkMsg.newBuilder()
                             .setUplinkMsgId(EdgeUtils.nextPositiveInt())
                             .addResourceUpdateMsg(resourceUpdateMsg)
