@@ -1,8 +1,8 @@
 # Spec 001 — Base del fork y rebranding
 
-Estado: aprobada
+Estado: implementada
 
-La aprobación y las decisiones de identidad y alcance documental se confirmaron en conversación. La implementación de Edge no está validada. `0d2340f54` se conserva únicamente como procedencia documental; las evidencias del servidor no son resultados de Edge. Para la aceptación de T10, se aprobó sustituir esa revisión por la versión actual del servidor NodeForIA, cuya identidad exacta debe verificarse y fijarse antes de la prueba. Véanse el [plan local](plan.md) y las [tareas locales](tasks.md).
+La implementación de Edge queda validada en la pareja fijada de T10: Server `0.7.2-DEV` (revisión `c5d8b690…`, imagen `sha256:c31c178e…`) y DEB Edge `0.0.1-1` (revisión `1deded73e5`, SHA-256 `8d5ed8cf…`). `0d2340f54` se conserva únicamente como procedencia documental; las evidencias del servidor no son resultados de Edge. Véanse el [plan local](plan.md) y las [tareas locales](tasks.md).
 
 ## Contexto y objetivo
 
@@ -59,4 +59,4 @@ Dar a Edge una identidad propia, **NodeForIA**, sin interrumpir instalaciones, s
 
 ## Dudas abiertas
 
-- Ninguna sobre las decisiones aprobadas. Cualquier incompatibilidad descubierta requiere aprobación antes de modificar el contrato.
+- Ninguna. La compatibilidad RPC y la aceptación del editor SCADA quedaron acreditadas en la pareja fijada.

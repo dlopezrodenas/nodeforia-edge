@@ -1,6 +1,6 @@
 # Paridad de especificaciones NodeForIA ↔ Edge
 
-Referencia: `nodeforia` en `0d2340f54`. Las 17 especificaciones están importadas; ninguna se declara validada en Edge. Los IDs RF se conservan dentro de su spec. El ejemplo 000 no es una entrega.
+Referencia: `nodeforia` en `0d2340f54`. Las 17 especificaciones están importadas; la spec 001 queda validada en Edge en la pareja fijada de T10 y el resto no se declara validado. Los IDs RF se conservan dentro de su spec. El ejemplo 000 no es una entrega.
 
 | Spec | Ámbito | Punto de partida Edge |
 |---|---|---|
