@@ -29,7 +29,9 @@ EOF
         echo "RUN jar xf /usr/share/tb-edge/bin/tb-edge.jar && rm $target && jar cMf0 /usr/share/tb-edge/bin/tb-edge.jar ."
         ;;
     esac >> "$tmp/Dockerfile"
-    echo "RUN bash /usr/bin/verify-edge.sh /usr/bin/start-$name.sh" >> "$tmp/Dockerfile"
+    scripts="/usr/bin/start-$name.sh"
+    if [[ $name == tb-edge ]]; then scripts+=" /usr/bin/install-tb-edge.sh"; fi
+    echo "RUN bash /usr/bin/verify-edge.sh $scripts" >> "$tmp/Dockerfile"
     if docker build --progress=plain "$tmp" > "$tmp/log" 2>&1 || ! grep -q 'Invalid Edge package:' "$tmp/log"; then
       tail -20 "$tmp/log"
       exit 1

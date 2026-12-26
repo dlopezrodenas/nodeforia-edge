@@ -31,5 +31,7 @@ RUN chmod a+x /tmp/*.sh \
     chmod 555 ${pkg.installFolder}/bin/${pkg.name}.jar
 
 USER ${pkg.user}
+COPY verify-edge.sh /usr/bin/
+RUN bash /usr/bin/verify-edge.sh /usr/bin/start-tb-edge-node.sh
 
 CMD ["start-tb-edge-node.sh"]

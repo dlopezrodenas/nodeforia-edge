@@ -76,6 +76,10 @@
                             <outputDirectory>${project.build.directory}/docker-tb-edge</outputDirectory>
                             <resources>
                                 <resource>
+                                    <directory>../docker</directory>
+                                    <filtering>false</filtering>
+                                </resource>
+                                <resource>
                                     <directory>docker</directory>
                                     <filtering>true</filtering>
                                 </resource>

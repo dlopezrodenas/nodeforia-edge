@@ -47,6 +47,8 @@ RUN echo 'networkaddress.cache.ttl=60' >> /etc/java-17-openjdk/security/java.sec
     && chmod 555 ${pkg.installFolder}/bin/${pkg.name}.jar
 
 USER ${pkg.user}
+COPY verify-edge.sh /usr/bin/
+RUN bash /usr/bin/verify-edge.sh /usr/bin/start-tb-edge.sh /usr/bin/install-tb-edge.sh /usr/bin/upgrade-tb-edge.sh
 
 EXPOSE 8080
 EXPOSE 1883
