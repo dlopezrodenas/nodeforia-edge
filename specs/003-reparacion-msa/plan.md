@@ -1,6 +1,8 @@
 # Plan Edge 003 — Microservicios y black-box
 
-Estado: plan de la [adaptación aprobada](spec.md), pendiente de ejecución. [Plan histórico](plan-servidor.md) · [Tareas Edge](tasks.md).
+Estado: en ejecución. [Adaptación aprobada](spec.md) · [Plan histórico](plan-servidor.md) · [Tareas Edge](tasks.md).
+
+Decisión de ejecución: `EdgeStackTest` y `EdgeBlackBoxTest` son las puertas JUnit de Maven. La orquestación `EdgeStack`, los clientes y las comprobaciones residen en Python 3 junto al POM, siguiendo el patrón de 002 para no añadir librerías Docker. Se transforma el JSON de `docker compose config` en un directorio nuevo en lugar de copiar directorios de datos del operador. La configuración de HAProxy está en `src/test/resources/`. La puerta CI es un script local para runners con la imagen coordinada ya disponible.
 
 ## 1. Contraste del 2026-12-26
 

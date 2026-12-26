@@ -11,16 +11,19 @@
   - 2026-12-26, WSL, rama independiente de `9280e2514a`, DEB 001 `8d5ed8cf…`, Server `c5d8b690` imagen `c31c178e…`. `msa/test-images.sh` fallaba sin ID. Reactor `msa` con `-Ddocker.repo=nf003-o37xlm -Ddockerfile.skip=false` reconstruyó ambas imágenes (`be84f689…`, `8de743b2…`), Java 17 y 25. `bash msa/test-images.sh nf003-o37xlm 0.0.1` pasó y la etiqueta `stale` apuntando al otro ID fue rechazada.
   - Preparar rama `003-reparacion-msa` sobre base acordada sin arrastrar trabajo pendiente de 002. Registrar revisiones, entornos, etiquetas y un control con imagen obsoleta.
   - Hecho cuando: el build fuerza reconstrucción de ambos contextos y se detecta un ID distinto al construido sin sobrescribir imágenes ajenas.
-- [ ] **T2. Verificar el paquete dentro de ambas imágenes (30 min).** RF-2, RF-3
+- [x] **T2. Verificar el paquete dentro de ambas imágenes (30 min).** RF-2, RF-3
+  - WSL 2026-12-26. Sin verificador se aceptaba el contexto y fallaba el control negativo. `bash msa/test-packaging.sh nf003-o37xlm 0.0.1`: 12/12 rechazos (JAR, lanzador, aplicación, instalador, biblioteca indexada y ruta para cada imagen). `bash msa/test-images.sh nf003-o37xlm 0.0.1`: 2/2 (`9297639b…`, `2f4752f9…`).
   - Probar paquetes dañados en copias temporales e incorporar la comprobación compartida a ambos Dockerfiles.
   - Hecho cuando: los dos builds correctos pasan y cada variante negativa del plan §4 falla durante la construcción con causa identificable.
 - [ ] **T3. Comprobar instalación y arranque por imagen (25 min).** RF-1, RF-2
   - Ejecutar los entrypoints reales con datos desechables y registrar versión de Java, salida de instalación y acceso HTTP.
   - Hecho cuando: ambos sirven UI y API, sin errores de JVM, lanzador o classpath, y se conservan los hashes de los artefactos.
 - [ ] **T4. Hacer portátil la secuencia Compose (25 min).** RF-5
+  - WSL 2026-12-26. Rojo: `compose-utils.sh` no encontrado al invocar desde otra carpeta. Verde: `bash msa/test-compose.sh` → `COMPOSE_OK` con Compose v5.6.1 (seis configuraciones y perfil inválido). Falta Linux nativo.
   - Reproducir CRLF, ruta con espacios y perfil inválido. Revisar reglas LF, scripts y selección de ficheros.
   - Hecho cuando: en copias limpias Linux y WSL pasan sintaxis y configuración de ambos perfiles sin conversión manual y se rechaza el perfil inválido.
-- [ ] **T5. Activar la suite y validar su topología (30 min).** RF-4, RF-5
+- [x] **T5. Activar la suite y validar su topología (30 min).** RF-4, RF-5
+  - WSL 2026-12-26. Antes: proyecto ausente del reactor. `mvn -pl msa/edge-black-box-tests -am clean install -DblackBoxTests.skip=false -Dtest=EdgeStackTest` con JDK 17 y `-Dmaven.gitcommitid.skip=true`: 1/1. `-Dtest=NoSuchCase` falló como se esperaba. `python3 -B -m unittest discover -s msa/edge-black-box-tests -v`: 6/6, incluidos puertos, réplicas, datos previos, almacenamiento y denegaciones. El Compose de uso normal conserva tres nodos.
   - Añadir módulo Maven optativo, pruebas de selección de perfil y validación de configuración. Preparar recursos con un nodo y proxy.
   - Hecho cuando: la ejecución explícita descubre pruebas, falla con selección vacía, réplica extra, exposición directa o puerto ocupado y no cambia el Compose normal.
 - [ ] **T6. Ejecutar el escenario postgres por HAProxy (30 min).** RF-4, RF-5

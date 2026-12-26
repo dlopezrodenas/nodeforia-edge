@@ -48,6 +48,18 @@
     </modules>
 
     <profiles>
+        <profile>
+            <id>edge-black-box</id>
+            <activation>
+                <property>
+                    <name>blackBoxTests.skip</name>
+                    <value>false</value>
+                </property>
+            </activation>
+            <modules>
+                <module>edge-black-box-tests</module>
+            </modules>
+        </profile>
         <!-- Activated by -Dpkg.skip.deb=true. Skips the .deb enforce/copy executions. -->
         <profile>
             <id>skip-deb</id>

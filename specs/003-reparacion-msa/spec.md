@@ -1,6 +1,6 @@
 # Spec 003 — Reparación de microservicios y black-box
 
-Estado Edge: adaptación aprobada el 2026-12-26; pendiente de implementación y validación.
+Estado Edge: adaptación aprobada el 2026-12-26; implementación y validación en curso.
 
 ## Alcance aprobado para Edge
 

@@ -10,9 +10,47 @@ import unittest
 from pathlib import Path
 
 from edge_stack import topology, validate, reserve_directory, check_port
+from acceptance import compare_samples, storage_query
+from edge_api import Client
+from unittest.mock import patch
+from urllib.error import HTTPError
 
 
 class EdgeStackTest(unittest.TestCase):
+    def test_denial_requires_a_real_access_denial(self):
+        client = Client("127.0.0.1")
+        for code in (403, 404, 401, 500):
+            with patch("edge_api.urlopen", side_effect=HTTPError("", code, "", {}, None)):
+                if code in (403, 404):
+                    client.require_denied("device/test")
+                else:
+                    with self.assertRaises(RuntimeError):
+                        client.require_denied("device/test")
+        with patch("edge_api.urlopen") as mock:
+            mock.return_value.__enter__.return_value.status = 200
+            with self.assertRaises(RuntimeError):
+                client.require_denied("device/test")
+
+    def test_storage_probe(self):
+        device = "be905160-9e13-11ee-95ce-7fbe33660b1e"
+        sample = {"ts": 1704067200000, "value": 23}
+        sql = storage_query("postgres", device, sample)
+        cql = storage_query("hybrid", device, sample)
+        self.assertIn("key_dictionary", sql)
+        self.assertIn("thingsboard.ts_kv_cf", cql)
+        for query in (sql, cql):
+            for value in (device, "nf003", "1704067200000"):
+                self.assertIn(value, query)
+        with self.assertRaises(ValueError):
+            storage_query("hybrid", "invalid", sample)
+
+    def test_exact_delivery(self):
+        samples = [{"ts": 1001, "value": "23"}, {"ts": 1002, "value": "24"}]
+        self.assertTrue(compare_samples(samples, list(reversed(samples))))
+        self.assertFalse(compare_samples(samples, samples[:1]))
+        self.assertFalse(compare_samples(samples, samples + samples[:1]))
+        self.assertFalse(compare_samples(samples, [samples[0], {"ts": 1002, "value": "23"}]))
+
     def test_profiles(self):
         for profile in ("postgres", "hybrid"):
             config = topology(profile, "sample", {}, 0, 0)
