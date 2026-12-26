@@ -1,10 +1,23 @@
 # Spec 003 — Reparación de microservicios y black-box
 
-Estado Edge: importada; pendiente de contraste y validación.
+Estado Edge: adaptación aprobada el 2026-12-26; pendiente de implementación y validación.
 
-**Aplicación a Edge.** Mapear los servicios del servidor a los desplegables reales tb-edge, tb-edge-node y web-ui; identificar los que solo residen en nube.
+## Alcance aprobado para Edge
 
-**Aceptación adicional en Edge.** Levantar el compose de Edge en un entorno desechable y verificar acceso, persistencia tras reinicio y enlace con NodeForIA.
+Los siguientes criterios sustituyen para Edge los equivalentes históricos de abajo. Se conservan las historias, requisitos no funcionales, casos límite y exclusiones del original. [Contraste y plan](plan.md) · [Tareas](tasks.md).
+
+- RF-1: CUANDO se construyan las imágenes de Edge, EL SISTEMA generará `tb-edge` y `tb-edge-node` y ambas arrancarán con la interfaz integrada accesible. Los servicios independientes `web-ui`, `js-executor`, `vc-executor` y `nf-node` pertenecen al despliegue Server.
+- RF-2: CUANDO arranque cada imagen Edge, EL SISTEMA ejecutará la instalación y la aplicación con un runtime Java compatible, sin errores de JVM ni de classpath. Se excluye el contenedor `vc-executor` local, no la comprobación de runtime.
+- RF-3: SI falta el JAR, el lanzador, una clase de entrada o una dependencia necesaria, o hay una ruta de arranque sin resolver, ENTONCES EL SISTEMA rechazará la construcción de la imagen afectada antes de desplegarla.
+- RF-4: CUANDO se ejecute la suite black-box de Edge, EL SISTEMA expondrá HAProxy al cliente de pruebas como única entrada de Edge, con una instancia de cada servicio requerido y un único nodo Edge.
+- RF-5: MIENTRAS se trabaje en Linux nativo o WSL, EL SISTEMA permitirá construir, instalar, arrancar, probar y detener el stack con la misma secuencia de comandos.
+- RF-6: CUANDO se seleccione el perfil híbrido, EL SISTEMA superará los mismos escenarios que con PostgreSQL y conservará la telemetría en Cassandra tras el reinicio.
+
+**Cierre Edge:** build de ambas imágenes, suite Maven propia con casos efectivamente ejecutados en `postgres` e `hybrid` y arranque manual contrastado en Linux nativo y WSL. En un entorno desechable se verificará acceso por HAProxy, escritura y lectura de datos ficticios antes y después del reinicio y sincronización observable con NodeForIA. Registrar versiones, resultados y pruebas negativas por RF en `tasks.md`.
+
+---
+
+## Referencia histórica de Server (no acredita Edge)
 
 Los requisitos siguientes son la referencia funcional del servidor. Versiones, rutas, resultados y cierres históricos se refieren a NodeForIA. Véanse el [plan local](plan.md) y las [tareas locales](tasks.md).
 Estado histórico en NodeForIA: implementada
