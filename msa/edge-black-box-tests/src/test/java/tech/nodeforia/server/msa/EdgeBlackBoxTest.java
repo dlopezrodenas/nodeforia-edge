@@ -5,12 +5,9 @@ package tech.nodeforia.server.msa;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 class EdgeBlackBoxTest {
     @Test
     void verifyEdgeThroughProxy() throws Exception {
-        assertEquals(0, new ProcessBuilder("python3", "-B", "acceptance.py", System.getProperty("database"))
-                .inheritIO().start().waitFor());
+        EdgeStackTest.run("python3", "-B", "acceptance.py", System.getProperty("database"));
     }
 }

@@ -18,16 +18,29 @@ def smoke(network, cloud, name):
         args = env_args(settings)
         if name == "tb-edge-node":
             args += ["-v", f"{ROOT}/docker-edge/tb-edge/conf:/config:ro"]
-            docker("run", "--rm", "--network", network, *args, "-e", "INSTALL_TB_EDGE=true", image)
+            installer = start(stack, label + "-install", network, *args, "-e", "INSTALL_TB_EDGE=true", image)
+            if docker("wait", installer, timeout=900) != "0":
+                raise RuntimeError("Node installation failed")
         cid = start(stack, label, network, "-p", "127.0.0.1::9090", *args, image)
         client = Client(docker("port", cid, "9090/tcp"))
 
-        def ready():
+        def running():
             if docker("inspect", "-f", "{{.State.Running}}", cid) != "true":
                 raise RuntimeError("Edge exited during startup")
+            return True
+
+        def ready():
+            running()
             return client.login()
 
         try:
+            if name == "tb-edge":
+                def installed():
+                    running()
+                    return docker("exec", cid, "sh", "-c",
+                                  "test -f /data/.firstlaunch && echo installed", check=False)
+                wait_for(installed, "Standalone installation", 900)
+            print("INSTALL_OK", name, flush=True)
             wait_for(ready, name, 600)
             client.check_ui()
             print("SMOKE_OK", name, image, flush=True)

@@ -106,9 +106,13 @@ class EdgeStack:
             cassandra = self.cid("cassandra")
             wait_for(lambda: "system_schema" in docker("exec", cassandra, "cqlsh", "-e",
                                                        "DESCRIBE KEYSPACES", check=False), "Cassandra")
-        output = self.compose("run", "--rm", "-T", "--no-deps", "-e", "INSTALL_TB_EDGE=true", "tb-edge1")
+        # Schema creation and widget import can take longer than a regular Compose operation.
+        print("INSTALL_START", profile, flush=True)
+        output = self.compose("run", "--rm", "-T", "--no-deps", "-e", "INSTALL_TB_EDGE=true",
+                              "tb-edge1", timeout=900)
         if "Installation finished successfully!" not in output:
             raise RuntimeError("Missing installation confirmation")
+        print("INSTALL_OK", profile, flush=True)
         self.compose("up", "-d", "tb-edge1", "haproxy")
         self.node = self.cid("tb-edge1")
         docker("network", "connect", network, self.node)
