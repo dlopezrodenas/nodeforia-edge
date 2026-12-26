@@ -7,28 +7,7 @@
 
 set -e
 
-source compose-utils.sh
-
-COMPOSE_VERSION=$(composeVersion) || exit $?
-
-ADDITIONAL_COMPOSE_ARGS=$(additionalComposeArgs) || exit $?
-
-ADDITIONAL_CACHE_ARGS=$(additionalComposeCacheArgs) || exit $?
-
-ADDITIONAL_COMPOSE_MONITORING_ARGS=$(additionalComposeMonitoringArgs) || exit $?
-
-COMPOSE_ARGS="\
-      -f docker-compose.yml ${ADDITIONAL_CACHE_ARGS} ${ADDITIONAL_COMPOSE_ARGS} ${ADDITIONAL_COMPOSE_MONITORING_ARGS} \
-      stop"
-
-case $COMPOSE_VERSION in
-    V2)
-        docker compose $COMPOSE_ARGS
-    ;;
-    V1)
-        docker-compose $COMPOSE_ARGS
-    ;;
-    *)
-        # unknown option
-    ;;
-esac
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+source ./compose-utils.sh
+prepareCompose "$@"
+"${COMPOSE[@]}" stop

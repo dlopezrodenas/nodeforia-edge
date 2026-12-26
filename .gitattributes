@@ -1,0 +1,7 @@
+docker-edge/*.sh text eol=lf
+docker-edge/*.env text eol=lf
+docker-edge/.env text eol=lf
+docker-edge/tb-edge/conf/*.conf text eol=lf
+msa/**/*.sh text eol=lf
+msa/**/Dockerfile text eol=lf
+msa/**/docker/*.conf text eol=lf

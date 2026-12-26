@@ -5,6 +5,26 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+function prepareCompose() {
+    local database cache monitoring
+    database=$(additionalComposeArgs) || return 1
+    cache=$(additionalComposeCacheArgs) || return 1
+    monitoring=$(additionalComposeMonitoringArgs) || return 1
+    case "$(composeVersion)" in
+        V2) COMPOSE=(docker compose) ;;
+        V1) COMPOSE=(docker-compose --compatibility) ;;
+        *) return 1 ;;
+    esac
+    # These selectors only emit allowlisted "-f filename" pairs.
+    local -a files
+    read -ra files <<< "$cache $database $monitoring"
+    COMPOSE+=(-f docker-compose.yml "${files[@]}")
+    if [[ ${1:-} == --config-only ]]; then
+        "${COMPOSE[@]}" config --quiet
+        exit $?
+    fi
+}
+
 function additionalComposeArgs() {
     source .env
     ADDITIONAL_COMPOSE_ARGS=""
