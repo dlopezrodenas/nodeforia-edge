@@ -7,7 +7,8 @@
 - [x] **T0. Contrastar alcance y aprobar diferencias con Server.** RF-1–6
   - Hecho cuando: cada RF identifica su equivalente local o exclusión aprobada.
   - 2026-12-26: contraste estático de `0d2340f54` y `ef8291306` con Edge `9280e2514a` en [plan §1](plan.md). Adaptación aprobada por el usuario. Fallo de sintaxis en WSL reproducido en `compose-utils.sh:8`. No se han validado imágenes ni despliegues de 003.
-- [ ] **T1. Aislar la construcción y fijar la pareja de prueba (20 min).** RF-1, RF-5
+- [x] **T1. Aislar la construcción y fijar la pareja de prueba (20 min).** RF-1, RF-5
+  - 2026-12-26, WSL, rama independiente de `9280e2514a`, DEB 001 `8d5ed8cf…`, Server `c5d8b690` imagen `c31c178e…`. `msa/test-images.sh` fallaba sin ID. Reactor `msa` con `-Ddocker.repo=nf003-o37xlm -Ddockerfile.skip=false` reconstruyó ambas imágenes (`be84f689…`, `8de743b2…`), Java 17 y 25. `bash msa/test-images.sh nf003-o37xlm 0.0.1` pasó y la etiqueta `stale` apuntando al otro ID fue rechazada.
   - Preparar rama `003-reparacion-msa` sobre base acordada sin arrastrar trabajo pendiente de 002. Registrar revisiones, entornos, etiquetas y un control con imagen obsoleta.
   - Hecho cuando: el build fuerza reconstrucción de ambos contextos y se detecta un ID distinto al construido sin sobrescribir imágenes ajenas.
 - [ ] **T2. Verificar el paquete dentro de ambas imágenes (30 min).** RF-2, RF-3

@@ -119,6 +119,9 @@
                             <workingDirectory>${project.build.directory}/docker-tb-edge-node</workingDirectory>
                             <arguments>
                                 <argument>build</argument>
+                                <argument>--no-cache</argument>
+                                <argument>--iidfile</argument>
+                                <argument>${project.build.directory}/image.id</argument>
                                 <argument>-t</argument>
                                 <argument>${docker.repo}/${docker.name}:latest</argument>
                                 <argument>.</argument>
