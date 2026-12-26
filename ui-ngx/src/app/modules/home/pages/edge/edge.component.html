@@ -179,6 +179,14 @@
     </div>
     <fieldset [disabled]="(isLoading$ | async) || !isEdit">
       <mat-form-field class="mat-block">
+        <mat-label translate>section.section</mat-label>
+        <mat-select formControlName="sectionId">
+          <mat-option *ngFor="let option of sectionOptions" [value]="option.value">
+            {{ option.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field class="mat-block">
         <mat-label translate>edge.label</mat-label>
         <input matInput formControlName="label">
         <mat-error *ngIf="entityForm.get('label').hasError('maxlength')">

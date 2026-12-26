@@ -5,8 +5,12 @@ package tech.nodeforia.server.dao.model.sql;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -19,11 +23,14 @@ import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.DeviceId;
 import tech.nodeforia.server.common.data.id.DeviceProfileId;
 import tech.nodeforia.server.common.data.id.OtaPackageId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.dao.model.BaseVersionedEntity;
 import tech.nodeforia.server.dao.model.ModelConstants;
 import tech.nodeforia.server.dao.util.mapping.JsonConverter;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Data
@@ -67,6 +74,11 @@ public abstract class AbstractDeviceEntity<T extends Device> extends BaseVersion
     @Column(name = ModelConstants.EXTERNAL_ID_PROPERTY, columnDefinition = "uuid")
     private UUID externalId;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = ModelConstants.DEVICE_SECTION_TABLE_NAME, joinColumns = @JoinColumn(name = "device_id"))
+    @Column(name = ModelConstants.SECTION_ID_PROPERTY, columnDefinition = "uuid")
+    private Set<UUID> sectionIds = new LinkedHashSet<>();
+
     public AbstractDeviceEntity() {
         super();
     }
@@ -96,6 +108,9 @@ public abstract class AbstractDeviceEntity<T extends Device> extends BaseVersion
         if (device.getExternalId() != null) {
             this.externalId = device.getExternalId().getId();
         }
+        if (device.getSectionIds() != null) {
+            device.getSectionIds().forEach(sectionId -> this.sectionIds.add(sectionId.getId()));
+        }
     }
 
     public AbstractDeviceEntity(AbstractDeviceEntity<T> deviceEntity) {
@@ -111,6 +126,7 @@ public abstract class AbstractDeviceEntity<T extends Device> extends BaseVersion
         this.firmwareId = deviceEntity.getFirmwareId();
         this.softwareId = deviceEntity.getSoftwareId();
         this.externalId = deviceEntity.getExternalId();
+        this.sectionIds = new LinkedHashSet<>(deviceEntity.getSectionIds());
     }
 
     protected Device toDevice() {
@@ -139,6 +155,9 @@ public abstract class AbstractDeviceEntity<T extends Device> extends BaseVersion
         device.setAdditionalInfo(additionalInfo);
         if (externalId != null) {
             device.setExternalId(new DeviceId(externalId));
+        }
+        if (sectionIds != null) {
+            sectionIds.forEach(sectionId -> device.getSectionIds().add(new SectionId(sectionId)));
         }
         return device;
     }

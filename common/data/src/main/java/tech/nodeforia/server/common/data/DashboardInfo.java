@@ -14,7 +14,10 @@ import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.validation.Length;
 import tech.nodeforia.server.common.data.validation.NoXss;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -30,6 +33,7 @@ public class DashboardInfo extends BaseData<DashboardId> implements HasName, Has
     private String image;
     @Valid
     private Set<ShortCustomerInfo> assignedCustomers;
+    private List<DashboardSectionAssignment> sectionAssignments;
     private boolean mobileHide;
     private Integer mobileOrder;
 
@@ -50,6 +54,12 @@ public class DashboardInfo extends BaseData<DashboardId> implements HasName, Has
         this.title = dashboardInfo.getTitle();
         this.image = dashboardInfo.getImage();
         this.assignedCustomers = dashboardInfo.getAssignedCustomers();
+        this.sectionAssignments = dashboardInfo.getSectionAssignments() != null ? dashboardInfo.getSectionAssignments().stream().map(assignment -> {
+            DashboardSectionAssignment copy = new DashboardSectionAssignment();
+            copy.setCustomerId(assignment.getCustomerId());
+            copy.setSectionIds(assignment.getSectionIds() != null ? new LinkedHashSet<>(assignment.getSectionIds()) : new LinkedHashSet<>());
+            return copy;
+        }).toList() : null;
         this.mobileHide = dashboardInfo.isMobileHide();
         this.mobileOrder = dashboardInfo.getMobileOrder();
         this.version = dashboardInfo.getVersion();
@@ -104,6 +114,15 @@ public class DashboardInfo extends BaseData<DashboardId> implements HasName, Has
 
     public void setAssignedCustomers(Set<ShortCustomerInfo> assignedCustomers) {
         this.assignedCustomers = assignedCustomers;
+    }
+
+    @Schema(description = "Section assignments per customer.")
+    public List<DashboardSectionAssignment> getSectionAssignments() {
+        return sectionAssignments;
+    }
+
+    public void setSectionAssignments(List<DashboardSectionAssignment> sectionAssignments) {
+        this.sectionAssignments = sectionAssignments;
     }
 
     @Schema(description = "Hide dashboard from mobile devices. Useful if the dashboard is not designed for small screens.", accessMode = Schema.AccessMode.READ_ONLY)
@@ -167,9 +186,21 @@ public class DashboardInfo extends BaseData<DashboardId> implements HasName, Has
         ShortCustomerInfo customerInfo = customer.toShortCustomerInfo();
         if (this.assignedCustomers != null && this.assignedCustomers.contains(customerInfo)) {
             this.assignedCustomers.remove(customerInfo);
+            removeSectionAssignments(customerInfo.getCustomerId());
             return true;
         } else {
             return false;
+        }
+    }
+
+    public void removeSectionAssignments(CustomerId customerId) {
+        if (sectionAssignments == null || customerId == null) {
+            return;
+        }
+        sectionAssignments = new ArrayList<>(sectionAssignments);
+        sectionAssignments.removeIf(assignment -> customerId.equals(assignment.getCustomerId()));
+        if (sectionAssignments.isEmpty()) {
+            sectionAssignments = null;
         }
     }
 
@@ -200,6 +231,7 @@ public class DashboardInfo extends BaseData<DashboardId> implements HasName, Has
                 && Objects.equals(title, that.title)
                 && Objects.equals(image, that.image)
                 && Objects.equals(assignedCustomers, that.assignedCustomers)
+                && Objects.equals(sectionAssignments, that.sectionAssignments)
                 && Objects.equals(mobileOrder, that.mobileOrder);
     }
 
@@ -210,6 +242,8 @@ public class DashboardInfo extends BaseData<DashboardId> implements HasName, Has
         builder.append(tenantId);
         builder.append(", title=");
         builder.append(title);
+        builder.append(", sectionAssignments=");
+        builder.append(sectionAssignments);
         builder.append("]");
         return builder.toString();
     }

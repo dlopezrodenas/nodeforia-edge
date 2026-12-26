@@ -13,7 +13,9 @@ import tech.nodeforia.server.common.data.User;
 import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.security.Authority;
+import tech.nodeforia.server.common.data.security.UserRole;
 import tech.nodeforia.server.dao.customer.CustomerDao;
+import tech.nodeforia.server.dao.section.SectionAssignmentService;
 import tech.nodeforia.server.exception.DataValidationException;
 import tech.nodeforia.server.dao.model.ModelConstants;
 import tech.nodeforia.server.dao.service.DataValidator;
@@ -37,6 +39,9 @@ public class UserDataValidator extends DataValidator<User> {
     @Autowired
     @Lazy
     private TenantService tenantService;
+
+    @Autowired
+    private SectionAssignmentService sectionAssignmentService;
 
     @Override
     protected void validateCreate(TenantId tenantId, User user) {
@@ -75,6 +80,9 @@ public class UserDataValidator extends DataValidator<User> {
         if (authority == null) {
             throw new DataValidationException("User authority isn't defined!");
         }
+        if (user.getUserRole() == null) {
+            user.setUserRole(resolveDefaultRole(authority));
+        }
         TenantId tenantId = user.getTenantId();
         if (tenantId == null) {
             tenantId = TenantId.fromUUID(ModelConstants.NULL_UUID);
@@ -92,6 +100,12 @@ public class UserDataValidator extends DataValidator<User> {
                         || !customerId.getId().equals(ModelConstants.NULL_UUID)) {
                     throw new DataValidationException("System administrator can't be assigned neither to tenant nor to customer!");
                 }
+                if (sectionAssignmentService.hasDirectSections(user.getSectionIds())) {
+                    throw new DataValidationException("System administrator can't be assigned to sections!");
+                }
+                if (user.getUserRole() != UserRole.SYSADMIN) {
+                    throw new DataValidationException("System administrator should have SYSADMIN role!");
+                }
                 break;
             case TENANT_ADMIN:
                 if (tenantId.getId().equals(ModelConstants.NULL_UUID)) {
@@ -99,12 +113,25 @@ public class UserDataValidator extends DataValidator<User> {
                 } else if (!customerId.getId().equals(ModelConstants.NULL_UUID)) {
                     throw new DataValidationException("Tenant administrator can't be assigned to customer!");
                 }
+                if (sectionAssignmentService.hasDirectSections(user.getSectionIds())) {
+                    throw new DataValidationException("Tenant administrator can't be assigned to sections!");
+                }
+                if (user.getUserRole() != UserRole.TENANT_ADMIN && user.getUserRole() != UserRole.TENANT_CONFIGURATOR) {
+                    throw new DataValidationException("Tenant administrator should have a tenant functional role!");
+                }
                 break;
             case CUSTOMER_USER:
                 if (tenantId.getId().equals(ModelConstants.NULL_UUID)
                         || customerId.getId().equals(ModelConstants.NULL_UUID)) {
                     throw new DataValidationException("Customer user should be assigned to customer!");
                 }
+                if (user.getUserRole() != UserRole.CUSTOMER_ADMIN
+                        && user.getUserRole() != UserRole.CUSTOMER_CONFIGURATOR
+                        && user.getUserRole() != UserRole.CUSTOMER_OPERATOR
+                        && user.getUserRole() != UserRole.CUSTOMER_VIEWER) {
+                    throw new DataValidationException("Customer user should have a customer functional role!");
+                }
+                sectionAssignmentService.validateCustomerSections(user.getTenantId(), user.getCustomerId(), user.getSectionIds(), "User");
                 break;
             default:
                 break;
@@ -123,5 +150,13 @@ public class UserDataValidator extends DataValidator<User> {
                 throw new DataValidationException("User can't be assigned to customer from different tenant!");
             }
         }
+    }
+
+    private UserRole resolveDefaultRole(Authority authority) {
+        return switch (authority) {
+            case SYS_ADMIN -> UserRole.SYSADMIN;
+            case TENANT_ADMIN -> UserRole.TENANT_ADMIN;
+            default -> UserRole.CUSTOMER_ADMIN;
+        };
     }
 }

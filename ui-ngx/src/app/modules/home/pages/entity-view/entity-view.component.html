@@ -82,6 +82,14 @@
         [entityType]="entityType.ENTITY_VIEW"
       >
       </tb-entity-subtype-autocomplete>
+      <mat-form-field class="mat-block" [class.!hidden]="entityViewScope === 'customer_user' || entityViewScope === 'edge_customer_user' || entityViewScope === 'edge'">
+        <mat-label translate>section.sections</mat-label>
+        <mat-select formControlName="sectionIds" multiple>
+          <mat-option *ngFor="let option of sectionOptions" [value]="option.value" [disabled]="isSectionOptionDisabled(option.value)">
+            {{ option.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
       <section class="flex flex-col">
         <label translate class="tb-title no-padding">entity-view.target-entity</label>
         <tb-entity-select class="flex-1"

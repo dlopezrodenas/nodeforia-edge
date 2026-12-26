@@ -25,6 +25,7 @@ import {
 import { PageLink } from '@shared/models/page/page-link';
 import { isDefinedAndNotNull, isNotEmptyStr } from '@core/utils';
 import { EdgeId } from '@shared/models/id/edge-id';
+import { SectionId } from '@shared/models/id/section-id';
 
 export enum DeviceProfileType {
   DEFAULT = 'DEFAULT',
@@ -704,6 +705,7 @@ export interface Device extends BaseData<DeviceId>, HasTenantId, HasVersion, Exp
   name: string;
   type?: string;
   label: string;
+  sectionIds?: Array<SectionId>;
   firmwareId?: OtaPackageId;
   softwareId?: OtaPackageId;
   deviceProfileId?: DeviceProfileId;

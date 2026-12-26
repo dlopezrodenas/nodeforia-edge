@@ -19,8 +19,21 @@ import { EntityDetailsPageComponent } from '@home/components/entity/entity-detai
 import { ConfirmOnExitGuard } from '@core/guards/confirm-on-exit.guard';
 import { entityDetailsPageBreadcrumbLabelFunction } from '@home/pages/home-pages.models';
 import { MenuId } from '@core/services/menu.models';
+import { CustomerSectionHierarchyComponent } from '@home/pages/customer/customer-section-hierarchy.component';
+import { CustomerSectionsManagerComponent } from '@home/pages/customer/customer-sections-manager.component';
 
 const routes: Routes = [
+  {
+    path: 'hierarchy',
+    component: CustomerSectionHierarchyComponent,
+    data: {
+      auth: [Authority.CUSTOMER_USER],
+      title: 'section.hierarchy',
+      breadcrumb: {
+        menuId: MenuId.hierarchy
+      }
+    }
+  },
   {
     path: 'customers',
     data: {
@@ -253,6 +266,30 @@ const routes: Routes = [
             }
           }
         ]
+      },
+      {
+        path: ':customerId/hierarchy',
+        component: CustomerSectionHierarchyComponent,
+        data: {
+          auth: [Authority.TENANT_ADMIN, Authority.CUSTOMER_USER],
+          title: 'section.hierarchy',
+          breadcrumb: {
+            label: 'section.hierarchy',
+            icon: 'account_tree'
+          }
+        }
+      },
+      {
+        path: ':customerId/sections',
+        component: CustomerSectionsManagerComponent,
+        data: {
+          auth: [Authority.TENANT_ADMIN, Authority.CUSTOMER_USER],
+          title: 'section.sections',
+          breadcrumb: {
+            label: 'section.sections',
+            icon: 'account_tree'
+          }
+        }
       }
     ]
   }

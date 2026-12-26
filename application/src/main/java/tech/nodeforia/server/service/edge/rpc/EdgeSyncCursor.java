@@ -28,6 +28,7 @@ import tech.nodeforia.server.service.edge.rpc.fetch.OAuth2EdgeEventFetcher;
 import tech.nodeforia.server.service.edge.rpc.fetch.OtaPackagesEdgeEventFetcher;
 import tech.nodeforia.server.service.edge.rpc.fetch.QueuesEdgeEventFetcher;
 import tech.nodeforia.server.service.edge.rpc.fetch.RuleChainsEdgeEventFetcher;
+import tech.nodeforia.server.service.edge.rpc.fetch.SectionEdgeEventFetcher;
 import tech.nodeforia.server.service.edge.rpc.fetch.SystemWidgetTypesEdgeEventFetcher;
 import tech.nodeforia.server.service.edge.rpc.fetch.SystemWidgetsBundlesEdgeEventFetcher;
 import tech.nodeforia.server.service.edge.rpc.fetch.TenantAdminUsersEdgeEventFetcher;
@@ -69,6 +70,7 @@ public class EdgeSyncCursor {
         if (edge.getCustomerId() != null && !EntityId.NULL_UUID.equals(edge.getCustomerId().getId())) {
             fetchers.add(new CustomerEdgeEventFetcher(edge.getCustomerId()));
             fetchers.add(new CustomerUsersEdgeEventFetcher(ctx.getUserService(), edge.getCustomerId()));
+            fetchers.add(new SectionEdgeEventFetcher(ctx.getSectionService(), edge.getCustomerId()));
         }
         fetchers.add(new DashboardsEdgeEventFetcher(ctx.getDashboardService()));
         fetchers.add(new DefaultProfilesEdgeEventFetcher(ctx.getDeviceProfileService(), ctx.getAssetProfileService()));

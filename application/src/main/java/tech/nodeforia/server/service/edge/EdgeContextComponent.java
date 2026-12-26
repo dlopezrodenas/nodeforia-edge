@@ -39,6 +39,7 @@ import tech.nodeforia.server.dao.queue.QueueService;
 import tech.nodeforia.server.dao.relation.RelationService;
 import tech.nodeforia.server.dao.resource.ResourceService;
 import tech.nodeforia.server.dao.rule.RuleChainService;
+import tech.nodeforia.server.dao.section.SectionService;
 import tech.nodeforia.server.dao.settings.AdminSettingsService;
 import tech.nodeforia.server.dao.tenant.TbTenantProfileCache;
 import tech.nodeforia.server.dao.tenant.TenantProfileService;
@@ -66,6 +67,7 @@ import tech.nodeforia.server.service.edge.rpc.processor.relation.RelationEdgePro
 import tech.nodeforia.server.service.edge.rpc.processor.resource.ResourceEdgeProcessor;
 import tech.nodeforia.server.service.edge.rpc.processor.rule.RuleChainEdgeProcessor;
 import tech.nodeforia.server.service.edge.rpc.processor.rule.RuleChainMetadataEdgeProcessor;
+import tech.nodeforia.server.service.edge.rpc.processor.section.SectionEdgeProcessor;
 import tech.nodeforia.server.service.edge.rpc.processor.telemetry.TelemetryEdgeProcessor;
 import tech.nodeforia.server.service.edge.rpc.processor.user.UserProcessor;
 import tech.nodeforia.server.service.edge.rpc.sync.EdgeRequestsService;
@@ -185,6 +187,9 @@ public class EdgeContextComponent {
     private RuleChainService ruleChainService;
 
     @Autowired
+    private SectionService sectionService;
+
+    @Autowired
     private TbClusterService clusterService;
 
     @Autowired
@@ -279,6 +284,9 @@ public class EdgeContextComponent {
 
     @Autowired
     private UserProcessor userProcessor;
+
+    @Autowired
+    private SectionEdgeProcessor sectionProcessor;
 
     public EdgeProcessor getProcessor(EdgeEventType edgeEventType) {
         EdgeProcessor processor = processorMap.get(edgeEventType);

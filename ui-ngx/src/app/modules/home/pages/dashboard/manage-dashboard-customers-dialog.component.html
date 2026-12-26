@@ -27,6 +27,18 @@
         [required]="data.actionType !== 'manage'"
         [entityType]="entityType.CUSTOMER">
       </tb-entity-list>
+      <ng-container *ngIf="supportsSectionAssignments()">
+        <mat-form-field class="mat-block" *ngFor="let customerId of dashboardCustomersFormGroup.get('assignedCustomerIds').value">
+          <mat-label>{{ 'section.sections' | translate }} ({{ customerId }})</mat-label>
+          <mat-select multiple [(ngModel)]="customerSectionSelections[customerId]" [ngModelOptions]="{standalone: true}"
+                      (selectionChange)="onSectionsChanged(customerId)">
+            <mat-option *ngFor="let option of customerSectionOptions[customerId] || []" [value]="option.value"
+                        [disabled]="customerSectionConflicts[customerId]?.has(option.value)">
+              {{ option.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </ng-container>
     </fieldset>
   </div>
   <div mat-dialog-actions class="flex flex-row">

@@ -56,6 +56,7 @@ public class ModelConstants {
     public static final String USER_CUSTOMER_ID_PROPERTY = CUSTOMER_ID_PROPERTY;
     public static final String USER_EMAIL_PROPERTY = "email";
     public static final String USER_AUTHORITY_PROPERTY = "authority";
+    public static final String USER_ROLE_PROPERTY = "user_role";
     public static final String USER_FIRST_NAME_PROPERTY = "first_name";
     public static final String USER_LAST_NAME_PROPERTY = "last_name";
     public static final String USER_ADDITIONAL_INFO_PROPERTY = ADDITIONAL_INFO_PROPERTY;
@@ -229,6 +230,25 @@ public class ModelConstants {
     public static final String ASSET_ADDITIONAL_INFO_PROPERTY = ADDITIONAL_INFO_PROPERTY;
 
     public static final String ASSET_ASSET_PROFILE_ID_PROPERTY = "asset_profile_id";
+
+    /**
+     * Section constants.
+     */
+    public static final String SECTION_TABLE_NAME = "section";
+    public static final String SECTION_TENANT_ID_PROPERTY = TENANT_ID_PROPERTY;
+    public static final String SECTION_CUSTOMER_ID_PROPERTY = CUSTOMER_ID_PROPERTY;
+    public static final String SECTION_PARENT_ID_PROPERTY = "parent_section_id";
+    public static final String SECTION_NAME_PROPERTY = NAME_PROPERTY;
+    public static final String SECTION_SEARCH_TEXT_PROPERTY = SEARCH_TEXT_PROPERTY;
+    public static final String SECTION_ADDITIONAL_INFO_PROPERTY = ADDITIONAL_INFO_PROPERTY;
+    public static final String SECTION_DELETED_PROPERTY = "deleted";
+    public static final String SECTION_DELETED_TIME_PROPERTY = "deleted_time";
+    public static final String ASSET_SECTION_TABLE_NAME = "asset_section";
+    public static final String DEVICE_SECTION_TABLE_NAME = "device_section";
+    public static final String ENTITY_VIEW_SECTION_TABLE_NAME = "entity_view_section";
+    public static final String USER_SECTION_TABLE_NAME = "user_section";
+    public static final String DASHBOARD_SECTION_TABLE_NAME = "dashboard_section";
+    public static final String SECTION_ID_PROPERTY = "section_id";
 
     /**
      * Alarm constants.
@@ -581,6 +601,7 @@ public class ModelConstants {
     public static final String EDGE_TABLE_NAME = "edge";
     public static final String EDGE_TENANT_ID_PROPERTY = TENANT_ID_PROPERTY;
     public static final String EDGE_CUSTOMER_ID_PROPERTY = CUSTOMER_ID_PROPERTY;
+    public static final String EDGE_SECTION_ID_PROPERTY = "section_id";
     public static final String EDGE_ROOT_RULE_CHAIN_ID_PROPERTY = "root_rule_chain_id";
     public static final String EDGE_NAME_PROPERTY = "name";
     public static final String EDGE_LABEL_PROPERTY = "label";

@@ -105,7 +105,10 @@ import tech.nodeforia.server.common.data.mobile.app.MobileApp;
 import tech.nodeforia.server.common.data.mobile.bundle.MobileAppBundle;
 import tech.nodeforia.server.common.data.notification.targets.NotificationTarget;
 import tech.nodeforia.server.common.data.oauth2.OAuth2Client;
+import tech.nodeforia.server.common.data.id.SectionId;
+import tech.nodeforia.server.common.data.page.PageData;
 import tech.nodeforia.server.common.data.page.PageLink;
+import tech.nodeforia.server.dao.section.SectionAssignmentService;
 import tech.nodeforia.server.common.data.page.SortOrder;
 import tech.nodeforia.server.common.data.page.TimePageLink;
 import tech.nodeforia.server.common.data.pat.ApiKey;
@@ -210,6 +213,58 @@ import static tech.nodeforia.server.dao.service.Validator.validateId;
 
 @TbCoreComponent
 public abstract class BaseController {
+
+    @Autowired
+    protected SectionAssignmentService sectionScope;
+
+    protected Set<UUID> currentSectionScope() throws ThingsboardException {
+        var user = getCurrentUser();
+        if (!user.isCustomerUser() || user.getSectionIds().isEmpty()) {
+            return null;
+        }
+        return sectionScope.resolveSectionScopeIds(user.getTenantId(), user.getCustomerId(), user.getSectionIds());
+    }
+
+    protected <T> List<T> scopedList(List<T> items, Function<T, Set<SectionId>> assignments) throws ThingsboardException {
+        Set<UUID> scope = currentSectionScope();
+        if (scope == null) {
+            return items;
+        }
+        return items.stream().filter(item -> assignments.apply(item).stream()
+                .anyMatch(id -> scope.contains(id.getId()))).toList();
+    }
+
+    protected <T> PageData<T> scopedPage(PageLink requested, Function<PageLink, PageData<T>> fetch,
+                                         Function<T, Set<SectionId>> assignments) throws ThingsboardException {
+        Set<UUID> scope = currentSectionScope();
+        if (scope == null) {
+            return checkNotNull(fetch.apply(requested));
+        }
+        // The legacy endpoints page before checking permissions. Count only visible rows and
+        // retain only the requested window, even when a whole source page is hidden.
+        int size = requested.getPageSize();
+        if (size <= 0 || requested.getPage() < 0) {
+            throw new ThingsboardException("Invalid pagination", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
+        long offset = (long) requested.getPage() * size;
+        List<T> rows = new ArrayList<>();
+        long count = 0;
+        PageLink cursor = new PageLink(256, 0, requested.getTextSearch(), requested.getSortOrder());
+        PageData<T> batch;
+        do {
+            batch = checkNotNull(fetch.apply(cursor));
+            for (T item : batch.getData()) {
+                if (assignments.apply(item).stream().anyMatch(id -> scope.contains(id.getId()))) {
+                    if (count >= offset && rows.size() < size) {
+                        rows.add(item);
+                    }
+                    count++;
+                }
+            }
+            cursor = cursor.nextPageLink();
+        } while (batch.hasNext());
+        return new PageData<>(rows, (int) ((count + size - 1) / size), count, count > offset + size);
+    }
 
     protected static final String HOME_DASHBOARD_ID = "homeDashboardId";
     protected static final String HOME_DASHBOARD_HIDE_TOOLBAR = "homeDashboardHideToolbar";

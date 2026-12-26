@@ -4,8 +4,12 @@
 package tech.nodeforia.server.dao.model.sql;
 
 import com.fasterxml.jackson.databind.JavaType;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -20,6 +24,8 @@ import tech.nodeforia.server.dao.model.BaseVersionedEntity;
 import tech.nodeforia.server.dao.model.ModelConstants;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Data
@@ -50,6 +56,10 @@ public class DashboardInfoEntity extends BaseVersionedEntity<DashboardInfo> {
     @Column(name = ModelConstants.DASHBOARD_MOBILE_ORDER_PROPERTY)
     private Integer mobileOrder;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = ModelConstants.DASHBOARD_SECTION_TABLE_NAME, joinColumns = @JoinColumn(name = "dashboard_id"))
+    private Set<DashboardSectionAssignmentEmbeddable> sectionAssignments = new LinkedHashSet<>();
+
     public DashboardInfoEntity() {
         super();
     }
@@ -70,6 +80,14 @@ public class DashboardInfoEntity extends BaseVersionedEntity<DashboardInfo> {
         }
         this.mobileHide = dashboardInfo.isMobileHide();
         this.mobileOrder = dashboardInfo.getMobileOrder();
+        if (dashboardInfo.getSectionAssignments() != null) {
+            dashboardInfo.getSectionAssignments().forEach(assignment -> {
+                if (assignment.getCustomerId() != null && assignment.getSectionIds() != null) {
+                    assignment.getSectionIds().forEach(sectionId ->
+                            this.sectionAssignments.add(new DashboardSectionAssignmentEmbeddable(assignment.getCustomerId().getId(), sectionId.getId())));
+                }
+            });
+        }
     }
 
     @Override
@@ -91,6 +109,7 @@ public class DashboardInfoEntity extends BaseVersionedEntity<DashboardInfo> {
         }
         dashboardInfo.setMobileHide(mobileHide);
         dashboardInfo.setMobileOrder(mobileOrder);
+        dashboardInfo.setSectionAssignments(DashboardEntity.toSectionAssignments(sectionAssignments));
         return dashboardInfo;
     }
 

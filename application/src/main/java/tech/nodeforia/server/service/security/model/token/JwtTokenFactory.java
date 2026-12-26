@@ -22,9 +22,11 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 import tech.nodeforia.server.common.data.StringUtils;
 import tech.nodeforia.server.common.data.id.CustomerId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.id.UserId;
 import tech.nodeforia.server.common.data.security.Authority;
+import tech.nodeforia.server.common.data.security.UserRole;
 import tech.nodeforia.server.common.data.security.model.JwtPair;
 import tech.nodeforia.server.common.data.security.model.JwtToken;
 import tech.nodeforia.server.service.security.auth.jwt.settings.JwtSettingsService;
@@ -57,6 +59,8 @@ public class JwtTokenFactory {
     private static final String IS_PUBLIC = "isPublic";
     private static final String TENANT_ID = "tenantId";
     private static final String CUSTOMER_ID = "customerId";
+    private static final String SECTION_IDS = "sectionIds";
+    private static final String USER_ROLE = "userRole";
     private static final String SESSION_ID = "sessionId";
 
     @Lazy
@@ -87,6 +91,12 @@ public class JwtTokenFactory {
         if (securityUser.getCustomerId() != null) {
             jwtBuilder.claim(CUSTOMER_ID, securityUser.getCustomerId().getId().toString());
         }
+        if (securityUser.getSectionIds() != null && !securityUser.getSectionIds().isEmpty()) {
+            jwtBuilder.claim(SECTION_IDS, securityUser.getSectionIds().stream().map(sectionId -> sectionId.getId().toString()).toList());
+        }
+        if (securityUser.getUserRole() != null) {
+            jwtBuilder.claim(USER_ROLE, securityUser.getUserRole().name());
+        }
 
         String token = jwtBuilder.compact();
 
@@ -108,6 +118,7 @@ public class JwtTokenFactory {
         SecurityUser securityUser = new SecurityUser(new UserId(UUID.fromString(claims.get(USER_ID, String.class))));
         securityUser.setEmail(subject);
         securityUser.setAuthority(authority);
+        securityUser.setUserRole(UserRole.parse(claims.get(USER_ROLE, String.class)));
         String tenantId = claims.get(TENANT_ID, String.class);
 
         if (tenantId != null) {
@@ -118,6 +129,11 @@ public class JwtTokenFactory {
         String customerId = claims.get(CUSTOMER_ID, String.class);
         if (customerId != null) {
             securityUser.setCustomerId(new CustomerId(UUID.fromString(customerId)));
+        }
+        @SuppressWarnings("unchecked")
+        List<String> sectionIds = claims.get(SECTION_IDS, List.class);
+        if (sectionIds != null && !sectionIds.isEmpty()) {
+            securityUser.setSectionIds(sectionIds.stream().map(sectionId -> new SectionId(UUID.fromString(sectionId))).collect(Collectors.toSet()));
         }
         if (claims.get(SESSION_ID, String.class) != null) {
             securityUser.setSessionId(claims.get(SESSION_ID, String.class));

@@ -58,7 +58,7 @@ public class RelatedEdgesSourcingListener {
 
     @TransactionalEventListener(
             fallbackExecution = true,
-            condition = "#event.entityId.getEntityType() != T(tech.nodeforia.server.common.data.EntityType).AI_MODEL"
+            condition = "#event.entityId != null && #event.entityId.getEntityType() != T(tech.nodeforia.server.common.data.EntityType).AI_MODEL"
     )
     public void handleEvent(DeleteEntityEvent<?> event) {
         executorService.submit(() -> {

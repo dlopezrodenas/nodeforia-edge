@@ -19,11 +19,14 @@ import tech.nodeforia.server.common.data.id.AssetId;
 import tech.nodeforia.server.common.data.id.AssetProfileId;
 import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.EntityId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.validation.Length;
 import tech.nodeforia.server.common.data.validation.NoXss;
 
+import java.util.LinkedHashSet;
 import java.util.Optional;
+import java.util.Set;
 
 @Schema
 @EqualsAndHashCode(callSuper = true)
@@ -44,6 +47,9 @@ public class Asset extends BaseDataWithAdditionalInfo<AssetId> implements HasLab
     private String label;
 
     private AssetProfileId assetProfileId;
+
+    @Schema(description = "Set of section ids assigned to the asset")
+    private Set<SectionId> sectionIds = new LinkedHashSet<>();
 
     @Getter @Setter
     private AssetId externalId;
@@ -66,6 +72,7 @@ public class Asset extends BaseDataWithAdditionalInfo<AssetId> implements HasLab
         this.type = asset.getType();
         this.label = asset.getLabel();
         this.assetProfileId = asset.getAssetProfileId();
+        this.sectionIds = new LinkedHashSet<>(asset.getSectionIds());
         this.externalId = asset.getExternalId();
         this.version = asset.getVersion();
     }
@@ -78,6 +85,7 @@ public class Asset extends BaseDataWithAdditionalInfo<AssetId> implements HasLab
         this.label = asset.getLabel();
         this.assetProfileId = asset.getAssetProfileId();
         Optional.ofNullable(asset.getAdditionalInfo()).ifPresent(this::setAdditionalInfo);
+        this.sectionIds = new LinkedHashSet<>(asset.getSectionIds());
         this.externalId = asset.getExternalId();
         this.version = asset.getVersion();
     }
@@ -157,6 +165,14 @@ public class Asset extends BaseDataWithAdditionalInfo<AssetId> implements HasLab
         this.assetProfileId = assetProfileId;
     }
 
+    public Set<SectionId> getSectionIds() {
+        return sectionIds;
+    }
+
+    public void setSectionIds(Set<SectionId> sectionIds) {
+        this.sectionIds = sectionIds != null ? new LinkedHashSet<>(sectionIds) : new LinkedHashSet<>();
+    }
+
     @Schema(description = "Additional parameters of the asset. " +
             "May include: 'description' (string).",
             implementation = com.fasterxml.jackson.databind.JsonNode.class,
@@ -181,6 +197,8 @@ public class Asset extends BaseDataWithAdditionalInfo<AssetId> implements HasLab
         builder.append(label);
         builder.append(", assetProfileId=");
         builder.append(assetProfileId);
+        builder.append(", sectionIds=");
+        builder.append(sectionIds);
         builder.append(", additionalInfo=");
         builder.append(getAdditionalInfo());
         builder.append(", createdTime=");

@@ -31,7 +31,9 @@ import tech.nodeforia.server.common.data.UniquifyStrategy;
 import tech.nodeforia.server.common.data.edge.Edge;
 import tech.nodeforia.server.common.data.entityview.EntityViewSearchQuery;
 import tech.nodeforia.server.common.data.exception.ThingsboardException;
+import tech.nodeforia.server.common.data.exception.ThingsboardErrorCode;
 import tech.nodeforia.server.common.data.id.CustomerId;
+import tech.nodeforia.server.common.data.security.UserRole;
 import tech.nodeforia.server.common.data.id.EdgeId;
 import tech.nodeforia.server.common.data.id.EntityViewId;
 import tech.nodeforia.server.common.data.id.TenantId;
@@ -44,6 +46,7 @@ import tech.nodeforia.server.dao.model.ModelConstants;
 import tech.nodeforia.server.queue.util.TbCoreComponent;
 import tech.nodeforia.server.service.entitiy.entityview.TbEntityViewService;
 import tech.nodeforia.server.service.security.model.SecurityUser;
+import tech.nodeforia.server.service.security.permission.UserRolePermissionService;
 import tech.nodeforia.server.service.security.permission.Operation;
 import tech.nodeforia.server.service.security.permission.Resource;
 
@@ -86,6 +89,7 @@ import static tech.nodeforia.server.controller.EdgeController.EDGE_ID;
 public class EntityViewController extends BaseController {
 
     public final TbEntityViewService tbEntityViewService;
+    private final UserRolePermissionService userRolePermissionService;
 
     public static final String ENTITY_VIEW_ID = "entityViewId";
 
@@ -130,6 +134,19 @@ public class EntityViewController extends BaseController {
             @Parameter(description = UNIQUIFY_STRATEGY_DESC)
             @RequestParam(name = "uniquifyStrategy", defaultValue = "RANDOM") UniquifyStrategy uniquifyStrategy) throws Exception {
         entityView.setTenantId(getCurrentUser().getTenantId());
+        if (getCurrentUser().isCustomerUser()) {
+            entityView.setCustomerId(getCurrentUser().getCustomerId());
+            var user = getCurrentUser();
+            var fallback = entityView.getId() != null
+                    ? checkEntityViewId(entityView.getId(), Operation.WRITE).getSectionIds() : user.getSectionIds();
+            if (userRolePermissionService.resolveUserRole(user) != UserRole.CUSTOMER_ADMIN || entityView.getSectionIds().isEmpty()) {
+                entityView.setSectionIds(fallback);
+            }
+            if (!sectionScope.hasScopedAssignment(user.getTenantId(), user.getCustomerId(),
+                    user.getSectionIds(), entityView.getSectionIds())) {
+                throw new ThingsboardException("Section outside user scope", ThingsboardErrorCode.PERMISSION_DENIED);
+            }
+        }
         EntityView existingEntityView = null;
         if (entityView.getId() == null) {
             accessControlService
@@ -240,9 +257,9 @@ public class EntityViewController extends BaseController {
         checkCustomerId(customerId, Operation.READ);
         PageLink pageLink = createPageLink(pageSize, page, textSearch, sortProperty, sortOrder);
         if (type != null && !type.trim().isEmpty()) {
-            return checkNotNull(entityViewService.findEntityViewsByTenantIdAndCustomerIdAndType(tenantId, customerId, pageLink, type));
+            return scopedPage(pageLink, p -> entityViewService.findEntityViewsByTenantIdAndCustomerIdAndType(tenantId, customerId, p, type), EntityView::getSectionIds);
         } else {
-            return checkNotNull(entityViewService.findEntityViewsByTenantIdAndCustomerId(tenantId, customerId, pageLink));
+            return scopedPage(pageLink, p -> entityViewService.findEntityViewsByTenantIdAndCustomerId(tenantId, customerId, p), EntityView::getSectionIds);
         }
     }
 
@@ -272,9 +289,9 @@ public class EntityViewController extends BaseController {
         checkCustomerId(customerId, Operation.READ);
         PageLink pageLink = createPageLink(pageSize, page, textSearch, sortProperty, sortOrder);
         if (type != null && !type.trim().isEmpty()) {
-            return checkNotNull(entityViewService.findEntityViewInfosByTenantIdAndCustomerIdAndType(tenantId, customerId, type, pageLink));
+            return scopedPage(pageLink, p -> entityViewService.findEntityViewInfosByTenantIdAndCustomerIdAndType(tenantId, customerId, type, p), EntityView::getSectionIds);
         } else {
-            return checkNotNull(entityViewService.findEntityViewInfosByTenantIdAndCustomerId(tenantId, customerId, pageLink));
+            return scopedPage(pageLink, p -> entityViewService.findEntityViewInfosByTenantIdAndCustomerId(tenantId, customerId, p), EntityView::getSectionIds);
         }
     }
 

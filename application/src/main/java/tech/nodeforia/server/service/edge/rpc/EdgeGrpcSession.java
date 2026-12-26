@@ -23,6 +23,8 @@ import tech.nodeforia.server.common.data.edge.EdgeEvent;
 import tech.nodeforia.server.common.data.edge.EdgeEventType;
 import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.EdgeId;
+import tech.nodeforia.server.common.data.id.EntityId;
+import tech.nodeforia.server.common.data.id.EntityIdFactory;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.kv.AttributeKvEntry;
 import tech.nodeforia.server.common.data.kv.AttributesSaveResult;
@@ -74,6 +76,7 @@ import tech.nodeforia.server.gen.edge.v1.RuleChainMetadataRequestMsg;
 import tech.nodeforia.server.gen.edge.v1.SendEmailUplinkMsg;
 import tech.nodeforia.server.gen.edge.v1.SendNotificationUplinkMsg;
 import tech.nodeforia.server.gen.edge.v1.SendSmsUplinkMsg;
+import tech.nodeforia.server.gen.edge.v1.SectionUpdateMsg;
 import tech.nodeforia.server.gen.edge.v1.RuleChainMetadataUpdateMsg;
 import tech.nodeforia.server.gen.edge.v1.RuleChainUpdateMsg;
 import tech.nodeforia.server.gen.edge.v1.SyncCompletedMsg;
@@ -311,14 +314,18 @@ public abstract class EdgeGrpcSession implements Closeable {
             log.trace("[{}] Start processing edge events, fetcher = {}, pageLink = {}", edge.getId(), fetcher.getClass().getSimpleName(), pageLink);
             processHighPriorityEvents();
             PageData<EdgeEvent> pageData = fetcher.fetchEdgeEvents(edge.getTenantId(), edge, pageLink);
+            List<EdgeEvent> pageEvents = pageData.getData();
+            if (fetcher instanceof GeneralEdgeEventFetcher) {
+                pageEvents = filterGeneralSyncPageEvents(pageEvents);
+            }
             if (isConnected() && !pageData.getData().isEmpty()) {
                 if (fetcher instanceof GeneralEdgeEventFetcher) {
                     long queueSize = pageData.getTotalElements() - ((long) pageLink.getPageSize() * pageLink.getPage());
                     ctx.getStatsCounterService().ifPresent(statsCounterService ->
                             statsCounterService.recordEvent(EdgeStatsKey.DOWNLINK_MSGS_LAG, tenantId, edge.getId(), queueSize));
                 }
-                log.trace("[{}][{}][{}] event(s) are going to be processed.", tenantId, edge.getId(), pageData.getData().size());
-                List<DownlinkMsg> downlinkMsgsPack = convertToDownlinkMsgsPack(pageData.getData());
+                log.trace("[{}][{}][{}] event(s) are going to be processed.", tenantId, edge.getId(), pageEvents.size());
+                List<DownlinkMsg> downlinkMsgsPack = convertToDownlinkMsgsPack(pageEvents);
                 Futures.addCallback(sendDownlinkMsgsPack(downlinkMsgsPack), new FutureCallback<>() {
                     @Override
                     public void onSuccess(@Nullable Boolean isInterrupted) {
@@ -355,6 +362,53 @@ public abstract class EdgeGrpcSession implements Closeable {
         } catch (Exception e) {
             log.error("[{}] Failed to fetch edge events", edge.getId(), e);
             result.setException(e);
+        }
+    }
+
+    private List<EdgeEvent> filterGeneralSyncPageEvents(List<EdgeEvent> events) {
+        if (events.isEmpty() || edge.getSectionId() == null) {
+            return events;
+        }
+        java.util.Map<UUID, Boolean> relationCache = new java.util.HashMap<>();
+        List<EdgeEvent> filtered = new ArrayList<>(events.size());
+        for (EdgeEvent event : events) {
+            if (shouldKeepDuringGeneralSync(event, relationCache)) {
+                filtered.add(event);
+            }
+        }
+        return filtered;
+    }
+
+    private boolean shouldKeepDuringGeneralSync(EdgeEvent event, java.util.Map<UUID, Boolean> relationCache) {
+        if (event == null || event.getEntityId() == null) {
+            return true;
+        }
+        if (isDestructiveAction(event) || event.getType() == null || event.getType().isAllTenantEdgesRelated()
+                || event.getType() == EdgeEventType.EDGE || event.getType() == EdgeEventType.RELATION) {
+            return true;
+        }
+        if (event.getType().getEntityType() == null) {
+            return true;
+        }
+        return relationCache.computeIfAbsent(event.getEntityId(), entityUuid -> isEntityStillRelatedToCurrentEdge(event));
+    }
+
+    private boolean isDestructiveAction(EdgeEvent event) {
+        return switch (event.getAction()) {
+            case DELETED, UNASSIGNED_FROM_EDGE, UNASSIGNED_FROM_CUSTOMER, RELATION_DELETED, ALARM_DELETE, DELETED_COMMENT -> true;
+            default -> false;
+        };
+    }
+
+    private boolean isEntityStillRelatedToCurrentEdge(EdgeEvent event) {
+        try {
+            EntityId entityId = EntityIdFactory.getByTypeAndUuid(event.getType().getEntityType(), event.getEntityId());
+            List<EdgeId> edgeIds = ctx.getEdgeService().findAllRelatedEdgeIds(tenantId, entityId);
+            return edgeIds != null && edgeIds.contains(edge.getId());
+        } catch (Exception e) {
+            log.debug("[{}][{}] Failed to evaluate entity relation during general sync filtering. Keeping event [{}]",
+                    tenantId, edge.getId(), event.getId(), e);
+            return true;
         }
     }
 
@@ -1010,6 +1064,16 @@ public abstract class EdgeGrpcSession implements Closeable {
                     sequenceDependencyLock.lock();
                     try {
                         result.add(ctx.getApiKeyProcessor().processApiKeyMsgFromEdge(edge.getTenantId(), edge, apiKeyUpdateMsg));
+                    } finally {
+                        sequenceDependencyLock.unlock();
+                    }
+                }
+            }
+            if (uplinkMsg.getSectionUpdateMsgCount() > 0) {
+                for (SectionUpdateMsg sectionUpdateMsg : uplinkMsg.getSectionUpdateMsgList()) {
+                    sequenceDependencyLock.lock();
+                    try {
+                        result.add(ctx.getSectionProcessor().processSectionMsgFromEdge(edge.getTenantId(), edge, sectionUpdateMsg));
                     } finally {
                         sequenceDependencyLock.unlock();
                     }

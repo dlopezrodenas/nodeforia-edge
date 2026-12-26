@@ -139,6 +139,7 @@ public class EntityViewServiceImpl extends CachedVersionedEntityService<EntityVi
             return entityView;
         }
         entityView.setCustomerId(customerId);
+        entityView.getSectionIds().clear();
         return saveEntityView(entityView);
     }
 
@@ -149,6 +150,7 @@ public class EntityViewServiceImpl extends CachedVersionedEntityService<EntityVi
             return entityView;
         }
         entityView.setCustomerId(null);
+        entityView.getSectionIds().clear();
         return saveEntityView(entityView);
     }
 

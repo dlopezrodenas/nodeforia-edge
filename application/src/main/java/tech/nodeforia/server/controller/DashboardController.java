@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,25 +32,31 @@ import tech.nodeforia.common.util.JacksonUtil;
 import tech.nodeforia.server.common.data.Customer;
 import tech.nodeforia.server.common.data.Dashboard;
 import tech.nodeforia.server.common.data.DashboardInfo;
+import tech.nodeforia.server.common.data.DashboardSectionAssignment;
 import tech.nodeforia.server.common.data.HomeDashboard;
 import tech.nodeforia.server.common.data.HomeDashboardInfo;
 import tech.nodeforia.server.common.data.Tenant;
 import tech.nodeforia.server.common.data.User;
 import tech.nodeforia.server.common.data.edge.Edge;
+import tech.nodeforia.server.common.data.exception.ThingsboardErrorCode;
 import tech.nodeforia.server.common.data.exception.ThingsboardException;
 import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.DashboardId;
 import tech.nodeforia.server.common.data.id.EdgeId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.page.PageData;
 import tech.nodeforia.server.common.data.page.PageLink;
 import tech.nodeforia.server.config.annotations.ApiOperation;
+import tech.nodeforia.server.dao.section.SectionAssignmentService;
 import tech.nodeforia.server.queue.util.TbCoreComponent;
 import tech.nodeforia.server.service.entitiy.dashboard.TbDashboardService;
 import tech.nodeforia.server.service.resource.TbResourceService;
 import tech.nodeforia.server.service.security.model.SecurityUser;
 import tech.nodeforia.server.service.security.permission.Operation;
 import tech.nodeforia.server.service.security.permission.Resource;
+import tech.nodeforia.server.service.security.permission.UserRoleCapability;
+import tech.nodeforia.server.service.security.permission.UserRolePermissionService;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -91,6 +98,8 @@ public class DashboardController extends BaseController {
 
     private final TbDashboardService tbDashboardService;
     private final TbResourceService tbResourceService;
+    private final SectionAssignmentService sectionAssignmentService;
+    private final UserRolePermissionService userRolePermissionService;
 
     public static final String DASHBOARD_ID = "dashboardId";
     private static final String HOME_DASHBOARD_ID = "homeDashboardId";
@@ -168,17 +177,62 @@ public class DashboardController extends BaseController {
                     TENANT_AUTHORITY_PARAGRAPH)
     @ApiResponse(responseCode = "200", description = "OK",
             content = @Content(schema = @Schema(implementation = Dashboard.class)))
-    @PreAuthorize("hasAuthority('TENANT_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
     @PostMapping(value = "/dashboard")
     public void saveDashboard(@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "A JSON value representing the dashboard.")
                               @RequestBody Dashboard dashboard,
                               @RequestHeader(name = HttpHeaders.ACCEPT_ENCODING, required = false) String acceptEncodingHeader,
                               HttpServletResponse response) throws Exception {
         dashboard.setTenantId(getTenantId());
+        if (getCurrentUser().isCustomerUser()) {
+            prepareCustomerDashboard(dashboard);
+        }
         checkEntity(dashboard.getId(), dashboard, Resource.DASHBOARD);
         var savedDashboard = tbDashboardService.save(dashboard, getCurrentUser());
         response.setContentType(APPLICATION_JSON_VALUE);
         compressResponseWithGzipIFAccepted(acceptEncodingHeader, response, JacksonUtil.writeValueAsBytes(savedDashboard));
+    }
+
+    private void prepareCustomerDashboard(Dashboard dashboard) throws ThingsboardException {
+        var currentUser = getCurrentUser();
+        if (!userRolePermissionService.hasCapability(currentUser, UserRoleCapability.MANAGE_DASHBOARDS)) {
+            throw new ThingsboardException("You don't have permission to perform this operation!", ThingsboardErrorCode.PERMISSION_DENIED);
+        }
+        CustomerId customerId = currentUser.getCustomerId();
+        Customer customer = checkCustomerId(customerId, Operation.READ);
+        Set<SectionId> fallbackSectionIds = currentUser.getSectionIds();
+        if (dashboard.getId() != null) {
+            Dashboard existingDashboard = checkDashboardId(dashboard.getId(), Operation.WRITE);
+            if (!existingDashboard.isAssignedToCustomer(customerId)
+                    || existingDashboard.getAssignedCustomers() == null
+                    || existingDashboard.getAssignedCustomers().size() != 1) {
+                throw new ThingsboardException("Customer users may only modify dashboards assigned exclusively to their customer!",
+                        ThingsboardErrorCode.PERMISSION_DENIED);
+            }
+            fallbackSectionIds = getDashboardSections(existingDashboard, customerId, fallbackSectionIds);
+        }
+        dashboard.setAssignedCustomers(Set.of(customer.toShortCustomerInfo()));
+        Set<SectionId> requestedSectionIds = getDashboardSections(dashboard, customerId, fallbackSectionIds);
+        if (!sectionAssignmentService.hasScopedAssignment(currentUser.getTenantId(), customerId,
+                currentUser.getSectionIds(), requestedSectionIds)) {
+            throw new ThingsboardException("You don't have permission to perform this operation!", ThingsboardErrorCode.PERMISSION_DENIED);
+        }
+        DashboardSectionAssignment assignment = new DashboardSectionAssignment();
+        assignment.setCustomerId(customerId);
+        assignment.setSectionIds(requestedSectionIds);
+        dashboard.setSectionAssignments(List.of(assignment));
+    }
+
+    private Set<SectionId> getDashboardSections(DashboardInfo dashboard, CustomerId customerId, Set<SectionId> fallbackSectionIds) {
+        if (dashboard.getSectionAssignments() != null) {
+            for (DashboardSectionAssignment assignment : dashboard.getSectionAssignments()) {
+                if (customerId.equals(assignment.getCustomerId())
+                        && sectionAssignmentService.hasDirectSections(assignment.getSectionIds())) {
+                    return assignment.getSectionIds();
+                }
+            }
+        }
+        return fallbackSectionIds;
     }
 
     @ApiOperation(value = "Delete the Dashboard (deleteDashboard)",
@@ -283,6 +337,46 @@ public class DashboardController extends BaseController {
         Dashboard dashboard = checkDashboardId(dashboardId, Operation.UNASSIGN_FROM_CUSTOMER);
         Set<CustomerId> customerIds = customerIdFromStr(strCustomerIds);
         return tbDashboardService.removeDashboardCustomers(dashboard, customerIds, getCurrentUser());
+    }
+
+    @ApiOperation(value = "Update the Dashboard sections for one assigned Customer",
+            notes = "Replaces the section assignment of one customer without changing other dashboard customers. " +
+                    TENANT_AUTHORITY_PARAGRAPH)
+    @PreAuthorize("hasAuthority('TENANT_ADMIN')")
+    @PutMapping(value = "/dashboard/{dashboardId}/customer/{customerId}/sections")
+    public Dashboard updateDashboardCustomerSections(
+            @Parameter(description = DASHBOARD_ID_PARAM_DESCRIPTION)
+            @PathVariable(DASHBOARD_ID) String strDashboardId,
+            @Parameter(description = CUSTOMER_ID_PARAM_DESCRIPTION)
+            @PathVariable(CUSTOMER_ID) String strCustomerId,
+            @Parameter(description = "JSON array with section ids. An empty array grants access to all customer sections.")
+            @RequestBody(required = false) String[] strSectionIds) throws Exception {
+        checkParameter(DASHBOARD_ID, strDashboardId);
+        checkParameter(CUSTOMER_ID, strCustomerId);
+        DashboardId dashboardId = new DashboardId(toUUID(strDashboardId));
+        CustomerId customerId = new CustomerId(toUUID(strCustomerId));
+        checkCustomerId(customerId, Operation.READ);
+        Dashboard dashboard = checkDashboardId(dashboardId, Operation.WRITE);
+        if (!dashboard.isAssignedToCustomer(customerId)) {
+            throw new ThingsboardException("Dashboard must be assigned to the customer before assigning sections!",
+                    ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
+        Set<SectionId> sectionIds = new HashSet<>();
+        if (strSectionIds != null) {
+            for (String strSectionId : strSectionIds) {
+                checkParameter("sectionId", strSectionId);
+                sectionIds.add(new SectionId(toUUID(strSectionId)));
+            }
+        }
+        List<DashboardSectionAssignment> assignments = dashboard.getSectionAssignments() == null
+                ? new ArrayList<>() : new ArrayList<>(dashboard.getSectionAssignments());
+        assignments.removeIf(assignment -> customerId.equals(assignment.getCustomerId()));
+        DashboardSectionAssignment assignment = new DashboardSectionAssignment();
+        assignment.setCustomerId(customerId);
+        assignment.setSectionIds(sectionIds);
+        assignments.add(assignment);
+        dashboard.setSectionAssignments(assignments);
+        return tbDashboardService.save(dashboard, getCurrentUser());
     }
 
     @ApiOperation(value = "Assign the Dashboard to Public Customer (assignDashboardToPublicCustomer)",
@@ -394,9 +488,11 @@ public class DashboardController extends BaseController {
         checkCustomerId(customerId, Operation.READ);
         PageLink pageLink = createPageLink(pageSize, page, textSearch, sortProperty, sortOrder);
         if (mobile != null && mobile) {
-            return checkNotNull(dashboardService.findMobileDashboardsByTenantIdAndCustomerId(tenantId, customerId, pageLink));
+            return scopedPage(pageLink, p -> dashboardService.findMobileDashboardsByTenantIdAndCustomerId(tenantId, customerId, p),
+                    dashboard -> getDashboardSections(dashboard, customerId, Set.of()));
         } else {
-            return checkNotNull(dashboardService.findDashboardsByTenantIdAndCustomerId(tenantId, customerId, pageLink));
+            return scopedPage(pageLink, p -> dashboardService.findDashboardsByTenantIdAndCustomerId(tenantId, customerId, p),
+                    dashboard -> getDashboardSections(dashboard, customerId, Set.of()));
         }
     }
 

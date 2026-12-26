@@ -40,6 +40,7 @@
                                             additionalInfo.invalid" role="alert">
         <div translate class="tb-error-message">relation.invalid-additional-info</div>
       </div>
+      <div *ngIf="saveError" class="tb-error-message" role="alert">{{ saveError }}</div>
     </fieldset>
   </div>
   <div mat-dialog-actions class="flex flex-row">

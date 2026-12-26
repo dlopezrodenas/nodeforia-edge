@@ -15,6 +15,7 @@ import tech.nodeforia.server.common.data.id.EntityId;
 import tech.nodeforia.server.common.data.id.TenantId;
 
 import java.util.EnumMap;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
@@ -73,6 +74,22 @@ public final class EdgeUtils {
         if (entityId != null) {
             edgeEvent.setEntityId(entityId.getId());
         }
+        edgeEvent.setBody(body);
+        return edgeEvent;
+    }
+
+    public static EdgeEvent constructEdgeEvent(TenantId tenantId,
+                                               EdgeId edgeId,
+                                               EdgeEventType type,
+                                               EdgeEventActionType action,
+                                               UUID entityId,
+                                               JsonNode body) {
+        EdgeEvent edgeEvent = new EdgeEvent();
+        edgeEvent.setTenantId(tenantId);
+        edgeEvent.setEdgeId(edgeId);
+        edgeEvent.setType(type);
+        edgeEvent.setAction(action);
+        edgeEvent.setEntityId(entityId);
         edgeEvent.setBody(body);
         return edgeEvent;
     }

@@ -13,6 +13,7 @@ import tech.nodeforia.server.common.data.edge.Edge;
 import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.EdgeId;
 import tech.nodeforia.server.common.data.id.RuleChainId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.dao.model.BaseVersionedEntity;
 import tech.nodeforia.server.dao.model.ModelConstants;
@@ -26,6 +27,7 @@ import static tech.nodeforia.server.dao.model.ModelConstants.EDGE_NAME_PROPERTY;
 import static tech.nodeforia.server.dao.model.ModelConstants.EDGE_ROOT_RULE_CHAIN_ID_PROPERTY;
 import static tech.nodeforia.server.dao.model.ModelConstants.EDGE_ROUTING_KEY_PROPERTY;
 import static tech.nodeforia.server.dao.model.ModelConstants.EDGE_SECRET_PROPERTY;
+import static tech.nodeforia.server.dao.model.ModelConstants.EDGE_SECTION_ID_PROPERTY;
 import static tech.nodeforia.server.dao.model.ModelConstants.EDGE_TENANT_ID_PROPERTY;
 import static tech.nodeforia.server.dao.model.ModelConstants.EDGE_TYPE_PROPERTY;
 
@@ -39,6 +41,9 @@ public abstract class AbstractEdgeEntity<T extends Edge> extends BaseVersionedEn
 
     @Column(name = EDGE_CUSTOMER_ID_PROPERTY, columnDefinition = "uuid")
     private UUID customerId;
+
+    @Column(name = EDGE_SECTION_ID_PROPERTY, columnDefinition = "uuid")
+    private UUID sectionId;
 
     @Column(name = EDGE_ROOT_RULE_CHAIN_ID_PROPERTY, columnDefinition = "uuid")
     private UUID rootRuleChainId;
@@ -74,6 +79,9 @@ public abstract class AbstractEdgeEntity<T extends Edge> extends BaseVersionedEn
         if (edge.getCustomerId() != null) {
             this.customerId = edge.getCustomerId().getId();
         }
+        if (edge.getSectionId() != null) {
+            this.sectionId = edge.getSectionId().getId();
+        }
         if (edge.getRootRuleChainId() != null) {
             this.rootRuleChainId = edge.getRootRuleChainId().getId();
         }
@@ -89,6 +97,7 @@ public abstract class AbstractEdgeEntity<T extends Edge> extends BaseVersionedEn
         super(edgeEntity);
         this.tenantId = edgeEntity.getTenantId();
         this.customerId = edgeEntity.getCustomerId();
+        this.sectionId = edgeEntity.getSectionId();
         this.rootRuleChainId = edgeEntity.getRootRuleChainId();
         this.type = edgeEntity.getType();
         this.name = edgeEntity.getName();
@@ -107,6 +116,9 @@ public abstract class AbstractEdgeEntity<T extends Edge> extends BaseVersionedEn
         }
         if (customerId != null) {
             edge.setCustomerId(new CustomerId(customerId));
+        }
+        if (sectionId != null) {
+            edge.setSectionId(new SectionId(sectionId));
         }
         if (rootRuleChainId != null) {
             edge.setRootRuleChainId(new RuleChainId(rootRuleChainId));

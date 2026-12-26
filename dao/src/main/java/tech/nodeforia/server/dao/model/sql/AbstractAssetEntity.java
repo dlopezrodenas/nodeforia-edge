@@ -4,8 +4,12 @@
 package tech.nodeforia.server.dao.model.sql;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -13,11 +17,14 @@ import tech.nodeforia.server.common.data.asset.Asset;
 import tech.nodeforia.server.common.data.id.AssetId;
 import tech.nodeforia.server.common.data.id.AssetProfileId;
 import tech.nodeforia.server.common.data.id.CustomerId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.dao.model.BaseVersionedEntity;
 import tech.nodeforia.server.dao.model.ModelConstants;
 import tech.nodeforia.server.dao.util.mapping.JsonConverter;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 
 import static tech.nodeforia.server.dao.model.ModelConstants.ASSET_CUSTOMER_ID_PROPERTY;
@@ -57,6 +64,11 @@ public abstract class AbstractAssetEntity<T extends Asset> extends BaseVersioned
     @Column(name = EXTERNAL_ID_PROPERTY)
     private UUID externalId;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = ModelConstants.ASSET_SECTION_TABLE_NAME, joinColumns = @JoinColumn(name = "asset_id"))
+    @Column(name = ModelConstants.SECTION_ID_PROPERTY, columnDefinition = "uuid")
+    private Set<UUID> sectionIds = new LinkedHashSet<>();
+
     public AbstractAssetEntity() {
         super();
     }
@@ -79,6 +91,9 @@ public abstract class AbstractAssetEntity<T extends Asset> extends BaseVersioned
         if (asset.getExternalId() != null) {
             this.externalId = asset.getExternalId().getId();
         }
+        if (asset.getSectionIds() != null) {
+            asset.getSectionIds().forEach(sectionId -> this.sectionIds.add(sectionId.getId()));
+        }
     }
 
     public AbstractAssetEntity(AssetEntity assetEntity) {
@@ -91,6 +106,7 @@ public abstract class AbstractAssetEntity<T extends Asset> extends BaseVersioned
         this.label = assetEntity.getLabel();
         this.additionalInfo = assetEntity.getAdditionalInfo();
         this.externalId = assetEntity.getExternalId();
+        this.sectionIds = new LinkedHashSet<>(assetEntity.getSectionIds());
     }
 
     protected Asset toAsset() {
@@ -112,6 +128,9 @@ public abstract class AbstractAssetEntity<T extends Asset> extends BaseVersioned
         asset.setAdditionalInfo(additionalInfo);
         if (externalId != null) {
             asset.setExternalId(new AssetId(externalId));
+        }
+        if (sectionIds != null) {
+            sectionIds.forEach(sectionId -> asset.getSectionIds().add(new SectionId(sectionId)));
         }
         return asset;
     }

@@ -46,7 +46,9 @@ import tech.nodeforia.server.common.data.query.KeyFilterPredicate;
 import tech.nodeforia.server.common.data.query.SimpleKeyFilterPredicate;
 import tech.nodeforia.server.dao.alarm.AlarmService;
 import tech.nodeforia.server.dao.attributes.AttributesService;
+import tech.nodeforia.server.common.data.permission.SectionPermissionContext;
 import tech.nodeforia.server.dao.entity.EntityService;
+import tech.nodeforia.server.dao.section.SectionAssignmentService;
 import tech.nodeforia.server.dao.sql.query.EntityKeyMapping;
 import tech.nodeforia.server.dao.timeseries.TimeseriesService;
 import tech.nodeforia.server.queue.util.TbCoreComponent;
@@ -63,6 +65,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ExecutionException;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static com.google.common.util.concurrent.Futures.immediateFuture;
@@ -90,9 +93,13 @@ public class DefaultEntityQueryService implements EntityQueryService {
     @Autowired
     private AttributesService attributesService;
 
+    @Autowired
+    private SectionAssignmentService sectionAssignmentService;
+
     @Override
     public long countEntitiesByQuery(SecurityUser securityUser, EntityCountQuery query) {
-        return entityService.countEntitiesByQuery(securityUser.getTenantId(), securityUser.getCustomerId(), query);
+        return executeWithSectionScope(securityUser,
+                () -> entityService.countEntitiesByQuery(securityUser.getTenantId(), securityUser.getCustomerId(), query));
     }
 
     @Override
@@ -105,7 +112,22 @@ public class DefaultEntityQueryService implements EntityQueryService {
                     securityUser
             );
         }
-        return entityService.findEntityDataByQuery(securityUser.getTenantId(), securityUser.getCustomerId(), query);
+        return executeWithSectionScope(securityUser,
+                () -> entityService.findEntityDataByQuery(securityUser.getTenantId(), securityUser.getCustomerId(), query));
+    }
+
+    private <T> T executeWithSectionScope(SecurityUser securityUser, Supplier<T> supplier) {
+        if (securityUser != null && securityUser.isCustomerUser() && sectionAssignmentService.hasDirectSections(securityUser.getSectionIds())) {
+            SectionPermissionContext.setScopedSectionIds(sectionAssignmentService.resolveSectionScopeIds(
+                    securityUser.getTenantId(), securityUser.getCustomerId(), securityUser.getSectionIds()));
+        } else {
+            SectionPermissionContext.clear();
+        }
+        try {
+            return supplier.get();
+        } finally {
+            SectionPermissionContext.clear();
+        }
     }
 
     private void resolveDynamicValuesInPredicates(List<KeyFilterPredicate> predicates, SecurityUser user) {
@@ -167,8 +189,9 @@ public class DefaultEntityQueryService implements EntityQueryService {
     @Override
     public PageData<AlarmData> findAlarmDataByQuery(SecurityUser securityUser, AlarmDataQuery query) {
         EntityDataQuery entityDataQuery = this.buildEntityDataQuery(query);
-        PageData<EntityData> entities = entityService.findEntityDataByQuery(securityUser.getTenantId(),
-                securityUser.getCustomerId(), entityDataQuery);
+        PageData<EntityData> entities = executeWithSectionScope(securityUser,
+                () -> entityService.findEntityDataByQuery(securityUser.getTenantId(),
+                        securityUser.getCustomerId(), entityDataQuery));
         if (entities.getTotalElements() > 0) {
             LinkedHashMap<EntityId, EntityData> entitiesMap = new LinkedHashMap<>();
             for (EntityData entityData : entities.getData()) {
@@ -194,8 +217,9 @@ public class DefaultEntityQueryService implements EntityQueryService {
     public long countAlarmsByQuery(SecurityUser securityUser, AlarmCountQuery query) {
         if (query.getEntityFilter() != null) {
             EntityDataQuery entityDataQuery = this.buildEntityDataQuery(query);
-            PageData<EntityData> entities = entityService.findEntityDataByQuery(securityUser.getTenantId(),
-                    securityUser.getCustomerId(), entityDataQuery);
+            PageData<EntityData> entities = executeWithSectionScope(securityUser,
+                    () -> entityService.findEntityDataByQuery(securityUser.getTenantId(),
+                            securityUser.getCustomerId(), entityDataQuery));
             if (entities.getTotalElements() > 0) {
                 List<EntityId> entityIds = entities.getData().stream().map(EntityData::getEntityId).toList();
                 return alarmService.countAlarmsByQuery(securityUser.getTenantId(), securityUser.getCustomerId(), query, entityIds);

@@ -38,6 +38,7 @@ import tech.nodeforia.server.service.cloud.rpc.processor.QueueCloudProcessor;
 import tech.nodeforia.server.service.cloud.rpc.processor.RelationCloudProcessor;
 import tech.nodeforia.server.service.cloud.rpc.processor.ResourceCloudProcessor;
 import tech.nodeforia.server.service.cloud.rpc.processor.RuleChainCloudProcessor;
+import tech.nodeforia.server.service.cloud.rpc.processor.SectionCloudProcessor;
 import tech.nodeforia.server.service.cloud.rpc.processor.TelemetryCloudProcessor;
 import tech.nodeforia.server.service.cloud.rpc.processor.TenantCloudProcessor;
 import tech.nodeforia.server.service.cloud.rpc.processor.TenantProfileCloudProcessor;
@@ -174,6 +175,9 @@ public class CloudContextComponent {
 
     @Autowired
     private ApiKeyCloudProcessor apiKeyCloudProcessor;
+
+    @Autowired
+    private SectionCloudProcessor sectionProcessor;
 
     // callback
     @Autowired

@@ -12,6 +12,7 @@ import tech.nodeforia.server.common.data.EntityView;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.dao.customer.CustomerDao;
 import tech.nodeforia.server.dao.entityview.EntityViewDao;
+import tech.nodeforia.server.dao.section.SectionAssignmentService;
 import tech.nodeforia.server.dao.tenant.TenantService;
 
 import java.util.UUID;
@@ -28,6 +29,8 @@ class EntityViewDataValidatorTest {
     TenantService tenantService;
     @MockitoBean
     CustomerDao customerDao;
+    @MockitoBean
+    SectionAssignmentService sectionAssignmentService;
     @MockitoSpyBean
     EntityViewDataValidator validator;
     TenantId tenantId = TenantId.fromUUID(UUID.fromString("9ef79cdf-37a8-4119-b682-2e7ed4e018da"));

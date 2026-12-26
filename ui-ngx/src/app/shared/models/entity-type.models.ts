@@ -9,6 +9,7 @@ export enum EntityType {
   TENANT = 'TENANT',
   TENANT_PROFILE = 'TENANT_PROFILE',
   CUSTOMER = 'CUSTOMER',
+  SECTION = 'SECTION',
   USER = 'USER',
   DASHBOARD = 'DASHBOARD',
   ASSET = 'ASSET',
@@ -108,6 +109,20 @@ export const entityTypeTranslations = new Map<EntityType | AliasEntityType, Enti
         noEntities: 'customer.no-customers-text',
         search: 'customer.search',
         selectedEntities: 'customer.selected-customers'
+      }
+    ],
+    [
+      EntityType.SECTION,
+      {
+        type: 'entity.type-section',
+        typePlural: 'entity.type-sections',
+        list: 'entity.list-of-sections',
+        nameStartsWith: 'entity.section-name-starts-with',
+        details: 'section.section-details',
+        add: 'section.add',
+        noEntities: 'section.no-sections-text',
+        search: 'section.search',
+        selectedEntities: 'section.selected-sections'
       }
     ],
     [
@@ -527,6 +542,12 @@ export const entityTypeResources = new Map<EntityType, EntityTypeResource<BaseDa
     ],
     [
       EntityType.CUSTOMER,
+      {
+        helpLinkId: 'customers'
+      }
+    ],
+    [
+      EntityType.SECTION,
       {
         helpLinkId: 'customers'
       }

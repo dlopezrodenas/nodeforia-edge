@@ -4,10 +4,14 @@
 package tech.nodeforia.server.dao.model.sql;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -18,12 +22,15 @@ import tech.nodeforia.server.common.data.EntityView;
 import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.EntityIdFactory;
 import tech.nodeforia.server.common.data.id.EntityViewId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.objects.TelemetryEntityView;
 import tech.nodeforia.server.dao.model.BaseVersionedEntity;
 import tech.nodeforia.server.dao.model.ModelConstants;
 import tech.nodeforia.server.dao.util.mapping.JsonConverter;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 
 import static tech.nodeforia.server.dao.model.ModelConstants.ENTITY_TYPE_PROPERTY;
@@ -69,6 +76,11 @@ public abstract class AbstractEntityViewEntity<T extends EntityView> extends Bas
     @Column(name = ModelConstants.EXTERNAL_ID_PROPERTY)
     private UUID externalId;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = ModelConstants.ENTITY_VIEW_SECTION_TABLE_NAME, joinColumns = @JoinColumn(name = "entity_view_id"))
+    @Column(name = ModelConstants.SECTION_ID_PROPERTY, columnDefinition = "uuid")
+    private Set<UUID> sectionIds = new LinkedHashSet<>();
+
     public AbstractEntityViewEntity() {
         super();
     }
@@ -98,6 +110,9 @@ public abstract class AbstractEntityViewEntity<T extends EntityView> extends Bas
         if (entityView.getExternalId() != null) {
             this.externalId = entityView.getExternalId().getId();
         }
+        if (entityView.getSectionIds() != null) {
+            entityView.getSectionIds().forEach(sectionId -> this.sectionIds.add(sectionId.getId()));
+        }
     }
 
     public AbstractEntityViewEntity(EntityViewEntity entityViewEntity) {
@@ -113,6 +128,7 @@ public abstract class AbstractEntityViewEntity<T extends EntityView> extends Bas
         this.endTs = entityViewEntity.getEndTs();
         this.additionalInfo = entityViewEntity.getAdditionalInfo();
         this.externalId = entityViewEntity.getExternalId();
+        this.sectionIds = new LinkedHashSet<>(entityViewEntity.getSectionIds());
     }
 
     protected EntityView toEntityView() {
@@ -141,6 +157,9 @@ public abstract class AbstractEntityViewEntity<T extends EntityView> extends Bas
         entityView.setAdditionalInfo(additionalInfo);
         if (externalId != null) {
             entityView.setExternalId(new EntityViewId(externalId));
+        }
+        if (sectionIds != null) {
+            sectionIds.forEach(sectionId -> entityView.getSectionIds().add(new SectionId(sectionId)));
         }
         return entityView;
     }

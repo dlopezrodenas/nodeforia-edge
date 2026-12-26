@@ -37,7 +37,8 @@ public enum EdgeEventType {
     DOMAIN(EdgeEventScope.SYSTEM_AND_TENANT_EDGES, EntityType.DOMAIN),
     CALCULATED_FIELD(EdgeEventScope.ASSIGNED_EDGES, EntityType.CALCULATED_FIELD),
     AI_MODEL(EdgeEventScope.TENANT_EDGES, EntityType.AI_MODEL),
-    API_KEY(EdgeEventScope.TENANT_EDGES, EntityType.API_KEY);
+    API_KEY(EdgeEventScope.TENANT_EDGES, EntityType.API_KEY),
+    SECTION(EdgeEventScope.ASSIGNED_EDGES, null);
 
     private final EdgeEventScope scope;
 

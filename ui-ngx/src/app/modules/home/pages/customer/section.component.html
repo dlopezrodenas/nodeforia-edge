@@ -1,0 +1,44 @@
+<!-- SPDX-FileCopyrightText: Copyright The Thingsboard Authors -->
+<!-- SPDX-FileCopyrightText: Copyright The NodeForIA Authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<div class="nf-details-buttons xs:flex xs:flex-col">
+  <button mat-raised-button color="primary"
+          [disabled]="(isLoading$ | async)"
+          (click)="onEntityAction($event, 'delete')"
+          [class.!hidden]="hideDelete() || isEdit || isAdd">
+    {{ 'section.delete' | translate }}
+  </button>
+</div>
+
+<div class="mat-padding flex flex-col">
+  <form [formGroup]="entityForm">
+    <fieldset [disabled]="(isLoading$ | async) || !isEdit">
+      <mat-form-field class="mat-block">
+        <mat-label translate>section.name</mat-label>
+        <input matInput formControlName="name" required>
+        <mat-error *ngIf="entityForm.get('name').hasError('required')">
+          {{ 'section.name-required' | translate }}
+        </mat-error>
+        <mat-error *ngIf="entityForm.get('name').hasError('maxlength')">
+          {{ 'section.name-max-length' | translate }}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="mat-block">
+        <mat-label translate>section.parent</mat-label>
+        <mat-select formControlName="parentSectionId">
+          <mat-option *ngFor="let option of parentOptions" [value]="option.value">
+            {{ option.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div formGroupName="additionalInfo">
+        <mat-form-field class="mat-block">
+          <mat-label translate>section.description</mat-label>
+          <textarea matInput formControlName="description" cdkTextareaAutosize cdkAutosizeMinRows="2" rows="2"></textarea>
+        </mat-form-field>
+      </div>
+    </fieldset>
+  </form>
+</div>

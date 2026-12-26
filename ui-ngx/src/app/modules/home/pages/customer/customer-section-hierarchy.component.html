@@ -1,0 +1,219 @@
+<!-- SPDX-FileCopyrightText: Copyright The Thingsboard Authors -->
+<!-- SPDX-FileCopyrightText: Copyright The NodeForIA Authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<div class="nf-section-hierarchy-page">
+  <div class="nf-section-hierarchy-header">
+    <div>
+      <h1>{{ 'section.hierarchy' | translate }}</h1>
+      <p>{{ 'section.hierarchy-description' | translate }}</p>
+    </div>
+    <div class="nf-section-hierarchy-scope" *ngIf="!loading">
+      <ng-container *ngIf="hasDirectSections; else unrestrictedScope">
+        <div class="nf-section-hierarchy-scope-label">{{ 'section.visible-subtrees' | translate }}</div>
+        <mat-chip-listbox [attr.aria-label]="'section.visible-subtrees' | translate">
+          <mat-chip-option *ngFor="let section of visibleRootSections; trackBy: trackById" selected disabled>
+            {{ section.name }}
+          </mat-chip-option>
+        </mat-chip-listbox>
+      </ng-container>
+      <ng-template #unrestrictedScope>
+        <div class="nf-section-hierarchy-unrestricted">
+          <mat-icon>verified_user</mat-icon>
+          <span>{{ 'section.full-customer-scope' | translate }}</span>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <div class="nf-section-hierarchy-actions" *ngIf="!loading && rootNodes.length">
+    <button mat-stroked-button color="primary" (click)="expandAllSections()">
+      <mat-icon>unfold_more</mat-icon>
+      <span>{{ 'action.expand-all' | translate }}</span>
+    </button>
+    <button mat-stroked-button (click)="collapseAllSections()">
+      <mat-icon>unfold_less</mat-icon>
+      <span>{{ 'action.collapse-all' | translate }}</span>
+    </button>
+  </div>
+
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+  <mat-card class="nf-unassigned-card" *ngIf="!loading && hasAnyItems(unassignedContent)">
+    <mat-card-header>
+      <mat-card-title>{{ 'section.unassigned' | translate }}</mat-card-title>
+      <mat-card-subtitle>{{ 'section.unassigned-description' | translate }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="nf-section-content-grid">
+        <div class="nf-section-content-column" *ngIf="unassignedContent.devices.length">
+          <div class="nf-section-content-title">
+            <mat-icon>devices_other</mat-icon>
+            <span>{{ 'device.devices' | translate }}</span>
+          </div>
+          <a *ngFor="let item of unassignedContent.devices; trackBy: trackById" mat-stroked-button class="nf-hierarchy-item-link" [routerLink]="item.route">
+            <span>{{ item.name }}</span>
+            <small *ngIf="item.description">{{ item.description }}</small>
+          </a>
+        </div>
+
+        <div class="nf-section-content-column" *ngIf="unassignedContent.assets.length">
+          <div class="nf-section-content-title">
+            <mat-icon>domain</mat-icon>
+            <span>{{ 'asset.assets' | translate }}</span>
+          </div>
+          <a *ngFor="let item of unassignedContent.assets; trackBy: trackById" mat-stroked-button class="nf-hierarchy-item-link" [routerLink]="item.route">
+            <span>{{ item.name }}</span>
+            <small *ngIf="item.description">{{ item.description }}</small>
+          </a>
+        </div>
+
+        <div class="nf-section-content-column" *ngIf="unassignedContent.entityViews.length">
+          <div class="nf-section-content-title">
+            <mat-icon>view_quilt</mat-icon>
+            <span>{{ 'entity-view.entity-views' | translate }}</span>
+          </div>
+          <a *ngFor="let item of unassignedContent.entityViews; trackBy: trackById" mat-stroked-button class="nf-hierarchy-item-link" [routerLink]="item.route">
+            <span>{{ item.name }}</span>
+            <small *ngIf="item.description">{{ item.description }}</small>
+          </a>
+        </div>
+
+        <div class="nf-section-content-column" *ngIf="unassignedContent.dashboards.length">
+          <div class="nf-section-content-title">
+            <mat-icon>dashboard</mat-icon>
+            <span>{{ 'dashboard.dashboards' | translate }}</span>
+          </div>
+          <a *ngFor="let item of unassignedContent.dashboards; trackBy: trackById" mat-stroked-button class="nf-hierarchy-item-link" [routerLink]="item.route">
+            <span>{{ item.name }}</span>
+          </a>
+        </div>
+
+        <div class="nf-section-content-column" *ngIf="unassignedContent.users.length">
+          <div class="nf-section-content-title">
+            <mat-icon>person</mat-icon>
+            <span>{{ 'user.users' | translate }}</span>
+          </div>
+          <ng-container *ngFor="let item of unassignedContent.users; trackBy: trackById">
+            <a *ngIf="item.route; else unassignedUserLabel" mat-stroked-button class="nf-hierarchy-item-link" [routerLink]="item.route">
+              <span>{{ item.name }}</span>
+              <small *ngIf="item.description">{{ item.description }}</small>
+            </a>
+            <ng-template #unassignedUserLabel>
+              <div class="nf-hierarchy-item-label">
+                <span>{{ item.name }}</span>
+                <small *ngIf="item.description">{{ item.description }}</small>
+              </div>
+            </ng-template>
+          </ng-container>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div *ngIf="!loading && !rootNodes.length" class="nf-section-hierarchy-empty">
+    <mat-icon>account_tree</mat-icon>
+    <span>{{ 'section.no-visible-sections' | translate }}</span>
+  </div>
+
+  <div *ngIf="!loading && rootNodes.length" class="nf-section-tree">
+    <ng-container *ngFor="let node of rootNodes; trackBy: trackById">
+      <ng-container *ngTemplateOutlet="sectionNode; context: {$implicit: node}"></ng-container>
+    </ng-container>
+  </div>
+
+  <ng-template #sectionNode let-node>
+    <mat-expansion-panel class="nf-section-panel"
+                         [expanded]="node.expanded"
+                         (opened)="node.expanded = true"
+                         (closed)="node.expanded = false">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          <a class="nf-section-link"
+             [routerLink]="buildSectionRoute(node.section.id.id)"
+             [queryParams]="{selectedSectionId: node.section.id.id}"
+             (click)="$event.stopPropagation()">
+            {{ node.section.name }}
+          </a>
+          <span *ngIf="node.directAccess" class="nf-direct-access-badge">{{ 'section.direct-access' | translate }}</span>
+        </mat-panel-title>
+        <mat-panel-description>
+          {{ node.totalItems }} {{ 'section.contents' | translate }}
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+
+      <div class="nf-section-content-grid" *ngIf="hasAnyItems(node.content); else noContent">
+        <div class="nf-section-content-column" *ngIf="node.content.devices.length">
+          <div class="nf-section-content-title">
+            <mat-icon>devices_other</mat-icon>
+            <span>{{ 'device.devices' | translate }}</span>
+          </div>
+          <a *ngFor="let item of node.content.devices; trackBy: trackById" mat-stroked-button class="nf-hierarchy-item-link" [routerLink]="item.route">
+            <span>{{ item.name }}</span>
+            <small *ngIf="item.description">{{ item.description }}</small>
+          </a>
+        </div>
+
+        <div class="nf-section-content-column" *ngIf="node.content.assets.length">
+          <div class="nf-section-content-title">
+            <mat-icon>domain</mat-icon>
+            <span>{{ 'asset.assets' | translate }}</span>
+          </div>
+          <a *ngFor="let item of node.content.assets; trackBy: trackById" mat-stroked-button class="nf-hierarchy-item-link" [routerLink]="item.route">
+            <span>{{ item.name }}</span>
+            <small *ngIf="item.description">{{ item.description }}</small>
+          </a>
+        </div>
+
+        <div class="nf-section-content-column" *ngIf="node.content.entityViews.length">
+          <div class="nf-section-content-title">
+            <mat-icon>view_quilt</mat-icon>
+            <span>{{ 'entity-view.entity-views' | translate }}</span>
+          </div>
+          <a *ngFor="let item of node.content.entityViews; trackBy: trackById" mat-stroked-button class="nf-hierarchy-item-link" [routerLink]="item.route">
+            <span>{{ item.name }}</span>
+            <small *ngIf="item.description">{{ item.description }}</small>
+          </a>
+        </div>
+
+        <div class="nf-section-content-column" *ngIf="node.content.dashboards.length">
+          <div class="nf-section-content-title">
+            <mat-icon>dashboard</mat-icon>
+            <span>{{ 'dashboard.dashboards' | translate }}</span>
+          </div>
+          <a *ngFor="let item of node.content.dashboards; trackBy: trackById" mat-stroked-button class="nf-hierarchy-item-link" [routerLink]="item.route">
+            <span>{{ item.name }}</span>
+          </a>
+        </div>
+
+        <div class="nf-section-content-column" *ngIf="node.content.users.length">
+          <div class="nf-section-content-title">
+            <mat-icon>person</mat-icon>
+            <span>{{ 'user.users' | translate }}</span>
+          </div>
+          <ng-container *ngFor="let item of node.content.users; trackBy: trackById">
+            <a *ngIf="item.route; else userLabel" mat-stroked-button class="nf-hierarchy-item-link" [routerLink]="item.route">
+              <span>{{ item.name }}</span>
+              <small *ngIf="item.description">{{ item.description }}</small>
+            </a>
+            <ng-template #userLabel>
+              <div class="nf-hierarchy-item-label">
+                <span>{{ item.name }}</span>
+                <small *ngIf="item.description">{{ item.description }}</small>
+              </div>
+            </ng-template>
+          </ng-container>
+        </div>
+      </div>
+
+      <ng-template #noContent>
+        <div class="nf-section-empty-content">{{ 'section.no-content' | translate }}</div>
+      </ng-template>
+
+      <div class="nf-section-children" *ngIf="node.children.length">
+        <ng-container *ngFor="let child of node.children; trackBy: trackById">
+          <ng-container *ngTemplateOutlet="sectionNode; context: {$implicit: child}"></ng-container>
+        </ng-container>
+      </div>
+    </mat-expansion-panel>
+  </ng-template>
+</div>

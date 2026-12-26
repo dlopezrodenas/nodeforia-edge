@@ -17,6 +17,7 @@ import tech.nodeforia.server.common.data.id.EntityId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.page.PageData;
 import tech.nodeforia.server.common.data.permission.QueryContext;
+import tech.nodeforia.server.common.data.permission.SectionPermissionContext;
 import tech.nodeforia.server.common.data.query.ApiUsageStateFilter;
 import tech.nodeforia.server.common.data.query.AssetSearchQueryFilter;
 import tech.nodeforia.server.common.data.query.AssetTypeFilter;
@@ -598,12 +599,46 @@ public class DefaultEntityQueryRepository implements EntityQueryRepository {
         ctx.addUuidParameter("permissions_tenant_id", ctx.getTenantId().getId());
         if (ctx.getCustomerId() != null && !ctx.getCustomerId().isNullUid()) {
             ctx.addUuidParameter("permissions_customer_id", ctx.getCustomerId().getId());
+            List<UUID> scopedSectionIds = Optional.ofNullable(SectionPermissionContext.getScopedSectionIds())
+                    .map(List::copyOf)
+                    .orElse(Collections.emptyList());
+            if (!scopedSectionIds.isEmpty()) {
+                ctx.addUuidListParameter("permissions_section_ids", scopedSectionIds);
+            }
             if (ctx.getEntityType() == EntityType.CUSTOMER) {
                 return "e.tenant_id=:permissions_tenant_id and e.id=:permissions_customer_id";
             } else if (ctx.getEntityType() == EntityType.API_USAGE_STATE) {
                 return "e.tenant_id=:permissions_tenant_id and e.entity_id=:permissions_customer_id";
             } else if (ctx.getEntityType() == EntityType.DASHBOARD) {
+                if (!scopedSectionIds.isEmpty()) {
+                    return "e.tenant_id=:permissions_tenant_id and e.assigned_customers like concat('%', :permissions_customer_id, '%') " +
+                            "and exists (select 1 from dashboard_section ds where ds.dashboard_id = e.id and ds.customer_id = :permissions_customer_id and ds.section_id in (:permissions_section_ids))";
+                }
                 return "e.tenant_id=:permissions_tenant_id and e.assigned_customers like concat('%', :permissions_customer_id, '%')";
+            } else if (ctx.getEntityType() == EntityType.ASSET) {
+                if (!scopedSectionIds.isEmpty()) {
+                    return "e.tenant_id=:permissions_tenant_id and e.customer_id=:permissions_customer_id " +
+                            "and exists (select 1 from asset_section ase where ase.asset_id = e.id and ase.section_id in (:permissions_section_ids))";
+                }
+                return "e.tenant_id=:permissions_tenant_id and e.customer_id=:permissions_customer_id";
+            } else if (ctx.getEntityType() == EntityType.DEVICE) {
+                if (!scopedSectionIds.isEmpty()) {
+                    return "e.tenant_id=:permissions_tenant_id and e.customer_id=:permissions_customer_id " +
+                            "and exists (select 1 from device_section dse where dse.device_id = e.id and dse.section_id in (:permissions_section_ids))";
+                }
+                return "e.tenant_id=:permissions_tenant_id and e.customer_id=:permissions_customer_id";
+            } else if (ctx.getEntityType() == EntityType.ENTITY_VIEW) {
+                if (!scopedSectionIds.isEmpty()) {
+                    return "e.tenant_id=:permissions_tenant_id and e.customer_id=:permissions_customer_id " +
+                            "and exists (select 1 from entity_view_section evse where evse.entity_view_id = e.id and evse.section_id in (:permissions_section_ids))";
+                }
+                return "e.tenant_id=:permissions_tenant_id and e.customer_id=:permissions_customer_id";
+            } else if (ctx.getEntityType() == EntityType.USER) {
+                if (!scopedSectionIds.isEmpty()) {
+                    return "e.tenant_id=:permissions_tenant_id and e.customer_id=:permissions_customer_id " +
+                            "and exists (select 1 from user_section usec where usec.user_id = e.id and usec.section_id in (:permissions_section_ids))";
+                }
+                return "e.tenant_id=:permissions_tenant_id and e.customer_id=:permissions_customer_id";
             } else {
                 return "e.tenant_id=:permissions_tenant_id and e.customer_id=:permissions_customer_id";
             }

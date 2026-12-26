@@ -5,7 +5,9 @@ import { BaseData } from './base-data';
 import { UserId } from './id/user-id';
 import { CustomerId } from './id/customer-id';
 import { Authority } from './authority.enum';
+import { UserRole } from './user-role.enum';
 import { TenantId } from './id/tenant-id';
+import { SectionId } from './id/section-id';
 import { HasTenantId } from '@shared/models/entity.models';
 import { UnitSystem } from '@shared/models/unit.models';
 
@@ -15,8 +17,10 @@ export interface User extends BaseData<UserId>, HasTenantId {
   email: string;
   phone: string;
   authority: Authority;
+  userRole?: UserRole;
   firstName: string;
   lastName: string;
+  sectionIds?: Array<SectionId>;
   additionalInfo: Partial<UserAdditionalInfo>;
 }
 
@@ -59,8 +63,10 @@ export interface AuthUser {
   enabled: boolean;
   tenantId: string;
   customerId: string;
+  sectionIds?: string[];
   isPublic: boolean;
   authority: Authority;
+  userRole?: UserRole;
 }
 
 export interface UserEmailInfo {

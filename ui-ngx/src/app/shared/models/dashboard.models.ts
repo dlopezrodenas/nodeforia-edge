@@ -11,14 +11,22 @@ import { EntityAliases } from './alias.models';
 import { Filters } from '@shared/models/query/query.models';
 import { MatDialogRef } from '@angular/material/dialog';
 import { HasTenantId, HasVersion } from '@shared/models/entity.models';
+import { CustomerId } from '@shared/models/id/customer-id';
+import { SectionId } from '@shared/models/id/section-id';
 
 export interface DashboardInfo extends BaseData<DashboardId>, HasTenantId, HasVersion, ExportableEntity<DashboardId> {
   tenantId?: TenantId;
   title?: string;
   image?: string;
   assignedCustomers?: Array<ShortCustomerInfo>;
+  sectionAssignments?: Array<DashboardSectionAssignment>;
   mobileHide?: boolean;
   mobileOrder?: number;
+}
+
+export interface DashboardSectionAssignment {
+  customerId: CustomerId;
+  sectionIds: Array<SectionId>;
 }
 
 export interface WidgetLayout {

@@ -1,0 +1,47 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+.nf-customer-sections {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  padding: 16px;
+}
+
+.nf-customer-sections-tree,
+.nf-customer-sections-table {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.nf-customer-sections-tree {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nf-customer-sections-tree-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 0;
+}
+
+.nf-customer-sections-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+@media (max-width: 1279px) {
+  .nf-customer-sections {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 320px minmax(400px, 1fr);
+    overflow: auto;
+  }
+
+  .nf-customer-sections-tree {
+    min-height: 320px;
+  }
+}

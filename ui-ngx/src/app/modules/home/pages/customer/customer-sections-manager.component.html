@@ -1,0 +1,68 @@
+<!-- SPDX-FileCopyrightText: Copyright The Thingsboard Authors -->
+<!-- SPDX-FileCopyrightText: Copyright The NodeForIA Authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<div class="nf-customer-sections tb-absolute-fill" *ngIf="entitiesTableConfig">
+  <aside class="nf-customer-sections-tree tb-outlined-border">
+    <mat-toolbar class="mat-mdc-table-toolbar">
+      <div class="mat-toolbar-tools">
+        <span class="nf-customer-sections-title">{{ 'section.tree' | translate }}</span>
+        <span class="flex-1"></span>
+        <button mat-icon-button
+                *ngIf="canManageSections()"
+                (click)="createRootSection($event)"
+                [attr.aria-label]="'section.add-root' | translate"
+                matTooltip="{{ 'section.add-root' | translate }}"
+                matTooltipPosition="above">
+          <mat-icon>create_new_folder</mat-icon>
+        </button>
+        <button mat-icon-button
+                *ngIf="canManageSections()"
+                [disabled]="!selectedSectionId"
+                (click)="createChildSection($event)"
+                [attr.aria-label]="'section.add-child' | translate"
+                matTooltip="{{ 'section.add-child' | translate }}"
+                matTooltipPosition="above">
+          <mat-icon>add</mat-icon>
+        </button>
+        <button mat-icon-button
+                *ngIf="canManageSections()"
+                [disabled]="!selectedSectionId"
+                (click)="editSelectedSection()"
+                [attr.aria-label]="'section.edit-selected' | translate"
+                matTooltip="{{ 'section.edit-selected' | translate }}"
+                matTooltipPosition="above">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button
+                *ngIf="canManageSections()"
+                [disabled]="!canDeleteSelectedSection()"
+                (click)="deleteSelectedSection($event)"
+                [attr.aria-label]="'section.delete-selected' | translate"
+                matTooltip="{{ 'section.delete-selected' | translate }}"
+                matTooltipPosition="above">
+          <mat-icon>delete</mat-icon>
+        </button>
+        <button mat-icon-button
+                (click)="refreshTree()"
+                [attr.aria-label]="'action.refresh' | translate"
+                matTooltip="{{ 'action.refresh' | translate }}"
+                matTooltipPosition="above">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </mat-toolbar>
+    <div class="nf-customer-sections-tree-body">
+      <tb-nav-tree
+        enableSearch="true"
+        [loadNodes]="loadNodes"
+        [searchCallback]="searchCallback"
+        [onNodeSelected]="onNodeSelected"
+        [editCallbacks]="treeEditCallbacks">
+      </tb-nav-tree>
+    </div>
+  </aside>
+
+  <section class="nf-customer-sections-table">
+    <tb-entities-table [entitiesTableConfig]="entitiesTableConfig"></tb-entities-table>
+  </section>
+</div>

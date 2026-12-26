@@ -49,6 +49,22 @@ CREATE INDEX IF NOT EXISTS idx_asset_type ON asset(tenant_id, type);
 
 CREATE INDEX IF NOT EXISTS idx_asset_profile_id ON asset(tenant_id, asset_profile_id);
 
+CREATE INDEX IF NOT EXISTS idx_asset_section_section_id ON asset_section(section_id);
+
+CREATE INDEX IF NOT EXISTS idx_device_section_section_id ON device_section(section_id);
+
+CREATE INDEX IF NOT EXISTS idx_entity_view_section_section_id ON entity_view_section(section_id);
+
+CREATE INDEX IF NOT EXISTS idx_section_tenant_customer_parent ON section(tenant_id, customer_id, parent_section_id);
+
+CREATE INDEX IF NOT EXISTS idx_section_tenant_customer_search_text ON section(tenant_id, customer_id, search_text);
+
+CREATE INDEX IF NOT EXISTS idx_user_section_section_id ON user_section(section_id);
+
+CREATE INDEX IF NOT EXISTS idx_dashboard_section_customer_section ON dashboard_section(customer_id, section_id);
+
+CREATE INDEX IF NOT EXISTS idx_edge_tenant_customer_section ON edge(tenant_id, customer_id, section_id);
+
 CREATE INDEX IF NOT EXISTS idx_attribute_kv_by_key_and_last_update_ts ON attribute_kv(entity_id, attribute_key, last_update_ts desc);
 
 CREATE INDEX IF NOT EXISTS idx_audit_log_tenant_id_and_created_time ON audit_log(tenant_id, created_time DESC);

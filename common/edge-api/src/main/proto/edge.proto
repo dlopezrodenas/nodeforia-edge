@@ -158,6 +158,14 @@ message ApiKeyUpdateMsg{
   string entity = 4;
 }
 
+message SectionUpdateMsg{
+  UpdateMsgType msgType = 1;
+  int64 idMSB = 2;
+  int64 idLSB = 3;
+  // SectionSyncPayload JSON: id, tenantId, customerId, parentSectionId, name, additionalInfo, version, createdTime, deleted
+  string entity = 4;
+}
+
 message EntityDataProto {
   int64 entityIdMSB = 1;
   int64 entityIdLSB = 2;
@@ -495,6 +503,7 @@ message UplinkMsg {
   repeated SendEmailUplinkMsg sendEmailUplinkMsg = 35;
   repeated SendSmsUplinkMsg sendSmsUplinkMsg = 36;
   repeated SendNotificationUplinkMsg sendNotificationUplinkMsg = 37;
+  repeated SectionUpdateMsg sectionUpdateMsg = 38;
 }
 
 message UplinkResponseMsg {
@@ -547,4 +556,5 @@ message DownlinkMsg {
   repeated CalculatedFieldUpdateMsg calculatedFieldUpdateMsg = 35;
   repeated AiModelUpdateMsg aiModelUpdateMsg = 36;
   repeated ApiKeyUpdateMsg apiKeyUpdateMsg = 37;
+  repeated SectionUpdateMsg sectionUpdateMsg = 38;
 }

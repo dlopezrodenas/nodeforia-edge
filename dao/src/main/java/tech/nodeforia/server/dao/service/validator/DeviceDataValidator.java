@@ -13,6 +13,7 @@ import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.dao.customer.CustomerDao;
 import tech.nodeforia.server.dao.device.DeviceDao;
+import tech.nodeforia.server.dao.section.SectionAssignmentService;
 import tech.nodeforia.server.exception.DataValidationException;
 import tech.nodeforia.server.dao.tenant.TenantService;
 
@@ -31,6 +32,9 @@ public class DeviceDataValidator extends AbstractHasOtaPackageValidator<Device> 
 
     @Autowired
     private CustomerDao customerDao;
+
+    @Autowired
+    private SectionAssignmentService sectionAssignmentService;
 
     @Override
     protected void validateCreate(TenantId tenantId, Device device) {
@@ -58,7 +62,8 @@ public class DeviceDataValidator extends AbstractHasOtaPackageValidator<Device> 
         }
         if (device.getCustomerId() == null) {
             device.setCustomerId(new CustomerId(NULL_UUID));
-        } else if (!device.getCustomerId().getId().equals(NULL_UUID)) {
+        }
+        if (!device.getCustomerId().getId().equals(NULL_UUID)) {
             Customer customer = customerDao.findById(device.getTenantId(), device.getCustomerId().getId());
             if (customer == null) {
                 throw new DataValidationException("Can't assign device to non-existent customer!");
@@ -66,6 +71,9 @@ public class DeviceDataValidator extends AbstractHasOtaPackageValidator<Device> 
             if (!customer.getTenantId().getId().equals(device.getTenantId().getId())) {
                 throw new DataValidationException("Can't assign device to customer from different tenant!");
             }
+            sectionAssignmentService.validateCustomerSections(tenantId, device.getCustomerId(), device.getSectionIds(), "Device");
+        } else if (device.getSectionIds() != null && !device.getSectionIds().isEmpty()) {
+            throw new DataValidationException("Device sections can be specified only for customer devices!");
         }
         Optional.ofNullable(device.getDeviceData())
                 .flatMap(deviceData -> Optional.ofNullable(deviceData.getTransportConfiguration()))

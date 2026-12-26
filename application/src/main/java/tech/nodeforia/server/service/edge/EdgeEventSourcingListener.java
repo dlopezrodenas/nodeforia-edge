@@ -32,6 +32,8 @@ import tech.nodeforia.server.common.data.relation.EntityRelation;
 import tech.nodeforia.server.common.data.relation.RelationTypeGroup;
 import tech.nodeforia.server.common.data.rule.RuleChain;
 import tech.nodeforia.server.common.data.rule.RuleChainType;
+import tech.nodeforia.server.common.data.section.Section;
+import tech.nodeforia.server.common.data.section.SectionSyncPayload;
 import tech.nodeforia.server.common.data.security.Authority;
 import tech.nodeforia.server.dao.edge.EdgeSynchronizationManager;
 import tech.nodeforia.server.dao.eventsourcing.ActionEntityEvent;
@@ -85,7 +87,8 @@ public class EdgeEventSourcingListener {
             String body = getBodyMsgForEntityEvent(event.getEntity());
             EdgeEventType type = getEdgeEventTypeForEntityEvent(event.getEntity());
             EdgeEventActionType action = getActionForEntityEvent(event.getEntity(), isCreated);
-            tbClusterService.sendNotificationMsgToEdge(event.getTenantId(), null, event.getEntityId(),
+            tbClusterService.sendNotificationMsgToEdge(event.getTenantId(), null,
+                    event.getEntity() instanceof Section ? null : event.getEntityId(),
                     body, type, action, edgeSynchronizationManager.getEdgeId().get());
         } catch (Exception e) {
             log.error("[{}] failed to process SaveEntityEvent: {}", event.getTenantId(), event, e);
@@ -95,7 +98,7 @@ public class EdgeEventSourcingListener {
     @TransactionalEventListener(fallbackExecution = true)
     public void handleEvent(DeleteEntityEvent<?> event) {
         TenantId tenantId = event.getTenantId();
-        EntityType entityType = event.getEntityId().getEntityType();
+        EntityType entityType = event.getEntityId() != null ? event.getEntityId().getEntityType() : null;
         if (!tenantId.isSysTenantId() && !tenantService.tenantExists(tenantId)) {
             log.debug("[{}] Ignoring DeleteEntityEvent because tenant does not exist: {}", tenantId, event);
             return;
@@ -107,8 +110,12 @@ public class EdgeEventSourcingListener {
             log.trace("[{}] DeleteEntityEvent called: {}", tenantId, event);
             EdgeEventType type = getEdgeEventTypeForEntityEvent(event.getEntity());
             EdgeEventActionType actionType = getEdgeEventActionTypeForEntityEvent(event.getEntity());
-            tbClusterService.sendNotificationMsgToEdge(tenantId, null, event.getEntityId(),
-                    JacksonUtil.toString(event.getEntity()), type, actionType,
+            String body = event.getEntity() instanceof Section section
+                    ? JacksonUtil.toString(SectionSyncPayload.fromSection(section, true))
+                    : JacksonUtil.toString(event.getEntity());
+            tbClusterService.sendNotificationMsgToEdge(tenantId, null,
+                    event.getEntity() instanceof Section ? null : event.getEntityId(),
+                    body, type, actionType,
                     edgeSynchronizationManager.getEdgeId().get());
         } catch (Exception e) {
             log.error("[{}] failed to process DeleteEntityEvent: {}", tenantId, event, e);
@@ -244,6 +251,8 @@ public class EdgeEventSourcingListener {
     private EdgeEventType getEdgeEventTypeForEntityEvent(Object entity) {
         if (entity instanceof AlarmComment) {
             return EdgeEventType.ALARM_COMMENT;
+        } else if (entity instanceof Section) {
+            return EdgeEventType.SECTION;
         }
         return null;
     }
@@ -253,6 +262,9 @@ public class EdgeEventSourcingListener {
             return JacksonUtil.toString(entity);
         } else if (entity instanceof CalculatedField calculatedField) {
             return JacksonUtil.toString(calculatedField.getEntityId());
+        } else if (entity instanceof Section section) {
+            return JacksonUtil.toString(SectionSyncPayload.fromSection(section,
+                    Boolean.TRUE.equals(section.getDeleted())));
         }
         return null;
     }
@@ -260,6 +272,8 @@ public class EdgeEventSourcingListener {
     private EdgeEventActionType getActionForEntityEvent(Object entity, boolean isCreated) {
         if (entity instanceof AlarmComment) {
             return isCreated ? EdgeEventActionType.ADDED_COMMENT : EdgeEventActionType.UPDATED_COMMENT;
+        } else if (entity instanceof Section section && Boolean.TRUE.equals(section.getDeleted())) {
+            return EdgeEventActionType.DELETED;
         }
         return isCreated ? EdgeEventActionType.ADDED : EdgeEventActionType.UPDATED;
     }

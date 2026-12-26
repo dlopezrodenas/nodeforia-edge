@@ -122,6 +122,12 @@ export class DashboardService {
       defaultHttpOptionsFromConfig(config));
   }
 
+  public updateDashboardCustomerSections(dashboardId: string, customerId: string, sectionIds: Array<string>,
+                                         config?: RequestConfig): Observable<Dashboard> {
+    return this.http.put<Dashboard>(`/api/dashboard/${dashboardId}/customer/${customerId}/sections`, sectionIds,
+      defaultHttpOptionsFromConfig(config));
+  }
+
   public getHomeDashboard(config?: RequestConfig): Observable<HomeDashboard> {
     return this.http.get<HomeDashboard>('/api/dashboard/home', defaultHttpOptionsFromConfig(config));
   }

@@ -49,7 +49,9 @@ import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.DeviceId;
 import tech.nodeforia.server.common.data.id.DeviceProfileId;
 import tech.nodeforia.server.common.data.id.EdgeId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.common.data.security.UserRole;
 import tech.nodeforia.server.common.data.ota.OtaPackageType;
 import tech.nodeforia.server.common.data.page.PageData;
 import tech.nodeforia.server.common.data.page.PageLink;
@@ -63,12 +65,14 @@ import tech.nodeforia.server.dao.device.claim.ClaimResult;
 import tech.nodeforia.server.dao.device.claim.ReclaimResult;
 import tech.nodeforia.server.dao.exception.IncorrectParameterException;
 import tech.nodeforia.server.dao.model.ModelConstants;
+import tech.nodeforia.server.dao.section.SectionAssignmentService;
 import tech.nodeforia.server.queue.util.TbCoreComponent;
 import tech.nodeforia.server.service.device.DeviceBulkImportService;
 import tech.nodeforia.server.service.entitiy.device.TbDeviceService;
 import tech.nodeforia.server.service.security.model.SecurityUser;
 import tech.nodeforia.server.service.security.permission.Operation;
 import tech.nodeforia.server.service.security.permission.Resource;
+import tech.nodeforia.server.service.security.permission.UserRolePermissionService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -128,6 +132,8 @@ public class DeviceController extends BaseController {
     private final DeviceBulkImportService deviceBulkImportService;
 
     private final TbDeviceService tbDeviceService;
+    private final SectionAssignmentService sectionAssignmentService;
+    private final UserRolePermissionService userRolePermissionService;
 
     @ApiOperation(value = "Get Device (getDeviceById)",
             notes = "Fetch the Device object based on the provided Device Id. " +
@@ -182,12 +188,37 @@ public class DeviceController extends BaseController {
                              @Parameter(description = UNIQUIFY_STRATEGY_DESC)
                              @RequestParam(name = "uniquifyStrategy", defaultValue = "RANDOM") UniquifyStrategy uniquifyStrategy) throws Exception {
         device.setTenantId(getCurrentUser().getTenantId());
+        if (getCurrentUser().isCustomerUser()) {
+            device.setCustomerId(getCurrentUser().getCustomerId());
+            if (userRolePermissionService.resolveUserRole(getCurrentUser()) == UserRole.CUSTOMER_ADMIN) {
+                var fallbackSectionIds = device.getId() != null
+                        ? checkDeviceId(device.getId(), Operation.WRITE).getSectionIds()
+                        : getCurrentUser().getSectionIds();
+                applyCustomerAdminSectionAssignments(device, fallbackSectionIds);
+            } else if (device.getId() != null) {
+                Device existingDevice = checkDeviceId(device.getId(), Operation.WRITE);
+                device.setSectionIds(existingDevice.getSectionIds());
+            } else {
+                device.setSectionIds(getCurrentUser().getSectionIds());
+            }
+        }
         if (device.getId() != null) {
             checkDeviceId(device.getId(), Operation.WRITE);
         } else {
             checkEntity(null, device, Resource.DEVICE);
         }
         return tbDeviceService.save(device, accessToken, new NameConflictStrategy(nameConflictPolicy, uniquifySeparator, uniquifyStrategy), getCurrentUser());
+    }
+
+    private void applyCustomerAdminSectionAssignments(Device device, java.util.Set<SectionId> fallbackSectionIds)
+            throws ThingsboardException {
+        var requestedSectionIds = sectionAssignmentService.hasDirectSections(device.getSectionIds())
+                ? device.getSectionIds() : fallbackSectionIds;
+        if (!sectionAssignmentService.hasScopedAssignment(getCurrentUser().getTenantId(), getCurrentUser().getCustomerId(),
+                getCurrentUser().getSectionIds(), requestedSectionIds)) {
+            throw new ThingsboardException("You don't have permission to perform this operation!", ThingsboardErrorCode.PERMISSION_DENIED);
+        }
+        device.setSectionIds(requestedSectionIds);
     }
 
     @ApiOperation(value = "Create Device (saveDevice) with credentials ",
@@ -445,9 +476,9 @@ public class DeviceController extends BaseController {
         checkCustomerId(customerId, Operation.READ);
         PageLink pageLink = createPageLink(pageSize, page, textSearch, sortProperty, sortOrder);
         if (type != null && type.trim().length() > 0) {
-            return checkNotNull(deviceService.findDevicesByTenantIdAndCustomerIdAndType(tenantId, customerId, type, pageLink));
+            return scopedPage(pageLink, p -> deviceService.findDevicesByTenantIdAndCustomerIdAndType(tenantId, customerId, type, p), Device::getSectionIds);
         } else {
-            return checkNotNull(deviceService.findDevicesByTenantIdAndCustomerId(tenantId, customerId, pageLink));
+            return scopedPage(pageLink, p -> deviceService.findDevicesByTenantIdAndCustomerId(tenantId, customerId, p), Device::getSectionIds);
         }
     }
 
@@ -489,7 +520,7 @@ public class DeviceController extends BaseController {
         } else if (deviceProfileId != null && deviceProfileId.length() > 0) {
             filter.deviceProfileId(new DeviceProfileId(toUUID(deviceProfileId)));
         }
-        return checkNotNull(deviceService.findDeviceInfosByFilter(filter.build(), pageLink));
+        return scopedPage(pageLink, p -> deviceService.findDeviceInfosByFilter(filter.build(), p), Device::getSectionIds);
     }
 
     @ApiOperation(value = "Get Devices By Ids (getDevicesByIds)",
@@ -513,7 +544,7 @@ public class DeviceController extends BaseController {
         } else {
             devices = deviceService.findDevicesByTenantIdCustomerIdAndIdsAsync(tenantId, customerId, deviceIds);
         }
-        return checkNotNull(devices.get());
+        return scopedList(checkNotNull(devices.get()), Device::getSectionIds);
     }
 
     @ApiOperation(value = "Find related devices (findDevicesByQuery)",

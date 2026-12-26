@@ -58,6 +58,7 @@ import tech.nodeforia.server.queue.TbQueueCallback;
 import tech.nodeforia.server.queue.TbQueueMsgMetadata;
 import tech.nodeforia.server.service.edge.EdgeContextComponent;
 import tech.nodeforia.server.service.edge.EdgeEntityTenantChecker;
+import tech.nodeforia.server.service.edge.EdgeSectionScopeService;
 import tech.nodeforia.server.service.executors.DbCallbackExecutorService;
 import tech.nodeforia.server.service.state.DefaultDeviceStateService;
 
@@ -85,6 +86,9 @@ public abstract class BaseEdgeProcessor implements EdgeProcessor {
 
     @Autowired
     protected EdgeEntityTenantChecker edgeEntityTenantChecker;
+
+    @Autowired
+    protected EdgeSectionScopeService edgeSectionScopeService;
 
     @Autowired
     protected EdgeSynchronizationManager edgeSynchronizationManager;
@@ -149,7 +153,7 @@ public abstract class BaseEdgeProcessor implements EdgeProcessor {
             default -> switch (type) {
                 case ALARM, ALARM_COMMENT, RULE_CHAIN, RULE_CHAIN_METADATA, USER, CUSTOMER, TENANT, TENANT_PROFILE,
                      WIDGETS_BUNDLE, WIDGET_TYPE, ADMIN_SETTINGS, OTA_PACKAGE, QUEUE, RELATION, CALCULATED_FIELD, AI_MODEL, API_KEY, NOTIFICATION_TEMPLATE,
-                     NOTIFICATION_TARGET, NOTIFICATION_RULE -> true;
+                     NOTIFICATION_TARGET, NOTIFICATION_RULE, SECTION -> true;
                 default -> false;
             };
         };
@@ -199,9 +203,10 @@ public abstract class BaseEdgeProcessor implements EdgeProcessor {
                                                                             JsonNode body,
                                                                             EdgeId sourceEdgeId) {
         List<ListenableFuture<Void>> futures = new ArrayList<>();
+        Edge sourceEdge = sourceEdgeId != null ? edgeCtx.getEdgeService().findEdgeById(tenantId, sourceEdgeId) : null;
         PageDataIterable<Edge> edges = new PageDataIterable<>(link -> edgeCtx.getEdgeService().findEdgesByTenantId(tenantId, link), 1024);
         for (Edge edge : edges) {
-            if (!edge.getId().equals(sourceEdgeId)) {
+            if (!edge.getId().equals(sourceEdgeId) && edgeSectionScopeService.isTargetEdgeInScope(tenantId, sourceEdge, edge)) {
                 futures.add(saveEdgeEvent(tenantId, edge.getId(), type, actionType, entityId, body));
             }
         }
@@ -292,11 +297,15 @@ public abstract class BaseEdgeProcessor implements EdgeProcessor {
     protected ListenableFuture<Void> processNotificationToRelatedEdges(TenantId tenantId, EntityId ownerEntityId, EntityId entityId, EdgeEventType type,
                                                                        EdgeEventActionType actionType, EdgeId sourceEdgeId) {
         List<ListenableFuture<Void>> futures = new ArrayList<>();
+        Edge sourceEdge = sourceEdgeId != null ? edgeCtx.getEdgeService().findEdgeById(tenantId, sourceEdgeId) : null;
         PageDataIterableByTenantIdEntityId<EdgeId> edgeIds =
                 new PageDataIterableByTenantIdEntityId<>(edgeCtx.getEdgeService()::findRelatedEdgeIdsByEntityId, tenantId, ownerEntityId, RELATED_EDGES_CACHE_ITEMS);
         for (EdgeId relatedEdgeId : edgeIds) {
             if (!relatedEdgeId.equals(sourceEdgeId)) {
-                futures.add(saveEdgeEvent(tenantId, relatedEdgeId, type, actionType, entityId, null));
+                Edge relatedEdge = edgeCtx.getEdgeService().findEdgeById(tenantId, relatedEdgeId);
+                if (edgeSectionScopeService.isTargetEdgeInScope(tenantId, sourceEdge, relatedEdge)) {
+                    futures.add(saveEdgeEvent(tenantId, relatedEdgeId, type, actionType, entityId, null));
+                }
             }
         }
         return Futures.transform(Futures.allAsList(futures), voids -> null, dbCallbackExecutorService);

@@ -18,13 +18,16 @@ import tech.nodeforia.server.common.data.id.DeviceId;
 import tech.nodeforia.server.common.data.id.DeviceProfileId;
 import tech.nodeforia.server.common.data.id.EntityId;
 import tech.nodeforia.server.common.data.id.OtaPackageId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.validation.Length;
 import tech.nodeforia.server.common.data.validation.NoXss;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.LinkedHashSet;
 import java.util.Optional;
+import java.util.Set;
 
 @Schema
 @EqualsAndHashCode(callSuper = true)
@@ -54,6 +57,9 @@ public class Device extends BaseDataWithAdditionalInfo<DeviceId> implements HasL
     private OtaPackageId firmwareId;
     private OtaPackageId softwareId;
 
+    @Schema(description = "Set of section ids assigned to the device")
+    private Set<SectionId> sectionIds = new LinkedHashSet<>();
+
     @Getter @Setter
     private DeviceId externalId;
     @Getter @Setter
@@ -78,6 +84,7 @@ public class Device extends BaseDataWithAdditionalInfo<DeviceId> implements HasL
         this.setDeviceData(device.getDeviceData());
         this.firmwareId = device.getFirmwareId();
         this.softwareId = device.getSoftwareId();
+        this.sectionIds = new LinkedHashSet<>(device.getSectionIds());
         this.externalId = device.getExternalId();
         this.version = device.getVersion();
     }
@@ -93,6 +100,7 @@ public class Device extends BaseDataWithAdditionalInfo<DeviceId> implements HasL
         this.setFirmwareId(device.getFirmwareId());
         this.setSoftwareId(device.getSoftwareId());
         Optional.ofNullable(device.getAdditionalInfo()).ifPresent(this::setAdditionalInfo);
+        this.setSectionIds(device.getSectionIds());
         this.setExternalId(device.getExternalId());
         this.setVersion(device.getVersion());
         return this;
@@ -217,6 +225,15 @@ public class Device extends BaseDataWithAdditionalInfo<DeviceId> implements HasL
 
     public void setSoftwareId(OtaPackageId softwareId) {
         this.softwareId = softwareId;
+    }
+
+    @Schema(description = "Set of section ids assigned to the device")
+    public Set<SectionId> getSectionIds() {
+        return sectionIds;
+    }
+
+    public void setSectionIds(Set<SectionId> sectionIds) {
+        this.sectionIds = sectionIds != null ? new LinkedHashSet<>(sectionIds) : new LinkedHashSet<>();
     }
 
     @Schema(description = "Additional parameters of the device. " +

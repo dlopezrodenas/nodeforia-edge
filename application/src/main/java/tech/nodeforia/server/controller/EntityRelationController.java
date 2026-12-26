@@ -15,22 +15,36 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import tech.nodeforia.server.common.data.Device;
+import tech.nodeforia.server.common.data.EntityView;
 import tech.nodeforia.server.common.data.StringUtils;
+import tech.nodeforia.server.common.data.User;
+import tech.nodeforia.server.common.data.asset.Asset;
 import tech.nodeforia.server.common.data.exception.ThingsboardException;
+import tech.nodeforia.server.common.data.id.AssetId;
+import tech.nodeforia.server.common.data.id.CustomerId;
+import tech.nodeforia.server.common.data.id.DeviceId;
 import tech.nodeforia.server.common.data.id.EntityId;
 import tech.nodeforia.server.common.data.id.EntityIdFactory;
+import tech.nodeforia.server.common.data.id.EntityViewId;
+import tech.nodeforia.server.common.data.id.SectionId;
+import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.common.data.id.UserId;
 import tech.nodeforia.server.common.data.relation.EntityRelation;
 import tech.nodeforia.server.common.data.relation.EntityRelationInfo;
 import tech.nodeforia.server.common.data.relation.EntityRelationsQuery;
 import tech.nodeforia.server.common.data.relation.RelationTypeGroup;
 import tech.nodeforia.server.config.annotations.ApiOperation;
+import tech.nodeforia.server.dao.section.SectionAssignmentService;
 import tech.nodeforia.server.dao.service.ConstraintValidator;
+import tech.nodeforia.server.exception.DataValidationException;
 import tech.nodeforia.server.queue.util.TbCoreComponent;
 import tech.nodeforia.server.service.entitiy.entity.relation.TbEntityRelationService;
 import tech.nodeforia.server.service.security.model.SecurityUser;
 import tech.nodeforia.server.service.security.permission.Operation;
 
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 
 import static tech.nodeforia.server.controller.ControllerConstants.ENTITY_ID_PARAM_DESCRIPTION;
@@ -46,6 +60,7 @@ import static tech.nodeforia.server.controller.ControllerConstants.RELATION_TYPE
 public class EntityRelationController extends BaseController {
 
     private final TbEntityRelationService tbEntityRelationService;
+    private final SectionAssignmentService sectionAssignmentService;
 
     public static final String TO_TYPE = "toType";
     public static final String FROM_ID = "fromId";
@@ -87,7 +102,53 @@ public class EntityRelationController extends BaseController {
         ConstraintValidator.validateFields(relation);
         checkCanCreateRelation(relation.getFrom());
         checkCanCreateRelation(relation.getTo());
+        validateRelationSections(relation);
         return tbEntityRelationService.save(getTenantId(), getCurrentUser().getCustomerId(), relation, getCurrentUser());
+    }
+
+    private void validateRelationSections(EntityRelation relation) throws ThingsboardException {
+        TenantId tenantId = getTenantId();
+        SectionTarget from = resolveSectionTarget(tenantId, relation.getFrom());
+        SectionTarget to = resolveSectionTarget(tenantId, relation.getTo());
+        if (from == null || to == null
+                || !sectionAssignmentService.hasDirectSections(from.sectionIds())
+                || !sectionAssignmentService.hasDirectSections(to.sectionIds())) {
+            return;
+        }
+        if (from.customerId() == null || to.customerId() == null || !from.customerId().equals(to.customerId())) {
+            throw new DataValidationException("Relation entities must belong to the same customer when sections are assigned!");
+        }
+        sectionAssignmentService.validateRelationSections(tenantId, from.customerId(), from.sectionIds(), to.sectionIds());
+    }
+
+    private SectionTarget resolveSectionTarget(TenantId tenantId, EntityId entityId) {
+        if (entityId == null) {
+            return null;
+        }
+        switch (entityId.getEntityType()) {
+            case ASSET -> {
+                Asset asset = assetService.findAssetById(tenantId, new AssetId(entityId.getId()));
+                return asset == null ? null : new SectionTarget(asset.getCustomerId(), asset.getSectionIds());
+            }
+            case DEVICE -> {
+                Device device = deviceService.findDeviceById(tenantId, new DeviceId(entityId.getId()));
+                return device == null ? null : new SectionTarget(device.getCustomerId(), device.getSectionIds());
+            }
+            case ENTITY_VIEW -> {
+                EntityView entityView = entityViewService.findEntityViewById(tenantId, new EntityViewId(entityId.getId()));
+                return entityView == null ? null : new SectionTarget(entityView.getCustomerId(), entityView.getSectionIds());
+            }
+            case USER -> {
+                User user = userService.findUserById(tenantId, new UserId(entityId.getId()));
+                return user == null ? null : new SectionTarget(user.getCustomerId(), user.getSectionIds());
+            }
+            default -> {
+                return null;
+            }
+        }
+    }
+
+    private record SectionTarget(CustomerId customerId, Set<SectionId> sectionIds) {
     }
 
     @Hidden

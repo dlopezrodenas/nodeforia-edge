@@ -11,6 +11,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import tech.nodeforia.server.common.data.Dashboard;
 import tech.nodeforia.server.common.data.EntityType;
 import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.dao.section.SectionAssignmentService;
 import tech.nodeforia.server.dao.tenant.TenantService;
 import tech.nodeforia.server.dao.usagerecord.ApiLimitService;
 import tech.nodeforia.server.exception.EntitiesLimitExceededException;
@@ -32,6 +33,8 @@ class DashboardDataValidatorTest {
     TenantService tenantService;
     @MockitoBean
     ApiLimitService apiLimitService;
+    @MockitoBean
+    SectionAssignmentService sectionAssignmentService;
     @MockitoSpyBean
     DashboardDataValidator validator;
     TenantId tenantId = TenantId.fromUUID(UUID.fromString("9ef79cdf-37a8-4119-b682-2e7ed4e018da"));

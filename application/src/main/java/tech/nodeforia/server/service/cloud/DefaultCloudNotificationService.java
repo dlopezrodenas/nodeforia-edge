@@ -24,6 +24,8 @@ import tech.nodeforia.server.common.data.id.EntityId;
 import tech.nodeforia.server.common.data.id.EntityIdFactory;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.relation.EntityRelation;
+import tech.nodeforia.server.common.data.section.SectionSyncPayload;
+import tech.nodeforia.server.common.data.cloud.CloudEvent;
 import tech.nodeforia.server.common.msg.queue.TbCallback;
 import tech.nodeforia.server.dao.alarm.AlarmService;
 import tech.nodeforia.server.dao.cloud.CloudEventService;
@@ -71,6 +73,8 @@ public class DefaultCloudNotificationService implements CloudNotificationService
                 // TODO: voba - handle cloud updates
                 case EDGE, ASSET, DEVICE, ASSET_PROFILE, DEVICE_PROFILE, ENTITY_VIEW, DASHBOARD, RULE_CHAIN, TB_RESOURCE, CALCULATED_FIELD, USER, AI_MODEL, API_KEY ->
                         future = processEntity(tenantId, cloudNotificationMsg);
+                case SECTION -> future = processSection(tenantId,
+                        EdgeEventActionType.valueOf(cloudNotificationMsg.getCloudEventAction()), cloudNotificationMsg);
                 case ALARM -> future = processAlarm(tenantId, cloudNotificationMsg);
                 case RELATION -> future = processRelation(tenantId, cloudNotificationMsg);
                 case ALARM_COMMENT -> future = processAlarmComment(tenantId, cloudNotificationMsg);
@@ -148,6 +152,20 @@ public class DefaultCloudNotificationService implements CloudNotificationService
             return Futures.immediateFuture(null);
         }
         return cloudEventService.saveCloudEventAsync(tenantId, CloudEventType.ALARM_COMMENT, actionType, alarmId, JacksonUtil.valueToTree(alarmComment));
+    }
+
+    private ListenableFuture<Void> processSection(TenantId tenantId, EdgeEventActionType actionType,
+                                                  TransportProtos.CloudNotificationMsgProto cloudNotificationMsg) {
+        SectionSyncPayload payload = JacksonUtil.fromString(cloudNotificationMsg.getEntityBody(), SectionSyncPayload.class, true);
+        if (payload == null || payload.getId() == null) {
+            log.warn("[{}] Ignoring SECTION cloud notification without section id/body [{}]", tenantId, cloudNotificationMsg);
+            return Futures.immediateFuture(null);
+        }
+        boolean deleted = actionType == EdgeEventActionType.DELETED || payload.isDeleted();
+        payload.setDeleted(deleted);
+        CloudEvent cloudEvent = new CloudEvent(tenantId, actionType, payload.getId().getId(),
+                CloudEventType.SECTION, JacksonUtil.valueToTree(payload));
+        return cloudEventService.saveAsync(cloudEvent);
     }
 
     private ListenableFuture<Void> processRelation(TenantId tenantId, TransportProtos.CloudNotificationMsgProto cloudNotificationMsg) {

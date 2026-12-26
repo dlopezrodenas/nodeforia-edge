@@ -6,6 +6,7 @@ import { TenantId } from '@shared/models/id/tenant-id';
 import { CustomerId } from '@shared/models/id/customer-id';
 import { EntityViewId } from '@shared/models/id/entity-view-id';
 import { EntityId } from '@shared/models/id/entity-id';
+import { SectionId } from '@shared/models/id/section-id';
 import { EntitySearchQuery } from '@shared/models/relation.models';
 import { HasTenantId, HasVersion } from '@shared/models/entity.models';
 
@@ -26,6 +27,7 @@ export interface EntityView extends BaseData<EntityViewId>, HasTenantId, HasVers
   entityId: EntityId;
   name: string;
   type: string;
+  sectionIds?: Array<SectionId>;
   keys: TelemetryEntityView;
   startTimeMs: number;
   endTimeMs: number;

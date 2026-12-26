@@ -202,6 +202,7 @@ public class BaseAssetService extends AbstractCachedEntityService<AssetCacheKey,
             return asset;
         }
         asset.setCustomerId(customerId);
+        asset.getSectionIds().clear();
         return saveAsset(asset);
     }
 
@@ -212,6 +213,7 @@ public class BaseAssetService extends AbstractCachedEntityService<AssetCacheKey,
             return asset;
         }
         asset.setCustomerId(null);
+        asset.getSectionIds().clear();
         return saveAsset(asset);
     }
 

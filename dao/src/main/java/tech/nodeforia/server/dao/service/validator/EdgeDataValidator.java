@@ -11,8 +11,10 @@ import tech.nodeforia.server.common.data.StringUtils;
 import tech.nodeforia.server.common.data.edge.Edge;
 import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.common.data.section.Section;
 import tech.nodeforia.server.dao.customer.CustomerDao;
 import tech.nodeforia.server.dao.edge.EdgeDao;
+import tech.nodeforia.server.dao.section.SectionDao;
 import tech.nodeforia.server.exception.DataValidationException;
 import tech.nodeforia.server.dao.service.DataValidator;
 import tech.nodeforia.server.dao.tenant.TenantService;
@@ -26,6 +28,7 @@ public class EdgeDataValidator extends DataValidator<Edge> {
     private final EdgeDao edgeDao;
     private final TenantService tenantService;
     private final CustomerDao customerDao;
+    private final SectionDao sectionDao;
 
     @Override
     protected void validateCreate(TenantId tenantId, Edge edge) {
@@ -70,6 +73,19 @@ public class EdgeDataValidator extends DataValidator<Edge> {
             }
             if (!customer.getTenantId().getId().equals(edge.getTenantId().getId())) {
                 throw new DataValidationException("Can't assign edge to customer from different tenant!");
+            }
+        }
+
+        if (edge.getSectionId() != null) {
+            if (edge.getCustomerId() == null || edge.getCustomerId().getId().equals(NULL_UUID)) {
+                throw new DataValidationException("Edge section can be assigned only when edge is assigned to customer!");
+            }
+            Section section = sectionDao.findById(edge.getTenantId(), edge.getSectionId().getId());
+            if (section == null) {
+                throw new DataValidationException("Can't assign edge to non-existent section!");
+            }
+            if (!section.getCustomerId().equals(edge.getCustomerId())) {
+                throw new DataValidationException("Edge section should belong to the same customer as edge!");
             }
         }
     }

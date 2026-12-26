@@ -31,12 +31,15 @@ import tech.nodeforia.server.common.data.asset.Asset;
 import tech.nodeforia.server.common.data.asset.AssetInfo;
 import tech.nodeforia.server.common.data.asset.AssetSearchQuery;
 import tech.nodeforia.server.common.data.edge.Edge;
+import tech.nodeforia.server.common.data.exception.ThingsboardErrorCode;
 import tech.nodeforia.server.common.data.exception.ThingsboardException;
 import tech.nodeforia.server.common.data.id.AssetId;
 import tech.nodeforia.server.common.data.id.AssetProfileId;
 import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.EdgeId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
+import tech.nodeforia.server.common.data.security.UserRole;
 import tech.nodeforia.server.common.data.page.PageData;
 import tech.nodeforia.server.common.data.page.PageLink;
 import tech.nodeforia.server.common.data.page.TimePageLink;
@@ -45,14 +48,18 @@ import tech.nodeforia.server.common.data.sync.ie.importing.csv.BulkImportResult;
 import tech.nodeforia.server.config.annotations.ApiOperation;
 import tech.nodeforia.server.dao.exception.IncorrectParameterException;
 import tech.nodeforia.server.dao.model.ModelConstants;
+import tech.nodeforia.server.dao.section.SectionAssignmentService;
 import tech.nodeforia.server.queue.util.TbCoreComponent;
 import tech.nodeforia.server.service.asset.AssetBulkImportService;
 import tech.nodeforia.server.service.entitiy.asset.TbAssetService;
 import tech.nodeforia.server.service.security.model.SecurityUser;
 import tech.nodeforia.server.service.security.permission.Operation;
 import tech.nodeforia.server.service.security.permission.Resource;
+import tech.nodeforia.server.service.security.permission.UserRoleCapability;
+import tech.nodeforia.server.service.security.permission.UserRolePermissionService;
 
 import java.util.ArrayList;
+import java.util.Set;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
@@ -90,6 +97,8 @@ import static tech.nodeforia.server.controller.EdgeController.EDGE_ID;
 public class AssetController extends BaseController {
     private final AssetBulkImportService assetBulkImportService;
     private final TbAssetService tbAssetService;
+    private final SectionAssignmentService sectionAssignmentService;
+    private final UserRolePermissionService userRolePermissionService;
 
     public static final String ASSET_ID = "assetId";
 
@@ -141,8 +150,33 @@ public class AssetController extends BaseController {
                            @Parameter(description = UNIQUIFY_STRATEGY_DESC)
                            @RequestParam(name = "uniquifyStrategy", defaultValue = "RANDOM") UniquifyStrategy uniquifyStrategy) throws Exception {
         asset.setTenantId(getTenantId());
+        if (getCurrentUser().isCustomerUser()) {
+            asset.setCustomerId(getCurrentUser().getCustomerId());
+            if (userRolePermissionService.resolveUserRole(getCurrentUser()) == UserRole.CUSTOMER_ADMIN) {
+                var fallbackSectionIds = asset.getId() != null
+                        ? checkAssetId(asset.getId(), Operation.WRITE).getSectionIds()
+                        : getCurrentUser().getSectionIds();
+                applyCustomerAdminSectionAssignments(asset, fallbackSectionIds);
+            } else if (asset.getId() != null) {
+                Asset existingAsset = checkAssetId(asset.getId(), Operation.WRITE);
+                asset.setSectionIds(existingAsset.getSectionIds());
+            } else {
+                asset.setSectionIds(getCurrentUser().getSectionIds());
+            }
+        }
         checkEntity(asset.getId(), asset, Resource.ASSET);
         return tbAssetService.save(asset, new NameConflictStrategy(nameConflictPolicy, uniquifySeparator, uniquifyStrategy), getCurrentUser());
+    }
+
+    private void applyCustomerAdminSectionAssignments(Asset asset, Set<SectionId> fallbackSectionIds)
+            throws ThingsboardException {
+        var requestedSectionIds = sectionAssignmentService.hasDirectSections(asset.getSectionIds())
+                ? asset.getSectionIds() : fallbackSectionIds;
+        if (!sectionAssignmentService.hasScopedAssignment(getCurrentUser().getTenantId(), getCurrentUser().getCustomerId(),
+                getCurrentUser().getSectionIds(), requestedSectionIds)) {
+            throw new ThingsboardException("You don't have permission to perform this operation!", ThingsboardErrorCode.PERMISSION_DENIED);
+        }
+        asset.setSectionIds(requestedSectionIds);
     }
 
     @ApiOperation(value = "Delete asset (deleteAsset)",
@@ -307,9 +341,9 @@ public class AssetController extends BaseController {
         checkCustomerId(customerId, Operation.READ);
         PageLink pageLink = createPageLink(pageSize, page, textSearch, sortProperty, sortOrder);
         if (type != null && type.trim().length() > 0) {
-            return checkNotNull(assetService.findAssetsByTenantIdAndCustomerIdAndType(tenantId, customerId, type, pageLink));
+            return scopedPage(pageLink, p -> assetService.findAssetsByTenantIdAndCustomerIdAndType(tenantId, customerId, type, p), Asset::getSectionIds);
         } else {
-            return checkNotNull(assetService.findAssetsByTenantIdAndCustomerId(tenantId, customerId, pageLink));
+            return scopedPage(pageLink, p -> assetService.findAssetsByTenantIdAndCustomerId(tenantId, customerId, p), Asset::getSectionIds);
         }
     }
 
@@ -341,12 +375,12 @@ public class AssetController extends BaseController {
         checkCustomerId(customerId, Operation.READ);
         PageLink pageLink = createPageLink(pageSize, page, textSearch, sortProperty, sortOrder);
         if (type != null && type.trim().length() > 0) {
-            return checkNotNull(assetService.findAssetInfosByTenantIdAndCustomerIdAndType(tenantId, customerId, type, pageLink));
+            return scopedPage(pageLink, p -> assetService.findAssetInfosByTenantIdAndCustomerIdAndType(tenantId, customerId, type, p), Asset::getSectionIds);
         } else if (assetProfileId != null && assetProfileId.length() > 0) {
             AssetProfileId profileId = new AssetProfileId(toUUID(assetProfileId));
-            return checkNotNull(assetService.findAssetInfosByTenantIdAndCustomerIdAndAssetProfileId(tenantId, customerId, profileId, pageLink));
+            return scopedPage(pageLink, p -> assetService.findAssetInfosByTenantIdAndCustomerIdAndAssetProfileId(tenantId, customerId, profileId, p), Asset::getSectionIds);
         } else {
-            return checkNotNull(assetService.findAssetInfosByTenantIdAndCustomerId(tenantId, customerId, pageLink));
+            return scopedPage(pageLink, p -> assetService.findAssetInfosByTenantIdAndCustomerId(tenantId, customerId, p), Asset::getSectionIds);
         }
     }
 
@@ -371,7 +405,7 @@ public class AssetController extends BaseController {
         } else {
             assets = assetService.findAssetsByTenantIdCustomerIdAndIdsAsync(tenantId, customerId, assetIds);
         }
-        return checkNotNull(assets.get());
+        return scopedList(checkNotNull(assets.get()), Asset::getSectionIds);
     }
 
     @ApiOperation(value = "Find related assets (findAssetsByQuery)",

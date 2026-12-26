@@ -38,6 +38,8 @@ import tech.nodeforia.server.common.data.TenantProfile;
 import tech.nodeforia.server.common.data.User;
 import tech.nodeforia.server.common.data.ai.AiModel;
 import tech.nodeforia.server.common.data.pat.ApiKey;
+import tech.nodeforia.server.common.data.section.Section;
+import tech.nodeforia.server.common.data.section.SectionSyncPayload;
 import tech.nodeforia.server.common.data.alarm.Alarm;
 import tech.nodeforia.server.common.data.alarm.AlarmComment;
 import tech.nodeforia.server.common.data.asset.Asset;
@@ -70,6 +72,7 @@ import tech.nodeforia.server.common.data.id.OtaPackageId;
 import tech.nodeforia.server.common.data.id.QueueId;
 import tech.nodeforia.server.common.data.id.RuleChainId;
 import tech.nodeforia.server.common.data.id.TbResourceId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.id.UserId;
 import tech.nodeforia.server.common.data.id.WidgetTypeId;
@@ -119,6 +122,7 @@ import tech.nodeforia.server.gen.edge.v1.RpcRequestMsg;
 import tech.nodeforia.server.gen.edge.v1.RpcResponseMsg;
 import tech.nodeforia.server.gen.edge.v1.RuleChainMetadataUpdateMsg;
 import tech.nodeforia.server.gen.edge.v1.RuleChainUpdateMsg;
+import tech.nodeforia.server.gen.edge.v1.SectionUpdateMsg;
 import tech.nodeforia.server.gen.edge.v1.TenantProfileUpdateMsg;
 import tech.nodeforia.server.gen.edge.v1.TenantUpdateMsg;
 import tech.nodeforia.server.gen.edge.v1.UpdateMsgType;
@@ -758,6 +762,27 @@ public class EdgeMsgConstructorUtils {
                 .setMsgType(UpdateMsgType.ENTITY_DELETED_RPC_MESSAGE)
                 .setIdMSB(apiKeyId.getId().getMostSignificantBits())
                 .setIdLSB(apiKeyId.getId().getLeastSignificantBits()).build();
+    }
+
+    public static SectionUpdateMsg constructSectionUpdateMsg(UpdateMsgType msgType, Section section, boolean deleted) {
+        SectionSyncPayload payload = SectionSyncPayload.fromSection(section, deleted);
+        SectionId sectionId = section.getId();
+        return SectionUpdateMsg.newBuilder()
+                .setMsgType(msgType)
+                .setIdMSB(sectionId.getId().getMostSignificantBits())
+                .setIdLSB(sectionId.getId().getLeastSignificantBits())
+                .setEntity(JacksonUtil.toString(payload))
+                .build();
+    }
+
+    public static SectionUpdateMsg constructSectionUpdateMsg(UpdateMsgType msgType, SectionSyncPayload payload) {
+        SectionId sectionId = payload.getId();
+        return SectionUpdateMsg.newBuilder()
+                .setMsgType(msgType)
+                .setIdMSB(sectionId.getId().getMostSignificantBits())
+                .setIdLSB(sectionId.getId().getLeastSignificantBits())
+                .setEntity(JacksonUtil.toString(payload))
+                .build();
     }
 
     public static List<EdgeEvent> mergeAndFilterDownlinkDuplicates(List<EdgeEvent> edgeEvents) {

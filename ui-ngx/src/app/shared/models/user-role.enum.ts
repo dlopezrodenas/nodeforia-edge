@@ -1,0 +1,12 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+export enum UserRole {
+  SYSADMIN = 'SYSADMIN',
+  TENANT_ADMIN = 'TENANT_ADMIN',
+  TENANT_CONFIGURATOR = 'TENANT_CONFIGURATOR',
+  CUSTOMER_ADMIN = 'CUSTOMER_ADMIN',
+  CUSTOMER_CONFIGURATOR = 'CUSTOMER_CONFIGURATOR',
+  CUSTOMER_OPERATOR = 'CUSTOMER_OPERATOR',
+  CUSTOMER_VIEWER = 'CUSTOMER_VIEWER'
+}

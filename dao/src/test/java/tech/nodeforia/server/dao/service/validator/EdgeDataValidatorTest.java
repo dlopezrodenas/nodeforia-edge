@@ -13,6 +13,7 @@ import tech.nodeforia.server.common.data.id.EdgeId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.dao.customer.CustomerDao;
 import tech.nodeforia.server.dao.edge.EdgeDao;
+import tech.nodeforia.server.dao.section.SectionDao;
 import tech.nodeforia.server.exception.DataValidationException;
 import tech.nodeforia.server.dao.tenant.TenantService;
 
@@ -31,6 +32,8 @@ class EdgeDataValidatorTest {
     TenantService tenantService;
     @MockitoBean
     CustomerDao customerDao;
+    @MockitoBean
+    SectionDao sectionDao;
     @MockitoSpyBean
     EdgeDataValidator validator;
     TenantId tenantId = TenantId.fromUUID(UUID.fromString("9ef79cdf-37a8-4119-b682-2e7ed4e018da"));

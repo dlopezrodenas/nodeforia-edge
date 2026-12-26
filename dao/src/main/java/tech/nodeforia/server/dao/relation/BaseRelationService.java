@@ -39,6 +39,13 @@ import tech.nodeforia.server.common.data.relation.RelationsSearchParameters;
 import tech.nodeforia.server.common.data.rule.RuleChainType;
 import tech.nodeforia.server.common.data.tenant.profile.DefaultTenantProfileConfiguration;
 import tech.nodeforia.server.dao.entity.EntityService;
+import tech.nodeforia.server.dao.section.SectionAssignmentService;
+import tech.nodeforia.server.common.data.Device;
+import tech.nodeforia.server.common.data.EntityView;
+import tech.nodeforia.server.common.data.User;
+import tech.nodeforia.server.common.data.asset.Asset;
+import tech.nodeforia.server.common.data.id.CustomerId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.dao.eventsourcing.RelationActionEvent;
 import tech.nodeforia.server.dao.service.ConstraintValidator;
 import tech.nodeforia.server.dao.sql.JpaExecutorService;
@@ -71,6 +78,7 @@ class BaseRelationService implements RelationService {
 
     private final RelationDao relationDao;
     private final EntityService entityService;
+    private final SectionAssignmentService sectionAssignments;
     private final TbTransactionalCache<RelationCacheKey, RelationCacheValue> cache;
     private final ApplicationEventPublisher eventPublisher;
     private final JpaExecutorService executor;
@@ -85,7 +93,9 @@ class BaseRelationService implements RelationService {
     public BaseRelationService(RelationDao relationDao, @Lazy EntityService entityService,
                                TbTransactionalCache<RelationCacheKey, RelationCacheValue> cache,
                                ApplicationEventPublisher eventPublisher, JpaExecutorService executor,
-                               JpaRelationQueryExecutorService relationsExecutor, ApiLimitService apiLimitService) {
+                               JpaRelationQueryExecutorService relationsExecutor, ApiLimitService apiLimitService,
+                               SectionAssignmentService sectionAssignments) {
+        this.sectionAssignments = sectionAssignments;
         this.relationDao = relationDao;
         this.entityService = entityService;
         this.cache = cache;
@@ -147,10 +157,53 @@ class BaseRelationService implements RelationService {
                 relation -> RelationCacheValue.builder().relation(relation).build(), false);
     }
 
+    private record SectionTarget(CustomerId customerId, Set<SectionId> ids) {}
+
+    private SectionTarget sectionTarget(TenantId tenantId, EntityId id) {
+        return switch (id.getEntityType()) {
+            case ASSET, DEVICE, ENTITY_VIEW, USER -> {
+                var entity = entityService.fetchEntity(tenantId, id).orElse(null);
+                if (entity instanceof Asset asset) {
+                    yield new SectionTarget(asset.getCustomerId(), asset.getSectionIds());
+                }
+                if (entity instanceof Device device) {
+                    yield new SectionTarget(device.getCustomerId(), device.getSectionIds());
+                }
+                if (entity instanceof EntityView view) {
+                    yield new SectionTarget(view.getCustomerId(), view.getSectionIds());
+                }
+                if (entity instanceof User user) {
+                    yield new SectionTarget(user.getCustomerId(), user.getSectionIds());
+                }
+                yield null;
+            }
+            default -> null;
+        };
+    }
+
+    private void validateWrite(TenantId tenantId, EntityRelation relation) {
+        validate(relation);
+        if (relation.getTypeGroup() != RelationTypeGroup.COMMON) {
+            return;
+        }
+        var from = sectionTarget(tenantId, relation.getFrom());
+        if (from == null || !sectionAssignments.hasDirectSections(from.ids())) {
+            return;
+        }
+        var to = sectionTarget(tenantId, relation.getTo());
+        if (to == null || !sectionAssignments.hasDirectSections(to.ids())) {
+            return;
+        }
+        if (from.customerId() == null || !from.customerId().equals(to.customerId())) {
+            throw new DataValidationException("Relation entities must belong to the same customer when sections are assigned!");
+        }
+        sectionAssignments.validateRelationSections(tenantId, from.customerId(), from.ids(), to.ids());
+    }
+
     @Override
     public EntityRelation saveRelation(TenantId tenantId, EntityRelation relation) {
         log.trace("Executing saveRelation [{}]", relation);
-        validate(relation);
+        validateWrite(tenantId, relation);
         var result = relationDao.saveRelation(tenantId, relation);
         publishEvictEvent(EntityRelationEvent.from(result));
         eventPublisher.publishEvent(new RelationActionEvent(tenantId, result, ActionType.RELATION_ADD_OR_UPDATE));
@@ -161,7 +214,7 @@ class BaseRelationService implements RelationService {
     public void saveRelations(TenantId tenantId, List<EntityRelation> relations) {
         log.trace("Executing saveRelations [{}]", relations);
         for (EntityRelation relation : relations) {
-            validate(relation);
+            validateWrite(tenantId, relation);
         }
         List<EntityRelation> savedRelations = new ArrayList<>(relations.size());
         for (List<EntityRelation> partition : Lists.partition(relations, 1024)) {
@@ -177,7 +230,7 @@ class BaseRelationService implements RelationService {
     public ListenableFuture<Boolean> saveRelationAsync(TenantId tenantId, EntityRelation relation) {
         log.trace("Executing saveRelationAsync [{}]", relation);
         try {
-            validate(relation);
+            validateWrite(tenantId, relation);
         } catch (DataValidationException e) {
             return Futures.immediateFailedFuture(e);
         }

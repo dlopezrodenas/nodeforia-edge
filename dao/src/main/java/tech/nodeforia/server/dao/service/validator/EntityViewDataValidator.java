@@ -11,9 +11,11 @@ import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.dao.customer.CustomerDao;
 import tech.nodeforia.server.dao.entityview.EntityViewDao;
+import tech.nodeforia.server.dao.section.SectionAssignmentService;
 import tech.nodeforia.server.exception.DataValidationException;
 import tech.nodeforia.server.dao.service.DataValidator;
 import tech.nodeforia.server.dao.tenant.TenantService;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import static tech.nodeforia.server.dao.model.ModelConstants.NULL_UUID;
 
@@ -24,6 +26,9 @@ public class EntityViewDataValidator extends DataValidator<EntityView> {
     private final EntityViewDao entityViewDao;
     private final TenantService tenantService;
     private final CustomerDao customerDao;
+
+    @Autowired
+    private SectionAssignmentService sectionAssignmentService;
 
     @Override
     protected void validateCreate(TenantId tenantId, EntityView entityView) {
@@ -57,7 +62,8 @@ public class EntityViewDataValidator extends DataValidator<EntityView> {
         }
         if (entityView.getCustomerId() == null) {
             entityView.setCustomerId(new CustomerId(NULL_UUID));
-        } else if (!entityView.getCustomerId().getId().equals(NULL_UUID)) {
+        }
+        if (!entityView.getCustomerId().getId().equals(NULL_UUID)) {
             Customer customer = customerDao.findById(tenantId, entityView.getCustomerId().getId());
             if (customer == null) {
                 throw new DataValidationException("Can't assign entity view to non-existent customer!");
@@ -65,6 +71,9 @@ public class EntityViewDataValidator extends DataValidator<EntityView> {
             if (!customer.getTenantId().getId().equals(entityView.getTenantId().getId())) {
                 throw new DataValidationException("Can't assign entity view to customer from different tenant!");
             }
+            sectionAssignmentService.validateCustomerSections(tenantId, entityView.getCustomerId(), entityView.getSectionIds(), "Entity view");
+        } else if (entityView.getSectionIds() != null && !entityView.getSectionIds().isEmpty()) {
+            throw new DataValidationException("Entity view sections can be specified only for customer entity views!");
         }
     }
 }

@@ -9,6 +9,7 @@ import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -34,6 +35,7 @@ import tech.nodeforia.server.service.cloud.DownlinkMessageService;
 import tech.nodeforia.server.service.cloud.DownlinkMsgProcessedCallback;
 import tech.nodeforia.server.service.cloud.config.EdgeConfigurationHandler;
 import tech.nodeforia.server.service.cloud.info.EdgeInfoHolder;
+import tech.nodeforia.server.service.cloud.rpc.processor.SectionCloudProcessor;
 import tech.nodeforia.server.service.cloud.info.PendingUplinkMsgPackHolder;
 
 import java.util.concurrent.Executors;
@@ -73,6 +75,9 @@ public class BaseGrpcClientManager extends TbApplicationEventListener<PartitionC
     private final Lock reconnectLock = new ReentrantLock();
     private boolean reconnecting;
     private long currentReconnectTimeoutMs;
+
+    @Autowired(required = false)
+    private SectionCloudProcessor sectionCloudProcessor;
 
     @Override
     protected void onTbApplicationEvent(PartitionChangeEvent event) {
@@ -415,6 +420,9 @@ public class BaseGrpcClientManager extends TbApplicationEventListener<PartitionC
     }
 
     private void requestSyncToCloud(boolean fullSyncRequired) {
+        if (fullSyncRequired && sectionCloudProcessor != null) {
+            sectionCloudProcessor.startFullSync();
+        }
         edgeRpcClient.sendSyncRequestMsg(fullSyncRequired);
         edgeInfo.setSyncInProgress(true);
     }

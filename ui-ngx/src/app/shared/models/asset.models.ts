@@ -9,6 +9,7 @@ import { EntitySearchQuery } from '@shared/models/relation.models';
 import { AssetProfileId } from '@shared/models/id/asset-profile-id';
 import { RuleChainId } from '@shared/models/id/rule-chain-id';
 import { DashboardId } from '@shared/models/id/dashboard-id';
+import { SectionId } from '@shared/models/id/section-id';
 import { EntityInfoData, HasTenantId, HasVersion } from '@shared/models/entity.models';
 
 export interface AssetProfile extends BaseData<AssetProfileId>, HasTenantId, HasVersion, ExportableEntity<AssetProfileId> {
@@ -36,6 +37,7 @@ export interface Asset extends BaseData<AssetId>, HasTenantId, HasVersion, Expor
   type: string;
   label: string;
   assetProfileId?: AssetProfileId;
+  sectionIds?: Array<SectionId>;
   additionalInfo?: any;
 }
 

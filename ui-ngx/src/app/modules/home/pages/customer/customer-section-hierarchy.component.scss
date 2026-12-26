@@ -1,0 +1,164 @@
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-FileCopyrightText: Copyright The NodeForIA Authors
+// SPDX-License-Identifier: Apache-2.0
+.nf-section-hierarchy-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.nf-section-hierarchy-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    max-width: 760px;
+    color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+.nf-section-hierarchy-scope {
+  min-width: 280px;
+}
+
+.nf-section-hierarchy-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nf-section-hierarchy-scope-label {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.54);
+}
+
+.nf-section-hierarchy-unrestricted {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(25, 118, 210, 0.08);
+  color: #1565c0;
+  font-weight: 500;
+}
+
+.nf-unassigned-card {
+  border-left: 4px solid #90a4ae;
+}
+
+.nf-section-tree,
+.nf-section-children {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nf-section-children {
+  margin-top: 16px;
+  margin-left: 16px;
+  padding-left: 16px;
+  border-left: 2px solid rgba(0, 0, 0, 0.08);
+}
+
+.nf-section-panel {
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.nf-direct-access-badge {
+  margin-left: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 142, 60, 0.12);
+  color: #2e7d32;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nf-section-link {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(21, 101, 192, 0.35);
+
+  &:hover {
+    color: #1565c0;
+    border-bottom-color: rgba(21, 101, 192, 0.75);
+  }
+}
+
+.nf-section-content-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.nf-section-content-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nf-section-content-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.nf-hierarchy-item-link,
+.nf-hierarchy-item-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+}
+
+.nf-hierarchy-item-label {
+  padding: 10px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.nf-hierarchy-item-link small,
+.nf-hierarchy-item-label small {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.nf-section-empty-content,
+.nf-section-hierarchy-empty {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+@media (max-width: 959px) {
+  .nf-section-hierarchy-page {
+    padding: 12px;
+  }
+
+  .nf-section-children {
+    margin-left: 0;
+    padding-left: 12px;
+  }
+}

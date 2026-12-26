@@ -11,10 +11,14 @@ import lombok.EqualsAndHashCode;
 import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.EntityId;
 import tech.nodeforia.server.common.data.id.EntityViewId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.objects.TelemetryEntityView;
 import tech.nodeforia.server.common.data.validation.Length;
 import tech.nodeforia.server.common.data.validation.NoXss;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /**
  * Created by Victor Basanets on 8/27/2017.
@@ -47,6 +51,9 @@ public class EntityView extends BaseDataWithAdditionalInfo<EntityViewId>
     @Schema(description = "Represents the end time of the interval that is used to limit access to target device telemetry. Customer will not be able to see entity telemetry that is outside the specified interval;")
     private long endTimeMs;
 
+    @Schema(description = "Set of section ids assigned to the entity view")
+    private Set<SectionId> sectionIds = new LinkedHashSet<>();
+
     private EntityViewId externalId;
     private Long version;
 
@@ -68,8 +75,13 @@ public class EntityView extends BaseDataWithAdditionalInfo<EntityViewId>
         this.keys = entityView.getKeys();
         this.startTimeMs = entityView.getStartTimeMs();
         this.endTimeMs = entityView.getEndTimeMs();
+        setSectionIds(entityView.getSectionIds());
         this.externalId = entityView.getExternalId();
         this.version = entityView.getVersion();
+    }
+
+    public void setSectionIds(Set<SectionId> sectionIds) {
+        this.sectionIds = sectionIds == null ? new LinkedHashSet<>() : new LinkedHashSet<>(sectionIds);
     }
 
     @Schema(description = "JSON object with Customer Id. Use 'assignEntityViewToCustomer' to change the Customer Id.", accessMode = Schema.AccessMode.READ_ONLY)

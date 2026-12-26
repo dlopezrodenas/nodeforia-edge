@@ -45,6 +45,7 @@ import tech.nodeforia.server.gen.edge.v1.RelationUpdateMsg;
 import tech.nodeforia.server.gen.edge.v1.ResourceUpdateMsg;
 import tech.nodeforia.server.gen.edge.v1.RuleChainMetadataUpdateMsg;
 import tech.nodeforia.server.gen.edge.v1.RuleChainUpdateMsg;
+import tech.nodeforia.server.gen.edge.v1.SectionUpdateMsg;
 import tech.nodeforia.server.gen.edge.v1.TenantProfileUpdateMsg;
 import tech.nodeforia.server.gen.edge.v1.TenantUpdateMsg;
 import tech.nodeforia.server.gen.edge.v1.UserCredentialsUpdateMsg;
@@ -79,6 +80,7 @@ public class DefaultDownlinkMessageService implements DownlinkMessageService {
                     tenantId, edgeCustomerId, downlinkMsg.getDownlinkMsgId());
             log.trace("downlink msg body [{}]", StringUtils.truncate(downlinkMsg.toString(), 10000));
             if (downlinkMsg.hasSyncCompletedMsg()) {
+                cloudCtx.getSectionProcessor().completeFullSync(tenantId, edgeCustomerId);
                 result.add(updateSyncRequiredState(tenantId, edgeCustomerId, currentEdgeSettings));
             }
             if (downlinkMsg.hasEdgeConfiguration()) {
@@ -262,6 +264,11 @@ public class DefaultDownlinkMessageService implements DownlinkMessageService {
             if (downlinkMsg.getApiKeyUpdateMsgCount() > 0) {
                 for (ApiKeyUpdateMsg apiKeyUpdateMsg : downlinkMsg.getApiKeyUpdateMsgList()) {
                     result.add(cloudCtx.getApiKeyCloudProcessor().processApiKeyMsgFromCloud(tenantId, apiKeyUpdateMsg));
+                }
+            }
+            if (downlinkMsg.getSectionUpdateMsgCount() > 0) {
+                for (SectionUpdateMsg sectionUpdateMsg : downlinkMsg.getSectionUpdateMsgList()) {
+                    result.add(cloudCtx.getSectionProcessor().processSectionMsgFromCloud(tenantId, edgeCustomerId, sectionUpdateMsg));
                 }
             }
 

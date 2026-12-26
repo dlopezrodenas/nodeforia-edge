@@ -5,6 +5,7 @@ import { BaseData } from '@shared/models/base-data';
 import { TenantId } from '@shared/models/id/tenant-id';
 import { CustomerId } from '@shared/models/id/customer-id';
 import { EdgeId } from '@shared/models/id/edge-id';
+import { SectionId } from '@shared/models/id/section-id';
 import { EntitySearchQuery } from '@shared/models/relation.models';
 import { RuleChainId } from '@shared/models/id/rule-chain-id';
 import { EventId } from '@shared/models/id/event-id';
@@ -58,6 +59,7 @@ export enum CloudEventType {
 export interface Edge extends BaseData<EdgeId>, HasTenantId, HasVersion {
   tenantId?: TenantId;
   customerId?: CustomerId;
+  sectionId?: SectionId;
   name: string;
   type: string;
   secret: string;

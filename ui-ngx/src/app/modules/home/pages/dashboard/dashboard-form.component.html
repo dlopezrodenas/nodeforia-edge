@@ -120,6 +120,24 @@
           <textarea matInput formControlName="description" rows="2"></textarea>
         </mat-form-field>
       </div>
+      <mat-form-field class="mat-block" *ngIf="isCustomerDashboardScope() && customerId">
+        <mat-label translate>section.sections</mat-label>
+        <mat-select formControlName="sectionIds" multiple>
+          <mat-option *ngFor="let option of sectionOptions" [value]="option.value" [disabled]="isSectionOptionDisabled(option.value)">
+            {{ option.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div *ngIf="isAdd && dashboardScope === 'tenant'" formGroupName="customerSections">
+        <mat-form-field class="mat-block" *ngFor="let customerId of entityForm.get('assignedCustomerIds')?.value || []">
+          <mat-label>{{ 'section.sections' | translate }} ({{ customerId }})</mat-label>
+          <mat-select [formControlName]="customerId" multiple>
+            <mat-option *ngFor="let option of customerSectionOptions[customerId] || []" [value]="option.value">
+              {{ option.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
       <tb-entity-list
         *ngIf="isAdd"
         formControlName="assignedCustomerIds"

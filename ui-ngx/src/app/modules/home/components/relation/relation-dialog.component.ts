@@ -52,6 +52,7 @@ export class RelationDialogComponent extends DialogComponent<RelationDialogCompo
   @ViewChild('additionalInfoEdit', {static: true}) additionalInfoEdit: JsonObjectEditComponent;
 
   submitted = false;
+  saveError = '';
 
   private authUser = getCurrentAuthUser(this.store);
 
@@ -104,6 +105,7 @@ export class RelationDialogComponent extends DialogComponent<RelationDialogCompo
   }
 
   save(): void {
+    this.saveError = '';
     this.submitted = true;
     this.additionalInfoEdit.validateOnSubmit();
     if (!this.relationFormGroup.invalid && !this.additionalInfo.invalid) {
@@ -126,20 +128,19 @@ export class RelationDialogComponent extends DialogComponent<RelationDialogCompo
           }
           tasks.push(this.entityRelationService.saveRelation(relation));
         });
-        forkJoin(tasks).subscribe(
-          () => {
-            this.dialogRef.close(true);
-          }
-        );
+        forkJoin(tasks).subscribe(this.saveObserver);
       } else {
         const relation: EntityRelation = {...this.data.relation};
         relation.additionalInfo = this.additionalInfo.value;
-        this.entityRelationService.saveRelation(relation).subscribe(
-          () => {
-            this.dialogRef.close(true);
-          }
-        );
+        this.entityRelationService.saveRelation(relation).subscribe(this.saveObserver);
       }
     }
   }
+
+  private readonly saveObserver = {
+    next: () => this.dialogRef.close(true),
+    error: (response: {error?: {message?: string}}) => {
+      this.saveError = response.error?.message || '';
+    }
+  };
 }

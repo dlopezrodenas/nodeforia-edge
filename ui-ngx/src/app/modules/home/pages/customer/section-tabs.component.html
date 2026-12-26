@@ -1,0 +1,46 @@
+<!-- SPDX-FileCopyrightText: Copyright The Thingsboard Authors -->
+<!-- SPDX-FileCopyrightText: Copyright The NodeForIA Authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+@if (entity) {
+  <mat-tab label="{{ 'section.hierarchy' | translate }}">
+    <div class="nf-section-hierarchy mat-padding flex flex-col gap-4">
+      <section class="nf-form-panel stroked">
+        <div class="nf-form-panel-title" translate>section.basic-info</div>
+        <div class="nf-section-grid">
+          <div>
+            <div class="nf-section-label" translate>section.parent</div>
+            <div>{{ parentSection?.name || ('section.root-section' | translate) }}</div>
+          </div>
+          <div>
+            <div class="nf-section-label" translate>section.child-count</div>
+            <div>{{ childSections.length }}</div>
+          </div>
+          <div>
+            <div class="nf-section-label" translate>section.depth</div>
+            <div>{{ pathSections.length ? pathSections.length - 1 : 0 }}</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="nf-form-panel stroked">
+        <div class="nf-form-panel-title" translate>section.path</div>
+        <div class="nf-section-path">
+          <span *ngFor="let pathSection of pathSections; let last = last">
+            <span>{{ pathSection.name }}</span>
+            <mat-icon *ngIf="!last">chevron_right</mat-icon>
+          </span>
+        </div>
+      </section>
+
+      <section class="nf-form-panel stroked">
+        <div class="nf-form-panel-title" translate>section.dependencies</div>
+        <div *ngIf="childSections.length; else noChildren" class="nf-section-children">
+          <div class="nf-section-child" *ngFor="let child of childSections">{{ child.name }}</div>
+        </div>
+        <ng-template #noChildren>
+          <div class="nf-small" translate>section.no-child-sections</div>
+        </ng-template>
+      </section>
+    </div>
+  </mat-tab>
+}

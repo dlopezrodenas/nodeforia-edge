@@ -97,6 +97,14 @@
         labelText="asset.assign-to-customer"
         [entityType]="entityType.CUSTOMER">
       </tb-entity-autocomplete>
+      <mat-form-field class="mat-block" [class.!hidden]="assetScope === 'customer_user' || assetScope === 'edge'">
+        <mat-label translate>section.sections</mat-label>
+        <mat-select formControlName="sectionIds" multiple>
+          <mat-option *ngFor="let option of sectionOptions" [value]="option.value" [disabled]="isSectionOptionDisabled(option.value)">
+            {{ option.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
       <div formGroupName="additionalInfo">
         <mat-form-field class="mat-block">
           <mat-label translate>asset.description</mat-label>

@@ -4,23 +4,31 @@
 package tech.nodeforia.server.dao.model.sql;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import tech.nodeforia.server.common.data.User;
 import tech.nodeforia.server.common.data.id.CustomerId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.id.UserId;
 import tech.nodeforia.server.common.data.security.Authority;
+import tech.nodeforia.server.common.data.security.UserRole;
 import tech.nodeforia.server.dao.model.BaseVersionedEntity;
 import tech.nodeforia.server.dao.model.ModelConstants;
 import tech.nodeforia.server.dao.util.mapping.JsonConverter;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Data
@@ -39,6 +47,10 @@ public class UserEntity extends BaseVersionedEntity<User> {
     @Column(name = ModelConstants.USER_AUTHORITY_PROPERTY)
     private Authority authority;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = ModelConstants.USER_ROLE_PROPERTY)
+    private UserRole userRole;
+
     @Column(name = ModelConstants.USER_EMAIL_PROPERTY, unique = true)
     private String email;
 
@@ -55,12 +67,18 @@ public class UserEntity extends BaseVersionedEntity<User> {
     @Column(name = ModelConstants.USER_ADDITIONAL_INFO_PROPERTY)
     private JsonNode additionalInfo;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = ModelConstants.USER_SECTION_TABLE_NAME, joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = ModelConstants.SECTION_ID_PROPERTY, columnDefinition = "uuid")
+    private Set<UUID> sectionIds = new LinkedHashSet<>();
+
     public UserEntity() {
     }
 
     public UserEntity(User user) {
         super(user);
         this.authority = user.getAuthority();
+        this.userRole = user.getUserRole();
         if (user.getTenantId() != null) {
             this.tenantId = user.getTenantId().getId();
         }
@@ -72,6 +90,9 @@ public class UserEntity extends BaseVersionedEntity<User> {
         this.lastName = user.getLastName();
         this.phone = user.getPhone();
         this.additionalInfo = user.getAdditionalInfo();
+        if (user.getSectionIds() != null) {
+            user.getSectionIds().forEach(sectionId -> this.sectionIds.add(sectionId.getId()));
+        }
     }
 
     @Override
@@ -80,6 +101,7 @@ public class UserEntity extends BaseVersionedEntity<User> {
         user.setCreatedTime(createdTime);
         user.setVersion(version);
         user.setAuthority(authority);
+        user.setUserRole(userRole);
         if (tenantId != null) {
             user.setTenantId(TenantId.fromUUID(tenantId));
         }
@@ -91,6 +113,9 @@ public class UserEntity extends BaseVersionedEntity<User> {
         user.setLastName(lastName);
         user.setPhone(phone);
         user.setAdditionalInfo(additionalInfo);
+        if (sectionIds != null) {
+            sectionIds.forEach(sectionId -> user.getSectionIds().add(new SectionId(sectionId)));
+        }
         return user;
     }
 

@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tech.nodeforia.common.util.JacksonUtil;
 import tech.nodeforia.rule.engine.api.MailService;
+import tech.nodeforia.server.common.data.Customer;
 import tech.nodeforia.server.common.data.EntityType;
 import tech.nodeforia.server.common.data.User;
 import tech.nodeforia.server.common.data.UserActivationLink;
@@ -58,6 +59,7 @@ import tech.nodeforia.server.common.data.settings.UserSettings;
 import tech.nodeforia.server.common.data.settings.UserSettingsType;
 import tech.nodeforia.server.config.annotations.ApiOperation;
 import tech.nodeforia.server.dao.entity.EntityService;
+import tech.nodeforia.server.dao.section.SectionAssignmentService;
 import tech.nodeforia.server.queue.util.TbCoreComponent;
 import tech.nodeforia.server.service.entitiy.user.TbUserService;
 import tech.nodeforia.server.service.query.EntityQueryService;
@@ -66,12 +68,15 @@ import tech.nodeforia.server.service.security.model.UserPrincipal;
 import tech.nodeforia.server.service.security.model.token.JwtTokenFactory;
 import tech.nodeforia.server.service.security.permission.Operation;
 import tech.nodeforia.server.service.security.permission.Resource;
+import tech.nodeforia.server.service.security.permission.UserRoleCapability;
+import tech.nodeforia.server.service.security.permission.UserRolePermissionService;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -117,6 +122,8 @@ public class UserController extends BaseController {
     private final TbUserService tbUserService;
     private final EntityQueryService entityQueryService;
     private final EntityService entityService;
+    private final SectionAssignmentService sectionAssignmentService;
+    private final UserRolePermissionService userRolePermissionService;
 
     @ApiOperation(value = "Get User (getUserById)",
             notes = "Fetch the User object based on the provided User Id. " +
@@ -183,11 +190,47 @@ public class UserController extends BaseController {
             @RequestBody User user,
             @Parameter(description = "Send activation email (or use activation link)", schema = @Schema(defaultValue = "true"))
             @RequestParam(required = false, defaultValue = "true") boolean sendActivationMail, HttpServletRequest request) throws ThingsboardException {
-        if (!Authority.SYS_ADMIN.equals(getCurrentUser().getAuthority())) {
-            user.setTenantId(getCurrentUser().getTenantId());
+        SecurityUser currentUser = getCurrentUser();
+        User existingUser = user.getId() != null ? new User(checkUserId(user.getId(), Operation.WRITE)) : null;
+        if (!Authority.SYS_ADMIN.equals(currentUser.getAuthority())) {
+            user.setTenantId(currentUser.getTenantId());
+        }
+        if (existingUser != null && user.getUserRole() == null) {
+            user.setUserRole(existingUser.getUserRole());
+        }
+        if (Authority.CUSTOMER_USER.equals(currentUser.getAuthority())) {
+            if (!userRolePermissionService.hasCapability(currentUser, UserRoleCapability.MANAGE_CUSTOMER_USERS)) {
+                throw new ThingsboardException(YOU_DON_T_HAVE_PERMISSION_TO_PERFORM_THIS_OPERATION, ThingsboardErrorCode.PERMISSION_DENIED);
+            }
+            user.setCustomerId(currentUser.getCustomerId());
+            if (existingUser != null) {
+                validateCustomerManagedUserSections(currentUser, user.getSectionIds(), existingUser.getSectionIds());
+                if (!sectionAssignmentService.hasDirectSections(user.getSectionIds())) {
+                    user.setSectionIds(existingUser.getSectionIds());
+                }
+            } else {
+                validateCustomerManagedUserSections(currentUser, user.getSectionIds(), currentUser.getSectionIds());
+                if (!sectionAssignmentService.hasDirectSections(user.getSectionIds())) {
+                    user.setSectionIds(currentUser.getSectionIds());
+                }
+            }
+        }
+        if (Authority.TENANT_ADMIN.equals(currentUser.getAuthority())
+                && !userRolePermissionService.hasCapability(currentUser,
+                user.getAuthority() == Authority.CUSTOMER_USER ? UserRoleCapability.MANAGE_CUSTOMER_USERS : UserRoleCapability.MANAGE_TENANT_USERS)) {
+            throw new ThingsboardException(YOU_DON_T_HAVE_PERMISSION_TO_PERFORM_THIS_OPERATION, ThingsboardErrorCode.PERMISSION_DENIED);
+        }
+        if (Authority.TENANT_ADMIN.equals(currentUser.getAuthority()) && Authority.CUSTOMER_USER.equals(user.getAuthority())) {
+            Customer customer = checkCustomerId(user.getCustomerId(), Operation.WRITE);
+            user.setCustomerId(customer.getId());
+            user.setTenantId(customer.getTenantId());
         }
         checkEntity(user.getId(), user, Resource.USER);
-        return tbUserService.save(getTenantId(), getCurrentUser().getCustomerId(), user, sendActivationMail, request, getCurrentUser());
+        User savedUser = tbUserService.save(getTenantId(), currentUser.getCustomerId(), user, sendActivationMail, request, currentUser);
+        if (existingUser != null && hasAuthorizationContextChanged(existingUser, savedUser)) {
+            eventPublisher.publishEvent(new UserCredentialsInvalidationEvent(savedUser.getId()));
+        }
+        return savedUser;
     }
 
     @ApiOperation(value = "Send or re-send the activation email",
@@ -631,6 +674,28 @@ public class UserController extends BaseController {
         if (type.isReserved()) {
             throw new ThingsboardException("Settings with type: " + strType + " are reserved for internal use!", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
         }
+    }
+
+    private void validateCustomerManagedUserSections(SecurityUser currentUser,
+                                                     java.util.Collection<tech.nodeforia.server.common.data.id.SectionId> requestedSectionIds,
+                                                     java.util.Collection<tech.nodeforia.server.common.data.id.SectionId> fallbackSectionIds) throws ThingsboardException {
+        if (userRolePermissionService.resolveUserRole(currentUser) != tech.nodeforia.server.common.data.security.UserRole.CUSTOMER_ADMIN
+                || !sectionAssignmentService.hasDirectSections(currentUser.getSectionIds())) {
+            return;
+        }
+        var effectiveSectionIds = sectionAssignmentService.hasDirectSections(requestedSectionIds) ? requestedSectionIds : fallbackSectionIds;
+        if (!sectionAssignmentService.hasDirectSections(effectiveSectionIds)
+                || !sectionAssignmentService.hasScopedAssignment(currentUser.getTenantId(), currentUser.getCustomerId(),
+                currentUser.getSectionIds(), effectiveSectionIds)) {
+            throw new ThingsboardException(YOU_DON_T_HAVE_PERMISSION_TO_PERFORM_THIS_OPERATION, ThingsboardErrorCode.PERMISSION_DENIED);
+        }
+    }
+
+    private boolean hasAuthorizationContextChanged(User existingUser, User savedUser) {
+        return existingUser.getAuthority() != savedUser.getAuthority()
+                || existingUser.getUserRole() != savedUser.getUserRole()
+                || !Objects.equals(existingUser.getCustomerId(), savedUser.getCustomerId())
+                || !Objects.equals(existingUser.getSectionIds(), savedUser.getSectionIds());
     }
 
 }

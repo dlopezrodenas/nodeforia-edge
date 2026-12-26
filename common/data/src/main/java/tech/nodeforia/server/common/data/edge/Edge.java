@@ -17,6 +17,7 @@ import tech.nodeforia.server.common.data.HasVersion;
 import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.EdgeId;
 import tech.nodeforia.server.common.data.id.RuleChainId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.validation.Length;
 import tech.nodeforia.server.common.data.validation.NoXss;
@@ -31,6 +32,7 @@ public class Edge extends BaseDataWithAdditionalInfo<EdgeId> implements HasLabel
 
     private TenantId tenantId;
     private CustomerId customerId;
+    private SectionId sectionId;
     private RuleChainId rootRuleChainId;
     @NoXss
     @Length(fieldName = "name")
@@ -63,6 +65,7 @@ public class Edge extends BaseDataWithAdditionalInfo<EdgeId> implements HasLabel
         super(edge);
         this.tenantId = edge.getTenantId();
         this.customerId = edge.getCustomerId();
+        this.sectionId = edge.getSectionId();
         this.rootRuleChainId = edge.getRootRuleChainId();
         this.name = edge.getName();
         this.type = edge.getType();
@@ -75,6 +78,7 @@ public class Edge extends BaseDataWithAdditionalInfo<EdgeId> implements HasLabel
     public void update(Edge edge) {
         this.tenantId = edge.getTenantId();
         this.customerId = edge.getCustomerId();
+        this.sectionId = edge.getSectionId();
         this.rootRuleChainId = edge.getRootRuleChainId();
         this.name = edge.getName();
         this.type = edge.getType();
@@ -109,6 +113,11 @@ public class Edge extends BaseDataWithAdditionalInfo<EdgeId> implements HasLabel
     @Override
     public CustomerId getCustomerId() {
         return this.customerId;
+    }
+
+    @Schema(description = "JSON object with Section Id that scopes Edge visibility inside the customer.")
+    public SectionId getSectionId() {
+        return this.sectionId;
     }
 
     @Schema(description = "JSON object with Root Rule Chain Id. Use 'setEdgeRootRuleChain' to change the Root Rule Chain Id.", accessMode = Schema.AccessMode.READ_ONLY)

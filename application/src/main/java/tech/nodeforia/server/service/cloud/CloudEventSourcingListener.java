@@ -22,6 +22,8 @@ import tech.nodeforia.server.common.data.relation.EntityRelation;
 import tech.nodeforia.server.common.data.relation.RelationTypeGroup;
 import tech.nodeforia.server.common.data.rpc.Rpc;
 import tech.nodeforia.server.common.data.rpc.RpcStatus;
+import tech.nodeforia.server.common.data.section.Section;
+import tech.nodeforia.server.common.data.section.SectionSyncPayload;
 import tech.nodeforia.server.dao.cloud.CloudSynchronizationManager;
 import tech.nodeforia.server.dao.eventsourcing.ActionEntityEvent;
 import tech.nodeforia.server.dao.eventsourcing.DeleteEntityEvent;
@@ -90,7 +92,8 @@ public class CloudEventSourcingListener {
         try {
             if (event.getEntityId() != null && !baseEventSupportableEntityTypes.contains(event.getEntityId().getEntityType())
                     && !(event.getEntity() instanceof AlarmComment)
-                    && !(event.getEntity() instanceof Rpc)) {
+                    && !(event.getEntity() instanceof Rpc)
+                    && !(event.getEntity() instanceof Section)) {
                 return;
             }
             log.trace("SaveEntityEvent called: {}", event);
@@ -98,7 +101,8 @@ public class CloudEventSourcingListener {
             String body = getBodyMsgForSaveEntityEvent(event.getEntity());
             CloudEventType cloudEventType = getCloudEventTypeForEntityEvent(event.getEntity());
             EdgeEventActionType action = getActionForEntityEvent(event.getEntity(), isCreated);
-            EntityId entityId = event.getEntity() instanceof Rpc rpc ? rpc.getDeviceId() : event.getEntityId();
+            EntityId entityId = event.getEntity() instanceof Rpc rpc ? rpc.getDeviceId()
+                    : (event.getEntity() instanceof Section ? null : event.getEntityId());
             tbClusterService.sendNotificationMsgToCloud(event.getTenantId(), entityId,
                     body, cloudEventType, action);
         } catch (Exception e) {
@@ -119,7 +123,8 @@ public class CloudEventSourcingListener {
         try {
             if (event.getEntityId() != null && !supportableEntityTypes.contains(event.getEntityId().getEntityType())
                     && !(event.getEntity() instanceof AlarmComment)
-                    && !(event.getEntity() instanceof Rpc)) {
+                    && !(event.getEntity() instanceof Rpc)
+                    && !(event.getEntity() instanceof Section)) {
                 return;
             }
             log.trace("DeleteEntityEvent called: {}", event);
@@ -186,6 +191,8 @@ public class CloudEventSourcingListener {
             return CloudEventType.ALARM_COMMENT;
         } else if (entity instanceof Rpc) {
             return CloudEventType.DEVICE;
+        } else if (entity instanceof Section) {
+            return CloudEventType.SECTION;
         }
         return null;
     }
@@ -217,6 +224,9 @@ public class CloudEventSourcingListener {
             }
             return JacksonUtil.toString(body);
         }
+        if (entity instanceof Section section) {
+            return JacksonUtil.toString(SectionSyncPayload.fromSection(section, Boolean.TRUE.equals(section.getDeleted())));
+        }
         return null;
     }
 
@@ -228,6 +238,9 @@ public class CloudEventSourcingListener {
             body.put("rpcStatus", RpcStatus.DELETED.name());
             return JacksonUtil.toString(body);
         }
+        if (entity instanceof Section section) {
+            return JacksonUtil.toString(SectionSyncPayload.fromSection(section, true));
+        }
         return JacksonUtil.toString(entity);
     }
 
@@ -236,6 +249,10 @@ public class CloudEventSourcingListener {
             return isCreated ? EdgeEventActionType.ADDED_COMMENT : EdgeEventActionType.UPDATED_COMMENT;
         } else if (entity instanceof Rpc) {
             return EdgeEventActionType.RPC_CALL;
+        } else if (entity instanceof Section) {
+            return Boolean.TRUE.equals(((Section) entity).getDeleted())
+                    ? EdgeEventActionType.DELETED
+                    : (isCreated ? EdgeEventActionType.ADDED : EdgeEventActionType.UPDATED);
         }
         return isCreated ? EdgeEventActionType.ADDED : EdgeEventActionType.UPDATED;
     }

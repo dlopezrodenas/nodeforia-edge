@@ -10,8 +10,8 @@ import tech.nodeforia.server.gen.edge.v1.UplinkMsg;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -23,16 +23,14 @@ public class PendingUplinkMsgPackHolder {
     @Value("${cloud.uplink_pack_timeout_sec:60}")
     private long uplinkPackTimeoutSec;
 
-    private final ConcurrentMap<Integer, UplinkMsg> pendingMsgMap;
-    private CountDownLatch latch;
+    // Queue sequence, not random RPC ids, determines parent/child and assignment dependencies.
+    private final Map<Integer, UplinkMsg> pendingMsgMap = new LinkedHashMap<>();
+    private volatile CountDownLatch latch;
 
-    public PendingUplinkMsgPackHolder() {
-        this.pendingMsgMap = new ConcurrentHashMap<>();
-    }
-
-    public void markAsProcessed(Integer uplinkMsgId) {
-        pendingMsgMap.remove(uplinkMsgId);
-        latch.countDown();
+    public synchronized void markAsProcessed(Integer uplinkMsgId) {
+        if (pendingMsgMap.remove(uplinkMsgId) != null) {
+            latch.countDown();
+        }
     }
 
     public void countDown() {
@@ -43,7 +41,7 @@ public class PendingUplinkMsgPackHolder {
         return latch.await(uplinkPackTimeoutSec, TimeUnit.SECONDS);
     }
 
-    public void startPendingBatch() {
+    public synchronized void startPendingBatch() {
         latch = new CountDownLatch(pendingMsgMap.size());
     }
 
@@ -51,24 +49,24 @@ public class PendingUplinkMsgPackHolder {
         return new LinkedBlockingQueue<>(getValues());
     }
 
-    public Collection<UplinkMsg> getValues() {
-        return pendingMsgMap.values();
+    public synchronized Collection<UplinkMsg> getValues() {
+        return List.copyOf(pendingMsgMap.values());
     }
 
-    public void setNewPack(List<UplinkMsg> uplinkMsgPack) {
+    public synchronized void setNewPack(List<UplinkMsg> uplinkMsgPack) {
         pendingMsgMap.clear();
         uplinkMsgPack.forEach(msg -> pendingMsgMap.put(msg.getUplinkMsgId(), msg));
     }
 
-    public void clear() {
+    public synchronized void clear() {
         pendingMsgMap.clear();
     }
 
-    public int getQueueSize() {
+    public synchronized int getQueueSize() {
         return pendingMsgMap.size();
     }
 
-    public boolean isQueueEmpty() {
+    public synchronized boolean isQueueEmpty() {
         return pendingMsgMap.isEmpty();
     }
 }

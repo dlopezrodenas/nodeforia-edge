@@ -124,6 +124,14 @@
         [deviceProfileId]="entityForm.get('deviceProfileId').value?.id"
         formControlName="softwareId">
       </tb-ota-package-autocomplete>
+      <mat-form-field class="mat-block" [class.!hidden]="!canManageSections() || deviceScope === 'edge_customer_user' || deviceScope === 'edge'">
+        <mat-label translate>section.sections</mat-label>
+        <mat-select formControlName="sectionIds" multiple>
+          <mat-option *ngFor="let option of sectionOptions" [value]="option.value" [disabled]="isSectionOptionDisabled(option.value)">
+            {{ option.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
       <tb-device-data
         formControlName="deviceData"
         required>

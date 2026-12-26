@@ -34,6 +34,7 @@ import {
 import {
   Dashboard,
   DashboardInfo,
+  DashboardSectionAssignment,
   DashboardSetup,
   getDashboardAssignedCustomersText,
   isCurrentPublicDashboardCustomer,
@@ -501,7 +502,7 @@ export class DashboardsTableConfigResolver {
   manageAssignedCustomers($event: Event, dashboard: Dashboard) {
     const assignedCustomersIds = dashboard.assignedCustomers ?
       dashboard.assignedCustomers.map(customerInfo => customerInfo.customerId.id) : [];
-    this.showManageAssignedCustomersDialog($event, [dashboard.id.id], 'manage', assignedCustomersIds);
+    this.showManageAssignedCustomersDialog($event, [dashboard.id.id], 'manage', assignedCustomersIds, dashboard.sectionAssignments);
   }
 
   assignDashboardsToCustomers($event: Event, dashboardIds: Array<string>) {
@@ -514,7 +515,8 @@ export class DashboardsTableConfigResolver {
 
   showManageAssignedCustomersDialog($event: Event, dashboardIds: Array<string>,
                                     actionType: ManageDashboardCustomersActionType,
-                                    assignedCustomersIds?: Array<string>) {
+                                    assignedCustomersIds?: Array<string>,
+                                    sectionAssignments?: DashboardSectionAssignment[]) {
     if ($event) {
       $event.stopPropagation();
     }
@@ -525,7 +527,8 @@ export class DashboardsTableConfigResolver {
       data: {
         dashboardIds,
         actionType,
-        assignedCustomersIds
+        assignedCustomersIds,
+        sectionAssignments
       }
     }).afterClosed()
       .subscribe((res) => {
@@ -686,14 +689,24 @@ export class DashboardsTableConfigResolver {
   }
 
   saveAndAssignDashboard(dashboard: DashboardSetup): Observable<Dashboard> {
-    const {assignedCustomerIds, ...dashboardToCreate} = dashboard;
+    const {assignedCustomerIds, sectionAssignments, ...dashboardToCreate} = dashboard;
 
     return this.dashboardService.saveDashboard(dashboardToCreate as Dashboard).pipe(
       mergeMap((createdDashboard) => {
-        if (assignedCustomerIds?.length) {
-          return this.dashboardService.addDashboardCustomers(createdDashboard.id.id, assignedCustomerIds);
-        }
-        return of(createdDashboard);
+        const dashboardWithCustomers$ = assignedCustomerIds?.length
+          ? this.dashboardService.addDashboardCustomers(createdDashboard.id.id, assignedCustomerIds)
+          : of(createdDashboard);
+        return dashboardWithCustomers$.pipe(
+          mergeMap((customerAssignedDashboard) => {
+            if (sectionAssignments?.length) {
+              return this.dashboardService.saveDashboard({
+                ...customerAssignedDashboard,
+                sectionAssignments
+              } as Dashboard);
+            }
+            return of(customerAssignedDashboard);
+          })
+        );
       })
     );
   }

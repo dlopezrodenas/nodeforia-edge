@@ -11,10 +11,14 @@ import { NULL_UUID } from '@shared/models/id/has-uuid';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
 import { TranslateService } from '@ngx-translate/core';
 import { EntityViewInfo } from '@app/shared/models/entity-view.models';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { DataKeyType } from '@shared/models/telemetry/telemetry.models';
 import { EntityId } from '@app/shared/models/id/entity-id';
 import { EntityTableConfig } from '@home/models/entity/entities-table-config.models';
+import { SectionService } from '@core/http/section.service';
+import { buildSectionSelectOptions, collectSectionSelectionConflicts, Section } from '@shared/models/section.model';
+import { UserRolePermissionService } from '@core/auth/user-role-permission.service';
+import { UserRoleCapability } from '@shared/models/user-role-capability.enum';
 
 @Component({
     selector: 'tb-entity-view',
@@ -28,9 +32,14 @@ export class EntityViewComponent extends EntityComponent<EntityViewInfo> {
 
   dataKeyType = DataKeyType;
 
-  entityViewScope: 'tenant' | 'customer' | 'customer_user' | 'edge';
+  entityViewScope: 'tenant' | 'customer' | 'customer_user' | 'edge' | 'edge_customer_user';
+
+  sectionOptions: Array<{ value: string; label: string }> = [];
 
   allowedEntityTypes = [EntityType.DEVICE, EntityType.ASSET];
+  private selectedCustomerId: string;
+  private sections: Section[] = [];
+  private sectionOptionsSubscription?: Subscription;
 
   maxStartTimeMs: Observable<number | null>;
   minEndTimeMs: Observable<number | null>;
@@ -39,6 +48,8 @@ export class EntityViewComponent extends EntityComponent<EntityViewInfo> {
 
   constructor(protected store: Store<AppState>,
               protected translate: TranslateService,
+              private sectionService: SectionService,
+              private userRolePermission: UserRolePermissionService,
               @Inject('entity') protected entityValue: EntityViewInfo,
               @Inject('entitiesTableConfig') protected entitiesTableConfigValue: EntityTableConfig<EntityViewInfo>,
               public fb: UntypedFormBuilder,
@@ -52,6 +63,12 @@ export class EntityViewComponent extends EntityComponent<EntityViewInfo> {
     this.maxStartTimeMs = this.entityForm.get('endTimeMs').valueChanges;
     this.minEndTimeMs = this.entityForm.get('startTimeMs').valueChanges;
     this.selectedEntityId = this.entityForm.get('entityId').valueChanges;
+    this.reloadSectionOptions(this.getCustomerIdValue(this.entity?.customerId || this.entitiesTableConfig.componentsData.customerId));
+  }
+
+  ngOnDestroy(): void {
+    this.sectionOptionsSubscription?.unsubscribe();
+    super.ngOnDestroy();
   }
 
   hideDelete() {
@@ -72,6 +89,7 @@ export class EntityViewComponent extends EntityComponent<EntityViewInfo> {
         name: [entity ? entity.name : '', [Validators.required, Validators.maxLength(255)]],
         type: [entity ? entity.type : null, Validators.required],
         entityId: [entity ? entity.entityId : null, [Validators.required]],
+        sectionIds: [entity?.sectionIds?.map(sectionId => sectionId.id) || []],
         startTimeMs: [entity ? entity.startTimeMs : null],
         endTimeMs: [entity ? entity.endTimeMs : null],
         keys: this.fb.group(
@@ -99,6 +117,7 @@ export class EntityViewComponent extends EntityComponent<EntityViewInfo> {
     this.entityForm.patchValue({name: entity.name});
     this.entityForm.patchValue({type: entity.type});
     this.entityForm.patchValue({entityId: entity.entityId});
+    this.entityForm.patchValue({sectionIds: entity.sectionIds?.map(sectionId => sectionId.id) || []});
     this.entityForm.patchValue({startTimeMs: entity.startTimeMs});
     this.entityForm.patchValue({endTimeMs: entity.endTimeMs});
     this.entityForm.patchValue({
@@ -113,8 +132,75 @@ export class EntityViewComponent extends EntityComponent<EntityViewInfo> {
         }
     });
     this.entityForm.patchValue({additionalInfo: {description: entity.additionalInfo ? entity.additionalInfo.description : ''}});
+    this.reloadSectionOptions(this.getCustomerIdValue(entity.customerId || this.entitiesTableConfig.componentsData.customerId));
   }
 
+  updateFormState() {
+    super.updateFormState();
+    this.updateSectionControlState();
+  }
+
+  prepareFormValue(formValue: any): any {
+    const value = super.prepareFormValue(formValue);
+    value.sectionIds = (value.sectionIds || []).map((sectionId) => ({id: sectionId}));
+    return value;
+  }
+
+  isSectionOptionDisabled(sectionId: string): boolean {
+    const selectedIds = this.entityForm.get('sectionIds')?.value || [];
+    return !selectedIds.includes(sectionId) && collectSectionSelectionConflicts(selectedIds, this.sections).has(sectionId);
+  }
+
+  private reloadSectionOptions(customerId: string): void {
+    this.sectionOptionsSubscription?.unsubscribe();
+    this.selectedCustomerId = customerId;
+    if (!customerId || customerId === NULL_UUID) {
+      this.sections = [];
+      this.sectionOptions = [];
+      this.entityForm?.get('sectionIds')?.patchValue([], {emitEvent: false});
+      this.updateSectionControlState();
+      return;
+    }
+    this.sectionOptionsSubscription = this.sectionService.getCustomerSectionsTree(customerId).subscribe((sections) => {
+      this.sections = sections;
+      this.sectionOptions = buildSectionSelectOptions(sections)
+        .filter((option) => option.value)
+        .map((option) => ({value: option.value, label: option.label}));
+      const selectedSectionIds = (this.entityForm.get('sectionIds')?.value || [])
+        .filter((sectionId) => this.sectionOptions.some((option) => option.value === sectionId));
+      this.entityForm.get('sectionIds')?.patchValue(selectedSectionIds, {emitEvent: false});
+      this.updateSectionControlState();
+      this.cd.markForCheck();
+    });
+  }
+
+  canManageSections(): boolean {
+    return this.userRolePermission.hasCapability(UserRoleCapability.MANAGE_SECTIONS);
+  }
+
+  private updateSectionControlState(): void {
+    const sectionControl = this.entityForm?.get('sectionIds');
+    if (!sectionControl) {
+      return;
+    }
+    const canSelectSection = this.isEdit
+      && this.canManageSections()
+      && this.entityViewScope !== 'customer_user'
+      && this.entityViewScope !== 'edge_customer_user'
+      && this.entityViewScope !== 'edge'
+      && this.selectedCustomerId
+      && this.selectedCustomerId !== NULL_UUID
+      && !this.entity?.customerIsPublic;
+    if (canSelectSection) {
+      sectionControl.enable({emitEvent: false});
+    } else {
+      sectionControl.disable({emitEvent: false});
+    }
+  }
+
+  private getCustomerIdValue(customerValue: any): string {
+    return customerValue?.id || customerValue?.entityId?.id || customerValue || null;
+  }
 
   onEntityViewIdCopied($event) {
     this.store.dispatch(new ActionNotificationShow(

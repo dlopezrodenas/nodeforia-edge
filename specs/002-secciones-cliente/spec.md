@@ -1,6 +1,6 @@
 # Spec 002 — Secciones jerárquicas de cliente
 
-Estado Edge: importada; pendiente de contraste y validación.
+Estado Edge: **RF-1 a RF-6 validados el 2026-12-26**. La aceptación con dos clientes y dos Edge pasó dos ciclos de desconexión, con cambios en ambos sentidos, aislamiento, permisos y borrados persistentes. Requiere el contrato `SectionUpdateMsg` del Server coordinado sobre `ef8291306`. Pareja exacta y reproducción en [T9](tasks.md). Ver [contraste](contraste-servidor-edge.md) y [plan](plan.md).
 
 **Aplicación a Edge.** Contrastar árbol, multisección y asignaciones por cliente con el modelo y los eventos locales.
 

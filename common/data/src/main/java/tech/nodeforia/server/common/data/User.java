@@ -12,12 +12,17 @@ import lombok.Getter;
 import lombok.Setter;
 import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.EntityId;
+import tech.nodeforia.server.common.data.id.SectionId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.common.data.id.UserId;
 import tech.nodeforia.server.common.data.notification.targets.NotificationRecipient;
 import tech.nodeforia.server.common.data.security.Authority;
+import tech.nodeforia.server.common.data.security.UserRole;
 import tech.nodeforia.server.common.data.validation.Length;
 import tech.nodeforia.server.common.data.validation.NoXss;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import static org.apache.commons.lang3.StringUtils.isNotEmpty;
 
@@ -31,6 +36,7 @@ public class User extends BaseDataWithAdditionalInfo<UserId> implements HasName,
     private CustomerId customerId;
     private String email;
     private Authority authority;
+    private UserRole userRole;
     @NoXss
     @Length(fieldName = "first name")
     private String firstName;
@@ -39,6 +45,9 @@ public class User extends BaseDataWithAdditionalInfo<UserId> implements HasName,
     private String lastName;
     @NoXss
     private String phone;
+
+    @Schema(description = "Set of section ids assigned to the user")
+    private Set<SectionId> sectionIds = new LinkedHashSet<>();
 
     @Getter @Setter
     private Long version;
@@ -57,9 +66,11 @@ public class User extends BaseDataWithAdditionalInfo<UserId> implements HasName,
         this.customerId = user.getCustomerId();
         this.email = user.getEmail();
         this.authority = user.getAuthority();
+        this.userRole = user.getUserRole();
         this.firstName = user.getFirstName();
         this.lastName = user.getLastName();
         this.phone = user.getPhone();
+        this.sectionIds = new LinkedHashSet<>(user.getSectionIds());
         this.version = user.getVersion();
     }
 
@@ -120,6 +131,22 @@ public class User extends BaseDataWithAdditionalInfo<UserId> implements HasName,
 
     public void setAuthority(Authority authority) {
         this.authority = authority;
+    }
+
+    public UserRole getUserRole() {
+        return userRole;
+    }
+
+    public void setUserRole(UserRole userRole) {
+        this.userRole = userRole;
+    }
+
+    public Set<SectionId> getSectionIds() {
+        return sectionIds;
+    }
+
+    public void setSectionIds(Set<SectionId> sectionIds) {
+        this.sectionIds = sectionIds != null ? new LinkedHashSet<>(sectionIds) : new LinkedHashSet<>();
     }
 
     @Schema(description = "First name of the user", example = "John")
@@ -197,6 +224,10 @@ public class User extends BaseDataWithAdditionalInfo<UserId> implements HasName,
         builder.append(email);
         builder.append(", authority=");
         builder.append(authority);
+        builder.append(", userRole=");
+        builder.append(userRole);
+        builder.append(", sectionIds=");
+        builder.append(sectionIds);
         builder.append(", firstName=");
         builder.append(firstName);
         builder.append(", lastName=");

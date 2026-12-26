@@ -144,6 +144,25 @@ CREATE TABLE IF NOT EXISTS customer (
     CONSTRAINT customer_external_id_unq_key UNIQUE (tenant_id, external_id)
 );
 
+CREATE TABLE IF NOT EXISTS section (
+    id uuid NOT NULL CONSTRAINT section_pkey PRIMARY KEY,
+    created_time bigint NOT NULL,
+    tenant_id uuid NOT NULL,
+    customer_id uuid NOT NULL,
+    parent_section_id uuid,
+    modified_time bigint,
+    mutation_id uuid,
+    pending_upload boolean NOT NULL DEFAULT false,
+    name varchar(255) NOT NULL,
+    search_text varchar(255),
+    additional_info varchar,
+    version BIGINT DEFAULT 1,
+    deleted boolean NOT NULL DEFAULT false,
+    deleted_time bigint,
+    CONSTRAINT section_parent_fk FOREIGN KEY (parent_section_id) REFERENCES section(id) ON DELETE CASCADE,
+    CONSTRAINT section_customer_fk FOREIGN KEY (customer_id) REFERENCES customer(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS dashboard (
     id uuid NOT NULL CONSTRAINT dashboard_pkey PRIMARY KEY,
     created_time bigint NOT NULL,
@@ -157,6 +176,16 @@ CREATE TABLE IF NOT EXISTS dashboard (
     external_id uuid,
     version BIGINT DEFAULT 1,
     CONSTRAINT dashboard_external_id_unq_key UNIQUE (tenant_id, external_id)
+);
+
+CREATE TABLE IF NOT EXISTS dashboard_section (
+    dashboard_id uuid NOT NULL,
+    customer_id uuid NOT NULL,
+    section_id uuid NOT NULL,
+    CONSTRAINT dashboard_section_pkey PRIMARY KEY (dashboard_id, customer_id, section_id),
+    CONSTRAINT dashboard_section_dashboard_fk FOREIGN KEY (dashboard_id) REFERENCES dashboard(id) ON DELETE CASCADE,
+    CONSTRAINT dashboard_section_customer_fk FOREIGN KEY (customer_id) REFERENCES customer(id) ON DELETE CASCADE,
+    CONSTRAINT dashboard_section_section_fk FOREIGN KEY (section_id) REFERENCES section(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS rule_chain (
@@ -276,6 +305,14 @@ CREATE TABLE IF NOT EXISTS asset (
     CONSTRAINT fk_asset_profile FOREIGN KEY (asset_profile_id) REFERENCES asset_profile(id)
 );
 
+CREATE TABLE IF NOT EXISTS asset_section (
+    asset_id uuid NOT NULL,
+    section_id uuid NOT NULL,
+    CONSTRAINT asset_section_pkey PRIMARY KEY (asset_id, section_id),
+    CONSTRAINT asset_section_asset_fk FOREIGN KEY (asset_id) REFERENCES asset(id) ON DELETE CASCADE,
+    CONSTRAINT asset_section_section_fk FOREIGN KEY (section_id) REFERENCES section(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS device_profile (
     id uuid NOT NULL CONSTRAINT device_profile_pkey PRIMARY KEY,
     created_time bigint NOT NULL,
@@ -348,6 +385,14 @@ CREATE TABLE IF NOT EXISTS device (
     CONSTRAINT fk_device_profile FOREIGN KEY (device_profile_id) REFERENCES device_profile(id),
     CONSTRAINT fk_firmware_device FOREIGN KEY (firmware_id) REFERENCES ota_package(id),
     CONSTRAINT fk_software_device FOREIGN KEY (software_id) REFERENCES ota_package(id)
+);
+
+CREATE TABLE IF NOT EXISTS device_section (
+    device_id uuid NOT NULL,
+    section_id uuid NOT NULL,
+    CONSTRAINT device_section_pkey PRIMARY KEY (device_id, section_id),
+    CONSTRAINT device_section_device_fk FOREIGN KEY (device_id) REFERENCES device(id) ON DELETE CASCADE,
+    CONSTRAINT device_section_section_fk FOREIGN KEY (section_id) REFERENCES section(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS device_credentials (
@@ -440,6 +485,7 @@ CREATE TABLE IF NOT EXISTS tb_user (
     created_time bigint NOT NULL,
     additional_info varchar,
     authority varchar(255),
+    user_role varchar(64),
     customer_id uuid,
     email varchar(255) UNIQUE,
     first_name varchar(255),
@@ -447,6 +493,14 @@ CREATE TABLE IF NOT EXISTS tb_user (
     phone varchar(255),
     tenant_id uuid,
     version BIGINT DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS user_section (
+    user_id uuid NOT NULL,
+    section_id uuid NOT NULL,
+    CONSTRAINT user_section_pkey PRIMARY KEY (user_id, section_id),
+    CONSTRAINT user_section_user_fk FOREIGN KEY (user_id) REFERENCES tb_user(id) ON DELETE CASCADE,
+    CONSTRAINT user_section_section_fk FOREIGN KEY (section_id) REFERENCES section(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS tenant_profile (
@@ -554,6 +608,14 @@ CREATE TABLE IF NOT EXISTS entity_view (
     external_id uuid,
     version BIGINT DEFAULT 1,
     CONSTRAINT entity_view_external_id_unq_key UNIQUE (tenant_id, external_id)
+);
+
+CREATE TABLE IF NOT EXISTS entity_view_section (
+    entity_view_id uuid NOT NULL,
+    section_id uuid NOT NULL,
+    CONSTRAINT entity_view_section_pkey PRIMARY KEY (entity_view_id, section_id),
+    CONSTRAINT entity_view_section_entity_view_fk FOREIGN KEY (entity_view_id) REFERENCES entity_view(id) ON DELETE CASCADE,
+    CONSTRAINT entity_view_section_section_fk FOREIGN KEY (section_id) REFERENCES section(id) ON DELETE CASCADE
 );
 
 CREATE SEQUENCE IF NOT EXISTS ts_kv_latest_version_seq cache 1;
@@ -748,6 +810,7 @@ CREATE TABLE IF NOT EXISTS edge (
     created_time bigint NOT NULL,
     additional_info varchar,
     customer_id uuid,
+    section_id uuid,
     root_rule_chain_id uuid,
     type varchar(255),
     name varchar(255),

@@ -1,11 +1,11 @@
 # Paridad de especificaciones NodeForIA ↔ Edge
 
-Referencia: `nodeforia` en `0d2340f54`. Las 17 especificaciones están importadas; la spec 001 queda validada en Edge en la pareja fijada de T10 y el resto no se declara validado. Los IDs RF se conservan dentro de su spec. El ejemplo 000 no es una entrega.
+Referencia: `nodeforia` en `0d2340f54`. Las 17 especificaciones están importadas. En Edge están validadas 001 (pareja de T10) y 002 (pareja coordinada de T9). Los IDs RF se conservan dentro de su spec. El ejemplo 000 no es una entrega.
 
 | Spec | Ámbito | Punto de partida Edge |
 |---|---|---|
 | [001-base-fork-rebranding](../specs/001-base-fork-rebranding/spec.md) | Identidad del fork | pom.xml, application/, ui-ngx/, packaging/ |
-| [002-secciones-cliente](../specs/002-secciones-cliente/spec.md) | Secciones de cliente | common/data/, dao/, application/, common/edge-api/, ui-ngx/ |
+| [002-secciones-cliente](../specs/002-secciones-cliente/spec.md) | Secciones de cliente | [RF-1..6 validados](../specs/002-secciones-cliente/tasks.md) con dos Edge y Server coordinado `dbb12c96…` |
 | [003-reparacion-msa](../specs/003-reparacion-msa/spec.md) | Microservicios y black-box | msa/, docker-edge/, pom.xml |
 | [004-roles-funcionales](../specs/004-roles-funcionales/spec.md) | Roles funcionales | common/data/, application/, ui-ngx/ |
 | [005-reparacion-dashboards-testa](../specs/005-reparacion-dashboards-testa/spec.md) | Recuperación de dashboards | application/src/main/data/resources/dashboards/, dao/, ui-ngx/ |

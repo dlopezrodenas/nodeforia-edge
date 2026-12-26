@@ -38,6 +38,7 @@ export interface HomeSection {
 
 export enum MenuId {
   home = 'home',
+  hierarchy = 'hierarchy',
   tenants = 'tenants',
   tenant_profiles = 'tenant_profiles',
   resources = 'resources',
@@ -115,6 +116,16 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       type: 'link',
       path: '/home',
       icon: 'home'
+    }
+  ],
+  [
+    MenuId.hierarchy,
+    {
+      id: MenuId.hierarchy,
+      name: 'section.hierarchy',
+      type: 'link',
+      path: '/hierarchy',
+      icon: 'account_tree'
     }
   ],
   [
@@ -1026,8 +1037,8 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
     Authority.CUSTOMER_USER,
     [
       {id: MenuId.home},
+      {id: MenuId.hierarchy},
       {id: MenuId.alarms},
-      {id: MenuId.dashboards},
       {
         id: MenuId.entities,
         pages: [
@@ -1036,6 +1047,7 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
           {id: MenuId.entity_views}
         ]
       },
+      {id: MenuId.dashboards},
       {id: MenuId.edge_instances},
       {
         id: MenuId.notifications_center,

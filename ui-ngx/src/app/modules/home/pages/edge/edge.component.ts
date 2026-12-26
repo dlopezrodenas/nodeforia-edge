@@ -13,7 +13,10 @@ import { NULL_UUID } from '@shared/models/id/has-uuid';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
 import { generateSecret, guid } from '@core/utils';
 import { EntityTableConfig } from '@home/models/entity/entities-table-config.models';
-import {EdgeService} from "@core/http/edge.service";
+import { EdgeService } from '@core/http/edge.service';
+import { SectionService } from '@core/http/section.service';
+import { buildSectionSelectOptions, Section } from '@shared/models/section.model';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'tb-edge',
@@ -27,10 +30,13 @@ export class EdgeComponent extends EntityComponent<EdgeInfo> {
 
   edgeScope: 'tenant' | 'customer' | 'customer_user';
   upgradeAvailable: boolean = false;
+  sectionOptions: Array<{ value: string | null; label: string }> = [];
+  private sectionOptionsSubscription?: Subscription;
 
   constructor(protected store: Store<AppState>,
               protected translate: TranslateService,
               private edgeService: EdgeService,
+              private sectionService: SectionService,
               @Inject('entity') protected entityValue: EdgeInfo,
               @Inject('entitiesTableConfig') protected entitiesTableConfigValue: EntityTableConfig<EdgeInfo>,
               public fb: UntypedFormBuilder,
@@ -41,6 +47,12 @@ export class EdgeComponent extends EntityComponent<EdgeInfo> {
   ngOnInit() {
     this.edgeScope = this.entitiesTableConfig.componentsData.edgeScope;
     super.ngOnInit();
+    this.reloadSectionOptions(this.entity);
+  }
+
+  ngOnDestroy(): void {
+    this.sectionOptionsSubscription?.unsubscribe();
+    super.ngOnDestroy();
   }
 
   hideDelete() {
@@ -61,6 +73,7 @@ export class EdgeComponent extends EntityComponent<EdgeInfo> {
         name: [entity ? entity.name : '', [Validators.required, Validators.maxLength(255)]],
         type: [entity?.type ? entity.type : 'default', [Validators.required, Validators.maxLength(255)]],
         label: [entity ? entity.label : '', Validators.maxLength(255)],
+        sectionId: [entity?.sectionId?.id || null],
         routingKey: this.fb.control({value: entity ? entity.routingKey : null, disabled: true}),
         secret: this.fb.control({value: entity ? entity.secret : null, disabled: true}),
         additionalInfo: this.fb.group(
@@ -79,6 +92,7 @@ export class EdgeComponent extends EntityComponent<EdgeInfo> {
       name: entity.name,
       type: entity.type,
       label: entity.label,
+      sectionId: entity.sectionId?.id || null,
       routingKey: entity.routingKey,
       secret: entity.secret,
       additionalInfo: {
@@ -90,12 +104,21 @@ export class EdgeComponent extends EntityComponent<EdgeInfo> {
       .subscribe(isUpgradeAvailable => {
           this.upgradeAvailable = isUpgradeAvailable;
       });
+    this.reloadSectionOptions(entity);
+    this.updateSectionControlState();
   }
 
   updateFormState() {
     super.updateFormState();
     this.entityForm.get('routingKey').disable({emitEvent: false});
     this.entityForm.get('secret').disable({emitEvent: false});
+    this.updateSectionControlState();
+  }
+
+  prepareFormValue(formValue: any): any {
+    const value = super.prepareFormValue(formValue);
+    value.sectionId = value.sectionId ? {id: value.sectionId} : null;
+    return value;
   }
 
   onEdgeIdCopied($event) {
@@ -126,6 +149,40 @@ export class EdgeComponent extends EntityComponent<EdgeInfo> {
     if (entity && !entity.id) {
       form.get('routingKey').patchValue(guid(), {emitEvent: false});
       form.get('secret').patchValue(generateSecret(20), {emitEvent: false});
+    }
+  }
+
+  private reloadSectionOptions(edge: EdgeInfo): void {
+    this.sectionOptionsSubscription?.unsubscribe();
+    const customerId = edge?.customerId?.id;
+    if (!customerId || customerId === NULL_UUID) {
+      this.sectionOptions = [];
+      this.entityForm.get('sectionId').patchValue(null, {emitEvent: false});
+      this.updateSectionControlState();
+      return;
+    }
+    this.sectionOptionsSubscription = this.sectionService.getCustomerSectionsTree(customerId).subscribe((sections) => {
+      const options = buildSectionSelectOptions(sections, undefined, this.translate.instant('section.root-section'));
+      this.sectionOptions = options.map((option) => ({value: option.value, label: option.label}));
+      const selectedSectionId = this.entityForm.get('sectionId').value;
+      if (selectedSectionId && !this.sectionOptions.some((option) => option.value === selectedSectionId)) {
+        this.entityForm.get('sectionId').patchValue(null, {emitEvent: false});
+      }
+      this.updateSectionControlState();
+      this.cd.markForCheck();
+    });
+  }
+
+  private updateSectionControlState(): void {
+    const sectionControl = this.entityForm?.get('sectionId');
+    if (!sectionControl) {
+      return;
+    }
+    const canSelectSection = this.isEdit && this.isAssignedToCustomer(this.entity) && !this.entity?.customerIsPublic;
+    if (canSelectSection) {
+      sectionControl.enable({emitEvent: false});
+    } else {
+      sectionControl.disable({emitEvent: false});
     }
   }
 }

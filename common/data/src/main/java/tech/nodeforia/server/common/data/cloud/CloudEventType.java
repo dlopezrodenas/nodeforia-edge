@@ -30,7 +30,8 @@ public enum CloudEventType {
     TB_RESOURCE(EntityType.TB_RESOURCE),
     CALCULATED_FIELD(EntityType.CALCULATED_FIELD),
     AI_MODEL(EntityType.AI_MODEL),
-    API_KEY(EntityType.API_KEY);
+    API_KEY(EntityType.API_KEY),
+    SECTION(null);
 
     private final EntityType entityType;
 

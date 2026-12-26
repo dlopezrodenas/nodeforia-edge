@@ -329,6 +329,7 @@ public class DeviceServiceImpl extends CachedVersionedEntityService<DeviceCacheK
             return device;
         }
         device.setCustomerId(customerId);
+        device.getSectionIds().clear();
         return saveDevice(device);
     }
 
@@ -340,6 +341,7 @@ public class DeviceServiceImpl extends CachedVersionedEntityService<DeviceCacheK
             return device;
         }
         device.setCustomerId(null);
+        device.getSectionIds().clear();
         return saveDevice(device);
     }
 
@@ -572,6 +574,7 @@ public class DeviceServiceImpl extends CachedVersionedEntityService<DeviceCacheK
 
         device.setTenantId(tenantId);
         device.setCustomerId(null);
+        device.getSectionIds().clear();
         device.setDeviceProfileId(null);
         Device savedDevice = doSaveDevice(device, null, true);
 

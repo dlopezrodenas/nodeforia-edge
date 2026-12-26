@@ -13,6 +13,7 @@ import tech.nodeforia.server.common.data.id.CustomerId;
 import tech.nodeforia.server.common.data.id.TenantId;
 import tech.nodeforia.server.dao.asset.AssetDao;
 import tech.nodeforia.server.dao.customer.CustomerDao;
+import tech.nodeforia.server.dao.section.SectionAssignmentService;
 import tech.nodeforia.server.exception.DataValidationException;
 import tech.nodeforia.server.dao.service.DataValidator;
 import tech.nodeforia.server.dao.tenant.TenantService;
@@ -31,6 +32,9 @@ public class AssetDataValidator extends DataValidator<Asset> {
 
     @Autowired
     private CustomerDao customerDao;
+
+    @Autowired
+    private SectionAssignmentService sectionAssignmentService;
 
     @Override
     protected void validateCreate(TenantId tenantId, Asset asset) {
@@ -67,5 +71,6 @@ public class AssetDataValidator extends DataValidator<Asset> {
                 throw new DataValidationException("Can't assign asset to customer from different tenant!");
             }
         }
+        sectionAssignmentService.validateCustomerSections(asset.getTenantId(), asset.getCustomerId(), asset.getSectionIds(), "Asset");
     }
 }
