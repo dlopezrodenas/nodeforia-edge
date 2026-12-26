@@ -28,7 +28,7 @@ def smoke(network, cloud, name):
             return client.login()
 
         try:
-            wait_for(ready, name)
+            wait_for(ready, name, 600)
             client.check_ui()
             print("SMOKE_OK", name, image, flush=True)
         except Exception:

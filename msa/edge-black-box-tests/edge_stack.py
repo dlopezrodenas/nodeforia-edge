@@ -6,6 +6,7 @@
 
 import json
 import os
+import re
 import socket
 import tempfile
 from contextlib import contextmanager
@@ -65,6 +66,10 @@ def validate(config, profile, image):
     services = config["services"]
     if set(services) != services_for(profile) or services["tb-edge1"]["image"] != image:
         raise ValueError("Wrong service set or image")
+    ports = services["haproxy"].get("ports", [])
+    if len(ports) != 2 or any(not re.fullmatch(rf"127\.0\.0\.1:\d*:{target}", port)
+                              for port, target in zip(ports, (8080, 1883))):
+        raise ValueError("HAProxy must expose only local HTTP and MQTT")
     mounts = {"tb-edge1": [f"{CONF}:/config:ro"],
               "haproxy": [f"{PROXY}:/usr/local/etc/haproxy/haproxy.cfg:ro"]}
     for name, service in services.items():
@@ -102,8 +107,8 @@ class EdgeStack:
             wait_for(lambda: "system_schema" in docker("exec", cassandra, "cqlsh", "-e",
                                                        "DESCRIBE KEYSPACES", check=False), "Cassandra")
         output = self.compose("run", "--rm", "-T", "--no-deps", "-e", "INSTALL_TB_EDGE=true", "tb-edge1")
-        if "Exception" in output and "successfully" not in output.lower():
-            raise RuntimeError("Installation failed: " + output[-500:])
+        if "Installation finished successfully!" not in output:
+            raise RuntimeError("Missing installation confirmation")
         self.compose("up", "-d", "tb-edge1", "haproxy")
         self.node = self.cid("tb-edge1")
         docker("network", "connect", network, self.node)
@@ -112,9 +117,14 @@ class EdgeStack:
         for service in services_for(profile):
             self.cid(service)
         self.client = Client(self.port(8080))
-        wait_for(self.client.login, "Edge login through HAProxy")
+        wait_for(self.login, "Edge login through HAProxy", 600)
         self.client.check_ui()
         print("STACK_OK", profile, image, flush=True)
+
+    def login(self):
+        if docker("inspect", "-f", "{{.State.Running}}", self.node) != "true":
+            raise RuntimeError("Edge stopped before accepting connections")
+        return self.client.login()
 
 
 @contextmanager

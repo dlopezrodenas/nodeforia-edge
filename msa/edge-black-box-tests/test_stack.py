@@ -8,15 +8,32 @@ import socket
 import tempfile
 import unittest
 from pathlib import Path
-
-from edge_stack import topology, validate, reserve_directory, check_port
-from acceptance import compare_samples, storage_query
-from edge_api import Client
 from unittest.mock import patch
 from urllib.error import HTTPError
 
+from acceptance import compare_samples, storage_query
+from edge_api import Client, wait_for
+from edge_stack import check_port, reserve_directory, topology, validate
+
 
 class EdgeStackTest(unittest.TestCase):
+    def test_deadline_and_fatal_errors(self):
+        ticks = iter([1, 2, 6])
+        with patch("edge_api.time.sleep"):
+            with self.assertRaisesRegex(TimeoutError, "startup"):
+                wait_for(lambda: False, "startup", 5, lambda: next(ticks))
+        def stopped():
+            raise RuntimeError("stopped")
+
+        with self.assertRaisesRegex(RuntimeError, "stopped"):
+            wait_for(stopped, "startup")
+
+    def test_proxy_cannot_publish_outside_loopback(self):
+        config = topology("postgres", "sample", {}, 0, 0)
+        config["services"]["haproxy"]["ports"] = ["0.0.0.0:80:8080"]
+        with self.assertRaises(ValueError):
+            validate(config, "postgres", "sample")
+
     def test_denial_requires_a_real_access_denial(self):
         client = Client("127.0.0.1")
         for code in (403, 404, 401, 500):

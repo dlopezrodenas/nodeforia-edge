@@ -41,9 +41,9 @@ def verify_storage(stack, profile, device, sample):
     print("STORAGE_OK", profile, flush=True)
 
 
-def verify_samples(client, device, samples):
+def verify_samples(client, device, samples, end=None):
     path = (f"plugins/telemetry/DEVICE/{device}/values/timeseries?keys=nf003"
-            f"&startTs={samples[0]['ts'] - 1}&endTs={samples[-1]['ts'] + 1}&agg=NONE")
+            f"&startTs={samples[0]['ts'] - 1}&endTs={end or samples[-1]['ts'] + 1}&agg=NONE")
     wait_for(lambda: compare_samples(samples, client.api(path).get("nf003", [])), "Telemetry " + device, 120)
 
 
@@ -51,7 +51,7 @@ def publish(stack, token, sample):
     port = stack.port(1883).split(":")[-1]
     message = json.dumps({"ts": sample["ts"], "values": {"nf003": sample["value"]}})
     docker("run", "--rm", "--network", "host", "--entrypoint", "mosquitto_pub", "eclipse-mosquitto:2",
-           "-h", "127.0.0.1", "-p", port, "-u", token, "-q", "1", "-W", "15",
+           "-h", "127.0.0.1", "-p", port, "-u", token, "-q", "1",
            "-t", "v1/devices/me/telemetry", "-m", message, timeout=30)
 
 
@@ -82,7 +82,7 @@ def exercise(stack, cloud, name, customer, edge, profile):
     verify_samples(client, device, samples)
     stack.compose("restart", "tb-edge1")
     client.token = None
-    wait_for(client.login, "Login after restart")
+    wait_for(stack.login, "Login after restart", 600)
     verify_samples(client, device, samples)
     verify_storage(stack, profile, device, samples[0])
     print("PERSISTENCE_OK", device, flush=True)
@@ -93,7 +93,7 @@ def exercise(stack, cloud, name, customer, edge, profile):
     publish(stack, token, samples[1])
     publish(stack, token, samples[1])
     verify_samples(client, device, samples)
-    verify_samples(cloud, device, samples[:1])
+    verify_samples(cloud, device, samples[:1], end=samples[-1]["ts"] + 1)
     docker("network", "connect", name, stack.node)
     verify_samples(cloud, device, samples)
     client.require_denied("device/" + hidden)

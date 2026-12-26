@@ -20,7 +20,10 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def docker(*args, check=True, timeout=360):
-    result = subprocess.run(["docker", *args], capture_output=True, text=True, timeout=timeout)
+    try:
+        result = subprocess.run(["docker", *args], capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise TimeoutError(f"docker {args[0]} exceeded {timeout}s") from None
     if check and result.returncode:
         # Do not log command arguments, configuration, tokens or environment variables.
         raise RuntimeError(f"docker {args[0]} failed: {result.stderr[-500:]}")
@@ -56,7 +59,7 @@ class Client:
 
     def login(self):
         session = self.api("auth/login", {"username": "tenant@nodeforia.tech", "password": "tenant"},
-                           transient=(401, 403, 404, 502, 503, 504))
+                           transient=(302, 401, 403, 404, 502, 503, 504))
         if session:
             self.token = session["token"]
         return self.token
@@ -149,10 +152,12 @@ def server():
         stack.callback(docker, "network", "rm", name, check=False)
         settings = database(stack, name + "-db", name, "nodeforia")
         settings.update(EDGES_ENABLED="true", NF_QUEUE_TYPE="in-memory")
-        docker("run", "--rm", "--network", name, *env_args(settings), "-e", "INSTALL_TB=true",
-               "-e", "LOAD_DEMO=true", image)
+        installer = start(stack, name + "-install", name, *env_args(settings),
+                          "-e", "INSTALL_TB=true", "-e", "LOAD_DEMO=true", image)
+        if docker("wait", installer, timeout=600) != "0":
+            raise RuntimeError("Server installation failed")
         cid = start(stack, name + "-cloud", name, "--network-alias", "server",
                     "-p", "127.0.0.1::9090", *env_args(settings), image)
         cloud = Client(docker("port", cid, "9090/tcp"))
-        wait_for(cloud.login, "Server login")
+        wait_for(cloud.login, "Server login", 600)
         yield name, cloud

@@ -2,6 +2,49 @@
 
 This folder containing scripts and Docker Compose configurations to run ThingsBoard Edge in Microservices mode.
 
+## Validación reproducible de Edge (003)
+
+Desde la raíz de un checkout desechable en Linux o WSL, con JDK 17, Maven,
+Python 3.10+, Bash, Docker Engine Linux y `docker compose` con salida JSON.
+El daemon debe ser local: el cliente MQTT usa la red del host y los ficheros
+de configuración se montan en lectura. Cargar previamente la imagen de Server
+compatible (referencia de 001: revisión `c5d8b690`, ID `c31c178e…`).
+
+```bash
+export SERVER_IMAGE=nodeforia/nf-node:spec021-candidate-c5d8b690
+bash msa/verify-msa.sh
+```
+
+La entrada CI reconstruye ambas imágenes sin caché en un repositorio local
+único, compara IDs, prueba paquetes dañados y verifica la UI y el login de
+ambas imágenes. Después ejecuta los dos perfiles y guarda los informes en
+`target/nf003-<uuid>/{postgres,hybrid}`. Conservar también el log del runner
+con versiones y hashes. Para repetir solo una aceptación con las imágenes
+recién construidas y sus `msa/*/target/image.id`:
+
+```bash
+mvn -pl msa/edge-black-box-tests -am clean install -DblackBoxTests.skip=false -Ddatabase=postgres
+mvn -pl msa/edge-black-box-tests -am clean install -DblackBoxTests.skip=false -Ddatabase=hybrid
+```
+
+La suite genera un proyecto temporal a partir de los ficheros reales de
+Compose, con un nodo, una instancia de cada dependencia y HAProxy como única
+entrada a Edge. HTTP y MQTT usan puertos libres en `127.0.0.1`; para fijarlos
+usar `EDGE_HTTP_PORT` y `EDGE_MQTT_PORT`. Ante un puerto ocupado elegir otro
+o quitar la variable. La conexión de provisión de Server es independiente.
+No se usan los datos persistidos del operador. La prueba desmonta únicamente
+su proyecto y sus volúmenes anónimos al salir.
+
+Para comprobar la selección del stack habitual sin arrancarlo ni crear
+directorios, ejecutar `bash docker-edge/docker-start-services.sh --config-only`
+(también disponible para instalación y parada). Ante datos previos incompatibles,
+detener el proyecto correcto, inventariar los montajes con `docker inspect`,
+respaldarlos y probar la restauración en una copia. Para repetir desde cero
+usar otra carpeta vacía. Solo retirar manualmente un volumen desechable después
+de comprobar su propietario y nombre con `docker volume inspect <nombre>` y
+confirmar que ya no se necesita (`docker volume rm <nombre>`). No limpiar
+volúmenes globalmente ni compartir rutas con el entorno de producción.
+
 ## Prerequisites
 
 ThingsBoard Edge Microservices are running in dockerized environment.

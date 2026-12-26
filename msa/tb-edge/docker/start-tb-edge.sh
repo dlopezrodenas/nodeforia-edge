@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+set -e
 [[ -z "${CONF_FOLDER}" ]] && CONF_FOLDER="${pkg.installFolder}/conf"
 jarfile=${pkg.installFolder}/bin/${pkg.name}.jar
 configfile=${pkg.name}.conf
@@ -23,7 +24,7 @@ else
 
   echo "Starting ThingsBoard Edge ..."
 
-  java -cp ${jarfile} $JAVA_OPTS -Dloader.main=tech.nodeforia.server.TbEdgeApplication \
+  exec java -cp ${jarfile} $JAVA_OPTS -Dloader.main=tech.nodeforia.server.TbEdgeApplication \
                       -Dspring.jpa.hibernate.ddl-auto=none \
                       -Dlogging.config=${CONF_FOLDER}/logback.xml \
                       org.springframework.boot.loader.launch.PropertiesLauncher
